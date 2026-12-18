@@ -342,9 +342,16 @@
   .eq-presets{display:flex; gap:3px; flex:none}
   .eq-presets button{background:none; border:0; border-radius:3px; cursor:pointer; color:rgba(195,161,99,.62); font:inherit; font-size:8px; letter-spacing:.14em; text-transform:uppercase; padding:3px 6px; transition:.16s}
   .eq-presets button:hover{background:rgba(195,161,99,.14); color:var(--cream)}
-  .eq-bars{display:flex; align-items:flex-end; gap:2px; height:46px; touch-action:none; cursor:crosshair}
-  .eq-bar{flex:1; height:100%; border-radius:1.5px; transform:scaleY(.1); transform-origin:bottom; background:linear-gradient(180deg,#f9e6bc 0%,#dcb877 30%,#a37f42 64%,#4a3719 100%); opacity:.92; box-shadow:0 0 9px rgba(244,219,166,.12)}
-  body.playing .eq-bar{box-shadow:0 0 12px rgba(244,219,166,.3)}
+  .eq-bars{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;padding:8px 0}
+  .eq-band{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;font-size:10px;color:var(--cream)}
+  .eq-band input{writing-mode:vertical-lr;direction:rtl;width:26px;height:100px;accent-color:var(--brass);touch-action:none;cursor:ns-resize}
+  .eq-band output{font-size:9px;font-variant-numeric:tabular-nums}
+  .eq-band input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+  .eq-presets button[aria-pressed="true"]{background:rgba(195,161,99,.2);color:var(--cream)}
+  .eq-help{margin:5px 0;font-size:11px;line-height:1.5;color:var(--muted,#c8b99f)}
+  .local-shortcut{border:1px solid rgba(195,161,99,.4);border-radius:4px;background:transparent;color:var(--cream);padding:7px 10px;cursor:pointer}
+  body.local-audio .monitor{display:none}
+  @media(max-width:400px){.eq-tag{flex-wrap:wrap}.eq-presets{flex-wrap:wrap}.eq-band input{width:23px}}
 
   .queue{display:flex; flex-direction:column; min-height:0; flex:1}
   .q-head{display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:8px; border-bottom:1px solid var(--line); margin-bottom:6px}
@@ -814,15 +821,17 @@
 
     <div class="eq">
       <div class="eq-tag">
-        <span>ecualizador <em>visual</em></span>
+        <span>ecualizador <em>archivos de audio</em></span>
         <span class="eq-presets">
-          <button type="button" data-preset="normal">normal</button>
+          <button type="button" data-preset="normal">plano</button>
           <button type="button" data-preset="warm">cálido</button>
           <button type="button" data-preset="bright">brillo</button>
           <button type="button" data-preset="bass">graves</button>
         </span>
       </div>
       <div class="eq-bars" id="eqBars" role="group" aria-label="Curva del ecualizador"></div>
+      <p class="eq-help" id="eqHelp">Carga música del teléfono para escuchar con la pantalla bloqueada y ajustar el sonido.</p>
+      <button class="local-shortcut" id="localQuick" type="button">+ Música del teléfono</button>
     </div>
 
     <div class="queue">
@@ -922,7 +931,7 @@
         <span class="note" id="localCount">0</span>
       </div>
       <input type="file" id="localInput" accept="audio/*" multiple hidden />
-      <p class="note">Los MP3 quedan guardados en el teléfono. Con archivos propios la música sigue sonando <b>con la pantalla bloqueada</b> y el ecualizador trabaja de verdad.</p>
+      <p class="note">Añade MP3, M4A, WAV u otros archivos compatibles. Pulsa reproducir antes de bloquear la pantalla. El ecualizador modifica estos archivos y la cola continúa con tu música local. YouTube no admite estos efectos ni garantiza reproducción bloqueada. El guardado depende del espacio disponible en el navegador.</p>
     </div>
 
     <div class="fld">
@@ -1322,22 +1331,23 @@
 
   function removeTrack(i) {
     if (state.tracks.length <= 1) return;
+    const wasCurrent = i === current;
+    const wasPlaying = document.body.classList.contains("playing");
     state.tracks.splice(i, 1);
     if (i < current) current--;
     else if (i === current) current = Math.min(current, state.tracks.length - 1);
     saveState();
     renderQueue();
     renderAlbumSelect();
-    paint(current);
-    if (ready) player.cueVideoById(state.tracks[current].id);
+    if (wasCurrent) select(current, wasPlaying);
+    else renderQueue();
   }
 
   /* ══════════════ pintar tema ══════════════ */
   function paint(i) {
     const t = state.tracks[i];
     if (!t) return;
-    const eqTag = document.querySelector(".eq-tag em");
-    if (eqTag) eqTag.textContent = t.kind === "local" ? "real" : "visual";
+    updateEqStatus();
     setMedia(t);
     if (state.labelPhoto) {
       document.body.classList.remove("has-cover", "has-disc");
@@ -1388,6 +1398,7 @@
     if ("mediaSession" in navigator) {
       try { navigator.mediaSession.playbackState = on ? "playing" : "paused"; } catch (e) {}
     }
+    if (!on) setTimeout(maybeUpdate, 2000);
   }
 
   function setErr(msg, code) {
@@ -1416,8 +1427,13 @@
   }
 
   function select(i, autoplay) {
+    if (!state.tracks.length) return;
     const changed = i !== current || !armInited;
     current = (i + state.tracks.length) % state.tracks.length;
+    duration = 0;
+    if ("mediaSession" in navigator && navigator.mediaSession.setPositionState) {
+      try { navigator.mediaSession.setPositionState(); } catch (e) {}
+    }
     paint(current);
     el.err.classList.remove("on");
     if (changed) moveArm(true);
@@ -1425,11 +1441,17 @@
     const t = state.tracks[current];
     if (t && t.kind === "local") {
       playLocal(t, autoplay);
-    } else if (ready) {
-      player = yt || player;
-      if (autoplay) player.loadVideoById(t.id);
-      else player.cueVideoById(t.id);
-      setTimeout(syncVideoData, 1600);
+    } else {
+      ++selectionToken;
+      player = yt;
+      ready = Boolean(yt && yt.loadVideoById);
+      audio.pause();
+      setPlaying(false);
+      if (ready) {
+        if (autoplay) yt.loadVideoById(t.id);
+        else yt.cueVideoById(t.id);
+        setTimeout(syncVideoData, 1600);
+      } else if (autoplay) setErr("YouTube aún no está listo. Puedes reproducir música del teléfono sin conexión.", "YouTube");
     }
     startTicker();
   }
@@ -1451,7 +1473,11 @@
   }
 
   function toggle() {
-    if (!ready) return;
+    if (!ready || !player) {
+      select(current, true);
+      return;
+    }
+    if (state.tracks[current].kind === "local" && !audio.src) { playLocal(state.tracks[current], true); return; }
     const s = player.getPlayerState();
     if (s === 1 || s === 3) player.pauseVideo();
     else player.playVideo();
@@ -1480,28 +1506,33 @@
     slot.appendChild(host);
 
     const origin = location.origin && location.origin !== "null" ? location.origin : undefined;
-    player = new YT.Player(host, {
+    const embeddedPlayer = new YT.Player(host, {
       width: "100%", height: "100%",
       host: "https://www.youtube-nocookie.com",
-      videoId: state.tracks[current].id,
+      videoId: state.tracks[current].kind === "local" ? undefined : state.tracks[current].id,
       playerVars: { autoplay: autoPlay ? 1 : 0, controls: 1, modestbranding: 1, rel: 0, playsinline: 1, enablejsapi: 1, origin: origin },
       events: {
         onReady: function (e) {
-          ready = true;
           yt = e.target;
           e.target.setVolume(70);
           if (startAt && startAt > 1) e.target.seekTo(startAt, true);
-          if (state.tracks[current] && state.tracks[current].kind === "local") player = localPlayer;
-          paint(current);
+          if (state.tracks[current] && state.tracks[current].kind !== "local") {
+            ready = true;
+            player = yt;
+            yt.cueVideoById(state.tracks[current].id);
+            paint(current);
+          } else e.target.pauseVideo();
           startTicker();
         },
         onStateChange: function (e) {
+          if (player !== yt || state.tracks[current].kind === "local") return;
           if (e.data === YT.PlayerState.PLAYING) { setPlaying(true); startTicker(); el.poster.classList.add("hide"); }
           else if (e.data === YT.PlayerState.PAUSED) setPlaying(false);
           else if (e.data === YT.PlayerState.ENDED) { setPlaying(false); select(current + 1, true); }
           else if (e.data === YT.PlayerState.BUFFERING) startTicker();
         },
         onError: function (e) {
+          if (state.tracks[current].kind === "local") return;
           const code = e.data;
           let msg;
           if (code === 150 || code === 101) msg = "El video bloquea el embed, o el navegador está bloqueando al reproductor.";
@@ -1543,19 +1574,19 @@
 
   document.getElementById("retryBtn").addEventListener("click", () => {
     el.err.classList.remove("on");
-    if (ready) player.loadVideoById(state.tracks[current].id);
+    if (ready) select(current, true);
     else location.reload();
   });
   document.getElementById("skipBtn").addEventListener("click", () => {
     el.err.classList.remove("on");
-    select(current + 1, true);
+    stepTrack(1);
   });
 
   /* ══════════════ controles ══════════════ */
   el.play.addEventListener("click", toggle);
   el.poster.addEventListener("click", toggle);
-  el.prev.addEventListener("click", () => select(current - 1, true));
-  el.next.addEventListener("click", () => select(current + 1, true));
+  el.prev.addEventListener("click", () => stepTrack(-1));
+  el.next.addEventListener("click", () => stepTrack(1));
 
   el.seek.addEventListener("input", () => {
     seeking = true;
@@ -1871,104 +1902,61 @@
   document.getElementById("giftQuick").addEventListener("click", openGift);
   document.getElementById("giftQuick2").addEventListener("click", openGift);
 
-  /* ══════════════ ecualizador visual ══════════════ */
-  const EQ_N = 40;
-  const eqWrap = $("#eqBars");
-  const eqBars = [];
-  let eqPaint = false, eqLastIdx = -1;
-
+  /* Ecualizador real: diez bandas, de -12 a +12 dB. */
+  const EQ_FREQ = [31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+  const EQ_KEY = "armatvinil.eq.v2";
   const PRESETS = {
-    normal: (i) => { const t = i / (EQ_N - 1); return 0.24 + 0.32 * Math.pow(Math.abs(t - 0.5) * 2, 1.5); },
-    warm: (i) => 0.18 + 0.48 * (1 - i / (EQ_N - 1)),
-    bright: (i) => 0.18 + 0.48 * (i / (EQ_N - 1)),
-    bass: (i) => 0.10 + 0.72 * Math.exp(-Math.pow(i / 5.5, 1.7))
+    normal: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    warm: [4, 4, 3, 2, 1, 0, -1, -2, -3, -3],
+    bright: [-2, -2, -1, 0, 0, 1, 2, 3, 4, 4],
+    bass: [8, 7, 5, 2, 0, 0, 0, 0, 0, 0]
   };
-
-  const clampEq = (v) => Math.max(0.06, Math.min(0.96, v));
-  let eqUser = Array.from({ length: EQ_N }, (_, i) => clampEq(PRESETS.normal(i)));
-  const eqVal = eqUser.slice();
-  const eqTgt = eqUser.slice();
-
-  function loadEq() {
-    try {
-      const raw = localStorage.getItem("armatvinil.eq");
-      if (raw) {
-        const arr = JSON.parse(raw);
-        if (Array.isArray(arr) && arr.length === EQ_N) return arr.map((v) => clampEq(Number(v) || 0.4));
-      }
-    } catch (e) {}
-    return null;
+  const clampDb = (v) => Number.isFinite(Number(v)) ? Math.max(-12, Math.min(12, Number(v))) : 0;
+  let eqUser = PRESETS.normal.slice();
+  try {
+    const saved = JSON.parse(localStorage.getItem(EQ_KEY));
+    if (Array.isArray(saved) && saved.length === EQ_FREQ.length) eqUser = saved.map(clampDb);
+  } catch (e) {}
+  const eqWrap = $("#eqBars");
+  const eqInputs = [], eqOutputs = [];
+  EQ_FREQ.forEach((frequency, i) => {
+    const band = document.createElement("label");
+    band.className = "eq-band";
+    const label = frequency >= 1000 ? frequency / 1000 + "k" : String(frequency);
+    band.innerHTML = '<output></output><input type="range" min="-12" max="12" step="0.5" value="0" aria-label="' + frequency + ' Hz"><span>' + label + '</span>';
+    const input = band.querySelector("input"), output = band.querySelector("output");
+    input.id = "eq-band-" + i;
+    output.htmlFor = input.id;
+    eqInputs.push(input); eqOutputs.push(output);
+    input.addEventListener("input", () => {
+      eqUser[i] = clampDb(input.value);
+      refreshEq();
+      applyEqToFilters();
+    });
+    input.addEventListener("change", saveEq);
+    eqWrap.appendChild(band);
+  });
+  function refreshEq() {
+    eqUser.forEach((gain, i) => {
+      eqInputs[i].value = gain;
+      eqInputs[i].setAttribute("aria-valuetext", gain + " decibelios");
+      eqOutputs[i].value = (gain > 0 ? "+" : "") + gain + " dB";
+    });
+    document.querySelectorAll(".eq-presets button").forEach((b) => {
+      b.setAttribute("aria-pressed", String(PRESETS[b.dataset.preset].every((v, i) => v === eqUser[i])));
+    });
   }
   function saveEq() {
-    try { localStorage.setItem("armatvinil.eq", JSON.stringify(eqUser.map((v) => Number(v.toFixed(3))))); } catch (e) {}
+    try { localStorage.setItem(EQ_KEY, JSON.stringify(eqUser)); } catch (e) {}
     applyEqToFilters();
-  }
-
-  for (let i = 0; i < EQ_N; i++) {
-    const b = document.createElement("i");
-    b.className = "eq-bar";
-    eqWrap.appendChild(b);
-    eqBars.push(b);
-  }
-
-  const savedEq = loadEq();
-  if (savedEq) eqUser = savedEq;
-  for (let i = 0; i < EQ_N; i++) {
-    eqVal[i] = eqTgt[i] = eqUser[i];
-    eqBars[i].style.transform = "scaleY(" + eqUser[i].toFixed(3) + ")";
-  }
-
-  function applyPreset(name) {
-    const f = PRESETS[name];
-    if (!f) return;
-    for (let i = 0; i < EQ_N; i++) { eqUser[i] = clampEq(f(i)); eqVal[i] = eqTgt[i] = eqUser[i]; eqBars[i].style.transform = "scaleY(" + eqUser[i].toFixed(3) + ")"; }
-    applyEqToFilters();
-    saveEq();
   }
   document.querySelectorAll(".eq-presets button").forEach((b) => {
-    b.addEventListener("click", () => applyPreset(b.dataset.preset));
+    b.addEventListener("click", () => {
+      eqUser = PRESETS[b.dataset.preset].slice();
+      refreshEq(); saveEq();
+    });
   });
-
-  const eqIndexAt = (x) => { const r = eqWrap.getBoundingClientRect(); const t = (x - r.left) / r.width; return Math.max(0, Math.min(EQ_N - 1, Math.floor(t * EQ_N))); };
-  const eqValueAt = (y) => { const r = eqWrap.getBoundingClientRect(); return clampEq(1 - (y - r.top) / r.height); };
-  function eqSet(i, v) { eqUser[i] = v; eqVal[i] = v; eqTgt[i] = v; eqBars[i].style.transform = "scaleY(" + v.toFixed(3) + ")"; }
-  function eqPaintTo(i, v) {
-    if (eqLastIdx < 0 || eqLastIdx === i) { eqSet(i, v); eqLastIdx = i; return; }
-    const step = i > eqLastIdx ? 1 : -1, v0 = eqUser[eqLastIdx], n = Math.abs(i - eqLastIdx);
-    let k = eqLastIdx;
-    for (let j = 1; j <= n; j++) { k += step; eqSet(k, v0 + (v - v0) * (j / n)); }
-    eqLastIdx = i;
-  }
-
-  eqWrap.addEventListener("pointerdown", (ev) => {
-    eqPaint = true; eqLastIdx = -1;
-    try { eqWrap.setPointerCapture(ev.pointerId); } catch (e) {}
-    eqPaintTo(eqIndexAt(ev.clientX), eqValueAt(ev.clientY));
-    ev.preventDefault();
-  });
-  eqWrap.addEventListener("pointermove", (ev) => {
-    if (!eqPaint) return;
-    eqPaintTo(eqIndexAt(ev.clientX), eqValueAt(ev.clientY));
-    ev.preventDefault();
-  });
-  ["pointerup", "pointercancel"].forEach((t) => {
-    eqWrap.addEventListener(t, () => { if (!eqPaint) return; eqPaint = false; eqLastIdx = -1; saveEq(); });
-  });
-
-  setInterval(() => {
-    const playing = document.body.classList.contains("playing");
-    for (let i = 0; i < EQ_N; i++) {
-      eqTgt[i] = playing ? Math.max(0.06, eqUser[i] * (0.55 + 0.45 * Math.random())) : eqUser[i];
-    }
-  }, 110);
-
-  (function eqLoop() {
-    for (let i = 0; i < EQ_N; i++) {
-      eqVal[i] += (eqTgt[i] - eqVal[i]) * 0.22;
-      eqBars[i].style.transform = "scaleY(" + Math.max(0.02, eqVal[i]).toFixed(3) + ")";
-    }
-    requestAnimationFrame(eqLoop);
-  })();
+  refreshEq();
 
   /* ══════════════ música local (MP3 del teléfono) ══════════════ */
   const audio = document.getElementById("audio");
@@ -1987,139 +1975,218 @@
     return dbOpen().then((db) => new Promise((res, rej) => {
       const tx = db.transaction("files", "readwrite");
       tx.objectStore("files").put(v, k);
-      tx.oncomplete = () => res();
-      tx.onerror = () => rej(tx.error);
+      tx.oncomplete = () => { db.close(); res(); };
+      tx.onerror = tx.onabort = () => { db.close(); rej(tx.error); };
     }));
   }
   function dbGet(k) {
     return dbOpen().then((db) => new Promise((res, rej) => {
-      const r = db.transaction("files").objectStore("files").get(k);
+      const tx = db.transaction("files");
+      const r = tx.objectStore("files").get(k);
+      tx.oncomplete = () => db.close();
+      tx.onabort = () => db.close();
       r.onsuccess = () => res(r.result);
       r.onerror = () => rej(r.error);
     }));
   }
 
-  let actx = null, srcNode = null, filters = [];
-  const EQ_FREQ = [31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 12000];
+  let actx = null, srcNode = null, filters = [], preamp = null, limiter = null;
+  let selectionToken = 0;
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
 
   function ensureAudioGraph() {
     if (actx) return;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
     try {
-      actx = new (window.AudioContext || window.webkitAudioContext)();
-      srcNode = actx.createMediaElementSource(audio);
-      let node = srcNode;
-      filters = EQ_FREQ.map((f) => {
-        const b = actx.createBiquadFilter();
-        b.type = "peaking";
-        b.frequency.value = f;
-        b.Q.value = 1.1;
-        b.gain.value = 0;
-        node.connect(b);
-        node = b;
-        return b;
+      actx = new AudioContextClass({ latencyHint: "playback" });
+      preamp = actx.createGain();
+      limiter = actx.createDynamicsCompressor();
+      limiter.threshold.value = -1;
+      limiter.knee.value = 0;
+      limiter.ratio.value = 20;
+      limiter.attack.value = 0.003;
+      limiter.release.value = 0.15;
+      let node = preamp;
+      filters = EQ_FREQ.map((f, i) => {
+        const band = actx.createBiquadFilter();
+        band.type = i === 0 ? "lowshelf" : i === EQ_FREQ.length - 1 ? "highshelf" : "peaking";
+        band.frequency.value = Math.min(f, actx.sampleRate * 0.45);
+        band.Q.value = 1.4;
+        node.connect(band); node = band;
+        return band;
       });
-      node.connect(actx.destination);
+      node.connect(limiter); limiter.connect(actx.destination);
+      // Una sola fuente por elemento: el audio sigue en el elemento multimedia.
+      srcNode = actx.createMediaElementSource(audio);
+      srcNode.connect(preamp);
+      actx.addEventListener("statechange", updateEqStatus);
       applyEqToFilters();
-    } catch (e) {}
+    } catch (e) {
+      console.error("No se pudo iniciar el ecualizador", e);
+      if (srcNode) srcNode.connect(actx.destination);
+      filters = [];
+    }
+    updateEqStatus();
   }
 
   function applyEqToFilters() {
-    if (!filters.length) return;
-    const per = EQ_N / filters.length;
-    for (let b = 0; b < filters.length; b++) {
-      let sum = 0, n = 0;
-      for (let i = Math.floor(b * per); i < Math.floor((b + 1) * per); i++) { sum += eqUser[i]; n++; }
-      const avg = n ? sum / n : 0.4;
-      filters[b].gain.value = Math.max(-12, Math.min(12, (avg - 0.42) * 26));
+    if (!actx || !filters.length) return;
+    eqUser.forEach((gain, i) => filters[i].gain.setTargetAtTime(gain, actx.currentTime, 0.015));
+    // Reserva margen para refuerzos de frecuencias; el compresor limita picos.
+    const headroom = Math.max(0, ...eqUser);
+    preamp.gain.setTargetAtTime(Math.pow(10, -headroom / 20), actx.currentTime, 0.015);
+  }
+
+  function updateEqStatus() {
+    const t = state.tracks[current];
+    const local = t && t.kind === "local";
+    document.body.classList.toggle("local-audio", Boolean(local));
+    const tag = document.querySelector(".eq-tag em"), help = document.getElementById("eqHelp");
+    if (tag) tag.textContent = local ? (filters.length ? "activo" : "sin activar") : "archivos de audio";
+    if (help) help.textContent = local
+      ? (filters.length ? "Ajusta cada banda de −12 a +12 dB. La música local continúa con la pantalla bloqueada en navegadores compatibles." : "Pulsa reproducir para activar el ecualizador. Si tu navegador no admite efectos, se reproducirá el archivo original.")
+      : "YouTube no permite ecualizar su audio y puede detenerse al bloquear la pantalla. Usa Música del teléfono para ambas funciones.";
+  }
+
+  async function startLocalAudio() {
+    ensureAudioGraph();
+    try {
+      // Reanudar también desde los controles de la pantalla bloqueada.
+      const resume = actx && actx.state !== "running" ? actx.resume() : Promise.resolve();
+      const play = audio.play();
+      await Promise.all([resume, play]);
+      if (player === localPlayer && !audio.paused) setPlaying(true);
+    } catch (e) {
+      if (e.name === "AbortError" || player !== localPlayer) return;
+      setPlaying(false);
+      setErr(e.name === "NotAllowedError"
+        ? "Pulsa reproducir en la app para iniciar el audio y luego bloquea la pantalla."
+        : "No se pudo reproducir este archivo. Prueba un MP3, M4A o WAV compatible.", e.name);
     }
   }
 
   const localPlayer = {
-    playVideo() { ensureAudioGraph(); audio.play().catch(() => {}); },
+    playVideo() { return startLocalAudio(); },
     pauseVideo() { audio.pause(); },
     getPlayerState() { return audio.paused ? 2 : 1; },
     getCurrentTime() { return audio.currentTime || 0; },
-    getDuration() { return audio.duration || 0; },
-    seekTo(s) { if (isFinite(s)) audio.currentTime = s; },
+    getDuration() { return Number.isFinite(audio.duration) ? audio.duration : 0; },
+    seekTo(s) {
+      if (Number.isFinite(s) && Number.isFinite(audio.duration)) {
+        audio.currentTime = Math.max(0, Math.min(audio.duration, s));
+        updatePosition();
+      }
+    },
     setVolume(v) { audio.volume = Math.max(0, Math.min(1, v / 100)); },
     loadVideoById(id) { const t = state.tracks.find((x) => x.id === id); if (t) playLocal(t, true); },
     cueVideoById(id) { const t = state.tracks.find((x) => x.id === id); if (t) playLocal(t, false); },
     destroy() {}
   };
 
-  function playLocal(t, autoplay) {
-    ensureAudioGraph();
-    if (actx && actx.state === "suspended") actx.resume().catch(() => {});
+  async function playLocal(t, autoplay) {
+    const token = ++selectionToken;
+    player = localPlayer; ready = true;
     if (yt && yt.pauseVideo) { try { yt.pauseVideo(); } catch (e) {} }
-    player = localPlayer;
-    ready = true;
-    const u = urls[t.fileId];
-    if (u) {
-      if (audio.dataset.fileId !== t.fileId) {
-        audio.src = u;
-        audio.dataset.fileId = t.fileId;
-      }
-      audio.volume = 0.7;
-      if (autoplay) audio.play().catch(() => {});
-      else audio.pause();
+    audio.pause();
+    if (autoplay) {
+      ensureAudioGraph();
+      if (actx && actx.state !== "running") actx.resume().catch(() => {});
     }
-    setMedia(t);
+    try {
+      if (!urls[t.fileId]) {
+        const blob = await dbGet(t.fileId);
+        if (token !== selectionToken) return;
+        if (blob) urls[t.fileId] = URL.createObjectURL(blob);
+      }
+      if (!urls[t.fileId]) throw new Error("archivo ausente");
+      if (token !== selectionToken) return;
+      if (audio.dataset.fileId !== t.fileId) {
+        audio.src = urls[t.fileId];
+        audio.dataset.fileId = t.fileId;
+        audio.load();
+      }
+      setMedia(t); updateEqStatus();
+      if (autoplay) await startLocalAudio();
+      else setPlaying(false);
+    } catch (e) {
+      if (token !== selectionToken) return;
+      setPlaying(false);
+      setErr("El archivo ya no está disponible. Añádelo de nuevo desde Música del teléfono.", "archivo local");
+    }
+  }
+
+  // En modo local, siguiente/anterior recorren solo los archivos locales.
+  function stepTrack(direction) {
+    if (!state.tracks.length) return;
+    if (state.tracks[current].kind === "local") {
+      for (let offset = 1; offset <= state.tracks.length; offset++) {
+        const i = (current + direction * offset + state.tracks.length) % state.tracks.length;
+        if (state.tracks[i].kind === "local") { select(i, true); return; }
+      }
+    } else select(current + direction, true);
   }
 
   function setMedia(t) {
-    if (!("mediaSession" in navigator)) return;
+    if (!("mediaSession" in navigator) || !t) return;
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: t.title,
-        artist: t.artist || "ArmatVinil",
-        album: "ArmatVinil",
-        artwork: [
-          { src: t.cover || "icono-512.png", sizes: "512x512", type: "image/png" },
-          { src: "icono-192.png", sizes: "192x192", type: "image/png" }
+        title: t.title, artist: t.artist || "ArmatVinil", album: t.album || "ArmatVinil",
+        artwork: t.cover ? [{ src: t.cover }] : [
+          { src: new URL("icono-512.png", location.href).href, sizes: "512x512", type: "image/png" },
+          { src: new URL("icono-192.png", location.href).href, sizes: "192x192", type: "image/png" }
         ]
       });
     } catch (e) {}
   }
 
-  audio.addEventListener("play", () => setPlaying(true));
+  function updatePosition() {
+    if (!("mediaSession" in navigator) || !navigator.mediaSession.setPositionState || !player) return;
+    try {
+      const d = player.getDuration(), p = player.getCurrentTime();
+      if (Number.isFinite(d) && d > 0) {
+        navigator.mediaSession.setPositionState({ duration: d, playbackRate: 1, position: Math.max(0, Math.min(d, p)) });
+      } else navigator.mediaSession.setPositionState();
+    } catch (e) {}
+  }
 
-  // Al pasar a segundo plano (pantalla bloqueada) se reanuda el player de YouTube.
-  // Algunos navegadores lo permiten; si el tuyo lo corta igual, no hay forma desde la página.
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) return;
-    if (player === localPlayer) return;
-    setTimeout(() => { try { if (yt && yt.playVideo) yt.playVideo(); } catch (e) {} }, 120);
-    setTimeout(() => { try { if (yt && yt.playVideo) yt.playVideo(); } catch (e) {} }, 900);
+  audio.addEventListener("play", () => { if (player === localPlayer) { setPlaying(true); setMedia(state.tracks[current]); } });
+  audio.addEventListener("pause", () => { if (player === localPlayer) { setPlaying(false); updatePosition(); } });
+  audio.addEventListener("ended", () => { if (player === localPlayer) stepTrack(1); });
+  audio.addEventListener("error", () => {
+    if (player !== localPlayer) return;
+    setPlaying(false);
+    setErr("No se puede abrir este audio. Prueba otro archivo compatible.", "audio local");
   });
-  audio.addEventListener("pause", () => setPlaying(false));
-  audio.addEventListener("ended", () => { setPlaying(false); select(current + 1, true); });
   audio.addEventListener("loadedmetadata", () => {
-    if (player === localPlayer && isFinite(audio.duration)) {
+    if (player === localPlayer && Number.isFinite(audio.duration)) {
       duration = audio.duration;
       el.tcEnd.textContent = fmt(duration);
+      updatePosition();
     }
+  });
+  audio.addEventListener("timeupdate", () => { if (player === localPlayer) updatePosition(); });
+  audio.addEventListener("seeked", () => { if (player === localPlayer) updatePosition(); });
+  // Bloquear la pantalla no pausa, cambia la fuente ni reinicia el audio.
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && player === localPlayer) { updatePosition(); updateEqStatus(); }
   });
 
   if ("mediaSession" in navigator) {
-    try {
-      navigator.mediaSession.setActionHandler("play", () => { if (player === localPlayer) localPlayer.playVideo(); else toggle(); });
-      navigator.mediaSession.setActionHandler("pause", () => { if (player === localPlayer) localPlayer.pauseVideo(); else toggle(); });
-      navigator.mediaSession.setActionHandler("previoustrack", () => select(current - 1, true));
-      navigator.mediaSession.setActionHandler("nexttrack", () => select(current + 1, true));
-      navigator.mediaSession.setActionHandler("seekto", (d) => {
-        if (d && d.seekTime != null && duration) {
-          try { player.seekTo(d.seekTime, true); } catch (e) {}
-        }
-      });
-      navigator.mediaSession.setActionHandler("seekbackward", (d) => {
-        const s = (d && d.seekOffset) || 10;
-        try { player.seekTo(Math.max(0, player.getCurrentTime() - s), true); } catch (e) {}
-      });
-      navigator.mediaSession.setActionHandler("seekforward", (d) => {
-        const s = (d && d.seekOffset) || 10;
-        try { player.seekTo(player.getCurrentTime() + s, true); } catch (e) {}
-      });
-    } catch (e) {}
+    const handlers = {
+      play: () => { if (ready && player) player.playVideo(); },
+      pause: () => { if (ready && player) player.pauseVideo(); },
+      stop: () => { if (ready && player) { player.pauseVideo(); player.seekTo(0, true); } },
+      previoustrack: () => stepTrack(-1),
+      nexttrack: () => stepTrack(1),
+      seekto: (d) => { if (ready && player && Number.isFinite(d.seekTime)) { player.seekTo(d.seekTime, true); updatePosition(); } },
+      seekbackward: (d) => { if (ready && player) { player.seekTo(Math.max(0, player.getCurrentTime() - (d.seekOffset || 10)), true); updatePosition(); } },
+      seekforward: (d) => { if (ready && player) { player.seekTo(Math.min(player.getDuration(), player.getCurrentTime() + (d.seekOffset || 10)), true); updatePosition(); } }
+    };
+    Object.entries(handlers).forEach(([action, handler]) => {
+      // Una acción no soportada no debe impedir las demás.
+      try { navigator.mediaSession.setActionHandler(action, handler); } catch (e) {}
+    });
   }
 
   function updateLocalCount() {
@@ -2129,12 +2196,20 @@
   }
 
   document.getElementById("localPick").addEventListener("click", () => document.getElementById("localInput").click());
+  document.getElementById("localQuick").addEventListener("click", () => document.getElementById("localInput").click());
 
   document.getElementById("localInput").addEventListener("change", async (ev) => {
     const files = Array.from(ev.target.files || []);
+    const firstAdded = state.tracks.length;
+    let failedStorage = 0;
+    if (files.length) {
+      ensureAudioGraph();
+      if (actx && actx.state !== "running") actx.resume().catch(() => {});
+    }
     for (const f of files) {
+      if (!f.size || !(f.type.startsWith("audio/") || /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|webm|mp4)$/i.test(f.name))) continue;
       const fileId = "L" + Date.now() + Math.random().toString(36).slice(2, 6);
-      try { await dbPut(fileId, f); } catch (e) {}
+      try { await dbPut(fileId, f); } catch (e) { failedStorage++; }
       urls[fileId] = URL.createObjectURL(f);
       state.tracks.push({
         id: fileId, fileId: fileId, kind: "local",
@@ -2147,7 +2222,13 @@
     renderQueue();
     renderAlbumSelect();
     updateLocalCount();
-    if (files.length) select(state.tracks.length - 1, true);
+    if (state.tracks.length > firstAdded) select(firstAdded, true);
+    if (failedStorage) {
+      document.getElementById("localCount").textContent += " · Sin espacio para guardar " + failedStorage + ". Disponibles solo hasta cerrar la app.";
+    }
+    if (navigator.storage && navigator.storage.persist && state.tracks.length > firstAdded) {
+      navigator.storage.persist().catch(() => {});
+    }
     ev.target.value = "";
   });
 
@@ -2156,10 +2237,11 @@
       if (t.kind !== "local") continue;
       try {
         const blob = await dbGet(t.fileId);
-        if (blob) urls[t.fileId] = URL.createObjectURL(blob);
+        if (blob && !urls[t.fileId]) urls[t.fileId] = URL.createObjectURL(blob);
       } catch (e) {}
     }
     updateLocalCount();
+    if (state.tracks[current].kind === "local" && !audio.src) playLocal(state.tracks[current], false);
   }
 
   /* ══════════════ paleta y botones ══════════════ */
@@ -2468,15 +2550,25 @@
   window.addEventListener("appinstalled", () => { if (installBtn) installBtn.hidden = true; installPrompt = null; });
 
   /* ══════════════ actualizaciones ══════════════ */
-  let swReg = null, waitingWorker = null, reloading = false;
+  let swReg = null, waitingWorker = null, reloading = false, pendingReload = false;
 
   const updBar = document.getElementById("upd");
   function showUpdateBar() { if (updBar) updBar.classList.add("on"); }
   function hideUpdateBar() { if (updBar) updBar.classList.remove("on"); }
 
   function applyUpdate() {
+    if (document.body.classList.contains("playing") || document.hidden) {
+      document.getElementById("updStatus").textContent = "La actualización se aplicará cuando pauses la música y vuelvas a la app.";
+      showUpdateBar();
+      return;
+    }
     if (!waitingWorker) { location.reload(); return; }
     waitingWorker.postMessage({ type: "SKIP_WAITING" });
+  }
+  function maybeUpdate() {
+    if (document.hidden || document.body.classList.contains("playing")) return;
+    if (pendingReload) { location.reload(); return; }
+    if (waitingWorker && state.autoUpdate !== false) applyUpdate();
   }
 
   document.getElementById("updBtn").addEventListener("click", applyUpdate);
@@ -2496,10 +2588,11 @@
     saveState();
   });
 
-  if ("serviceWorker" in navigator && location.protocol === "https:") {
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname))) {
     window.addEventListener("load", async () => {
       try {
         swReg = await navigator.serviceWorker.register("sw.js");
+        if (swReg.waiting) { waitingWorker = swReg.waiting; showUpdateBar(); maybeUpdate(); }
 
         swReg.addEventListener("updatefound", () => {
           const nw = swReg.installing;
@@ -2516,7 +2609,8 @@
         navigator.serviceWorker.addEventListener("controllerchange", () => {
           if (reloading) return;
           reloading = true;
-          location.reload();
+          if (document.body.classList.contains("playing") || document.hidden) pendingReload = true;
+          else location.reload();
         });
 
         setInterval(() => swReg.update().catch(() => {}), 30 * 60 * 1000);
@@ -2525,6 +2619,7 @@
 
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && swReg) swReg.update().catch(() => {});
+      if (!document.hidden) maybeUpdate();
     });
   }
 

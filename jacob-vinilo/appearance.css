@@ -1,0 +1,82 @@
+/* Readable controls use their own colors, independent of a photo's palette. */
+.drawer,.app-dialog {
+  --settings-bg:#eeeff2;--settings-card:#ffffff;--settings-input:#f7f8fa;
+  --settings-text:#202631;--settings-muted:#4e596a;--settings-border:#8a94a3;
+  --settings-accent:#245fa9;--settings-selected:#e4efff;
+  color-scheme:light;
+}
+.drawer{background:var(--settings-bg);color:var(--settings-text)}
+.drawer-head{background:var(--settings-card);border-color:var(--settings-border)}
+.drawer-head h2{color:var(--settings-text)}
+.drawer-close{color:#35110d;background:#f76d64}
+.drawer .fld{background:var(--settings-card);border-color:var(--settings-border)}
+.drawer .fld>label,.drawer .chk,.drawer .cpick span,.drawer .note,.drawer .native-root,
+.drawer .note b,.drawer .note strong,.drawer .row>label{
+  color:var(--settings-muted)!important;
+}
+.drawer .native-root summary{color:var(--settings-accent);font-weight:600}
+.drawer .btn-line,.drawer .local-shortcut,.drawer .seg button,.settings-tabs button,
+#themeSeg.skin-gallery button{
+  color:var(--settings-text);background:var(--settings-input);border-color:var(--settings-border);
+  opacity:1;text-shadow:none;
+  transition:box-shadow .15s,border-color .15s;
+}
+.drawer .seg{background:var(--settings-input);border-color:var(--settings-border)}
+.drawer .seg button.on{background:var(--settings-accent);color:#fff;border-color:var(--settings-accent)}
+.settings-tabs{background:var(--settings-input);border-color:var(--settings-border)}
+.settings-tabs button[aria-selected=true],#themeSeg.skin-gallery button.on{
+  color:var(--settings-text);background:var(--settings-selected);border-color:var(--settings-accent);
+}
+.drawer input[type=text],.drawer input[type=url],.drawer textarea,.drawer select,
+.app-dialog input,.app-dialog textarea{
+  color:var(--settings-text);background:var(--settings-input);border-color:var(--settings-border);
+  color-scheme:inherit;caret-color:var(--settings-text);
+}
+.drawer input::placeholder,.drawer textarea::placeholder,.app-dialog input::placeholder{
+  color:var(--settings-muted);opacity:1;
+}
+.drawer option{color:var(--settings-text);background:var(--settings-card)}
+.drawer input[type=checkbox],.drawer input[type=range],#cacheMeter{accent-color:var(--settings-accent)}
+.drawer button:focus-visible,.drawer input:focus-visible,.drawer textarea:focus-visible,.drawer select:focus-visible{
+  outline:3px solid var(--settings-accent);outline-offset:3px;
+}
+.drawer .btn-line:disabled{opacity:.5}
+.drawer .thumb-prev{border:1px solid var(--settings-border)}
+.photo-result{min-height:1.4em;margin:0}.share-result{overflow-wrap:anywhere;margin:0}
+.mark{font-size:clamp(20px,5.5vw,30px);letter-spacing:.04em}
+body.mode-dark .mark,body.mode-dark .mark em{color:#f5e0b6}
+.app-dialog{background:var(--settings-card);color:var(--settings-text);border-color:var(--settings-border)}
+.app-dialog .btn-line{color:var(--settings-text);background:var(--settings-input);border-color:var(--settings-border)}
+body.mode-dark{
+  --ink:#0d1015;--cream:#f5f5f7;--muted:#c1c8d3;--brass:#e2bf81;
+  --line:#59606d;--amber:#f7c987;--orange:#f0ae67;
+  background:#0d1015!important;color:#f5f5f7;color-scheme:dark;
+}
+body.mode-dark::before,body.mode-dark::after{opacity:.04}
+body.mode-dark .plinth{background:linear-gradient(135deg,#272d36,#13171e);box-shadow:0 6px 20px #0008,inset 0 0 0 1px #657080}
+body.mode-dark .plinth::before{opacity:.07}
+body.mode-dark:is(.theme-radio,.theme-cassette,.theme-mp3,.theme-discman) .plinth{background:transparent;box-shadow:none}
+body.mode-dark .side{background:#191e26;border-color:#66717f}
+body.mode-dark .side::before{opacity:.03}
+body.mode-dark .eq{background:#0f141b;border-color:#586373}
+body.mode-dark .q-item.active{background:#303b4b}
+body.mode-dark .album-sel,body.mode-dark .q-head select{background:#252d38;color:#f5f5f7;border-color:#788596}
+body.mode-dark .logo,body.mode-dark .logo span{color:#f5e0b6}
+body.mode-dark .loading-banner{background:#202938;color:#f5f5f7;border-color:#7689a4}
+body.mode-dark .drawer,body.mode-dark .app-dialog{
+  --settings-bg:#12161d;--settings-card:#1e242e;--settings-input:#29323f;
+  --settings-text:#f4f6fa;--settings-muted:#c2ccdc;--settings-border:#748298;
+  --settings-accent:#3165a6;--settings-selected:#334c6e;
+  color-scheme:dark;
+}
+body.mode-dark .drawer .native-root summary{color:#a5caff}
+body.mode-dark .drawer .fld>label{color:#e2e9f4!important}
+body.mode-dark .drawer .row>label{color:#c2ccdc!important}
+body.mode-dark .drawer .btn-line.solid{background:#3165a6;color:#fff}
+/* Visible cassette spokes animate only while the native player reports playback. */
+.skin-motion{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.skin-spool{transform-box:view-box;animation:skin-spool-turn 3s linear infinite;animation-play-state:paused}
+.skin-spool:nth-of-type(even){animation-duration:4.1s}
+body.playing .skin-spool{animation-play-state:running}
+@keyframes skin-spool-turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.skin-spool{animation-duration:16s!important}}

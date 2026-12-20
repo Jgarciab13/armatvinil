@@ -1,0 +1,27 @@
+JACOB_VINILO WEB 2.8
+Descomprime esta carpeta y abre iniciar.bat en Windows (requiere Python 3).
+Se abre http://localhost:8765. Mantén esa consola abierta; Ctrl+C la cierra.
+También puedes ejecutar python server.py o publicar los archivos estáticos
+en un alojamiento HTTPS. No se necesitan cuentas ni claves para la interfaz.
+
+Incluye regalo de Navidad con carta, fotos y voz. Exporta/importa archivos
+.jvgift desde Ajustes → Regalo. Los adjuntos se guardan en el navegador.
+También incluye los cinco skins animados, modo claro/oscuro/sistema, tus fotos,
+dedicatorias, listas, música local y reproductor oficial de YouTube.
+Los archivos locales se guardan en IndexedDB y se ecualizan con Web Audio.
+YouTube necesita conexión y permite reproducción según cada video y navegador.
+El navegador no ofrece el motor ni los permisos de segundo plano del APK;
+para escuchar YouTube bloqueado con el comportamiento ya probado usa el APK.
+Las listas y archivos del APK no se trasladan automáticamente al navegador.
+
+La interfaz puede abrir sin conexión tras la primera carga por localhost o
+HTTPS. El service worker solo guarda recursos de esta web; no descarga audio
+de YouTube. No se necesita root en la versión web.
+
+Para compartir una dedicatoria como página accesible desde otro teléfono,
+publica la carpeta en HTTPS y genera allí el enlace. Un enlace localhost solo
+abre en el equipo donde se está ejecutando. No se ha publicado ningún sitio.
+
+Abrir index.html directamente permite consultar la interfaz y usar archivos
+locales, pero YouTube requiere iniciar.bat o un servidor HTTP/HTTPS.
+Referencia de YouTube: https://developers.google.com/youtube/iframe_api_reference

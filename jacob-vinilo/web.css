@@ -1,0 +1,7 @@
+
+.web-native-only,[hidden] {display:none!important}
+.side .monitor{display:block!important;position:relative;margin:0 0 20px}
+.side .monitor .screen{min-width:200px;min-height:200px}
+.side .monitor .screen::after{display:none}
+body.local-audio .side .monitor{display:none!important}
+.side .err.on{display:grid}

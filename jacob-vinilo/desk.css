@@ -1,0 +1,19 @@
+[hidden]{display:none!important}
+body.mode-classic{background:#643b20 url('mesa-calida.jpg') center/cover fixed!important;color:#fff3db;color-scheme:dark;--cream:#fff3db;--muted:#e8d3b2;--brass:#e9c481}
+body.mode-classic .plinth{background:linear-gradient(#1b110a88,#130e0cbb),url('madera-clasica.jpg') center/cover;box-shadow:0 9px 24px #170c08aa,inset 0 0 0 2px #a07a4b}
+body.mode-classic .side{background:linear-gradient(#201912e8,#21170fe8),url('madera-clasica.jpg') center/cover;border-color:#ba9864}
+body.mode-classic .bar{background:#22170dd9}body.mode-classic .mark,body.mode-classic .mark em{color:#ffe8af}body.mode-classic .bar>.status{color:#ffe8af}
+body.mode-classic::before{opacity:.04}body.mode-classic::after{opacity:.35}
+.memory-desk{position:relative;max-width:1160px;margin:12px auto 22px;padding:24px 24px 30px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;background:linear-gradient(#fff2 0%,#0001),url('mesa-calida.jpg') center/cover;border:1px solid #97714c;border-radius:18px;box-shadow:inset 0 0 30px #301a0c66,0 8px 24px #0005;isolation:isolate}
+.memory-photo{width:clamp(94px,19vw,150px);padding:8px 8px 25px;border:0;background:#f4ecd9;box-shadow:2px 6px 10px #25130588;transform:translate(var(--lean-x,0px),var(--lean-y,0px)) rotate(calc(var(--tilt) + var(--lean-r,0deg)));cursor:pointer;transition:transform .18s ease-out;flex:none}
+.memory-photo:nth-child(3n){margin-top:22px}.memory-photo:focus-visible{outline:3px solid #a96030;outline-offset:4px;z-index:2}
+@media(hover:hover){.memory-photo:hover{transform:rotate(0deg) translateY(-5px);outline:3px solid #a96030;outline-offset:4px;z-index:2}}
+.memory-photo img{width:100%;aspect-ratio:1;object-fit:cover;display:block;filter:sepia(.15);border:1px solid #9d8c75}
+.desk-letter{position:relative;background:#f4e4bb;color:#322219;font:italic 18px/1.7 Georgia,serif;box-shadow:3px 7px 10px #25130588;transform:rotate(-2deg);padding:24px;max-width:430px;min-width:180px;flex:1;white-space:pre-wrap;overflow-wrap:anywhere}
+.desk-letter strong{display:block;font-style:normal;font-size:21px;margin-bottom:10px}.desk-letter p{margin:0}.desk-letter footer{margin-top:12px;font-size:16px}
+.desk-hide{position:absolute;right:5px;top:3px;background:none;border:0;color:#513326;font:24px system-ui;cursor:pointer;padding:2px 8px}
+.photo-viewer{position:fixed;inset:0;z-index:1000;background:#080b10f2;display:grid;place-items:center;padding:64px 16px 28px;overscroll-behavior:contain}
+.photo-viewer img{max-width:100%;max-height:calc(100dvh - 105px);object-fit:contain;box-shadow:0 12px 40px #000a}.photo-viewer button{position:absolute;right:16px;top:16px;background:#f0e4cb;color:#241d18;border:1px solid #ad9777;border-radius:50%;font:28px/1 system-ui;width:44px;height:44px}
+.app-credits{font:13px/1.6 system-ui;color:var(--settings-muted);overflow-wrap:anywhere}.access-box .btn-line{margin-top:10px}.access-box code{user-select:all;overflow-wrap:anywhere;font-size:14px}.guest-banner{margin:12px;padding:16px;color:#f5e7c7;background:#352717;border:1px solid #af8d5c;border-radius:14px;font:15px/1.6 system-ui}.guest-banner a{color:#ffdf98}.guest-banner button{margin:8px 0 0;padding:9px 15px;border-radius:8px;border:1px solid #b59b6e;background:#f1ddb4;color:#302416;font:inherit}
+@media(max-width:600px){.memory-desk{margin:12px 10px 24px;padding:20px 12px;gap:9px}.desk-letter{flex-basis:100%;margin:8px 8px 0}.memory-photo{padding:6px 6px 20px}}
+@media(prefers-reduced-motion:reduce){.memory-photo{transition:none}}

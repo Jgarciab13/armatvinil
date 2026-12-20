@@ -1,0 +1,38 @@
+PUBLICAR JACOB_VINILO
+Esta carpeta incluye la web, la pantalla invitacion.html, descargar.html,
+el APK firmado, latest.json y el código fuente con sus licencias.
+Todavía no se ha subido a ningún servidor.
+
+1. Publica el contenido en una dirección HTTPS que permita descargar el APK
+   y el ZIP de fuentes. Estos archivos son grandes: revisa el límite de
+   tamaño por archivo del alojamiento antes de subirlos.
+2. En tu APK: Ajustes → Más → Web de descarga y actualizaciones; guarda
+   esa dirección, por ejemplo https://tu-dominio/ruta/.
+3. Copiar invitación y Compartir generarán un enlace a invitacion.html.
+   Ese enlace contiene solo la dedicatoria y la canción elegida, no tu lista.
+   Para enviar las fotos incluidas en un documento usa Enviar tarjeta;
+   para fotos/voz que se importan en el APK usa Compartir regalo completo.
+4. En la web pública la invitación reproduce una única canción mediante
+   el reproductor oficial de YouTube. Un archivo HTML abierto directamente
+   puede mostrar la tarjeta/fotos y abrir la canción en la app o YouTube;
+   la reproducción incrustada requiere servirlo por HTTP/HTTPS.
+5. Para actualizaciones futuras conserva la firma, sube el nuevo APK y
+   publica latest.json con su versión, nombre y SHA-256 correctos. Antes
+   de compilar una edición destinada a nuevos teléfonos puedes fijar
+   website en assets/distribution.json. El invitado también recibe la
+   dirección al abrir una invitación generada desde la web pública.
+6. El APK comprueba y descarga automáticamente, cuando está configurada
+   la web y activadas las actualizaciones. Android confirma la instalación.
+   Nunca subas la carpeta .signing, sus claves ni password.txt.
+
+AUTORIZACIONES
+El destinatario nuevo tiene acceso de invitado: una canción. En Ajustes →
+Más puede copiar su identificador y solicitar autorización por WhatsApp.
+La instalación previa del propietario conserva su acceso al actualizar.
+El propietario genera el código en el proyecto local:
+  .\autorizar.ps1 -Dispositivo IDENTIFICADOR_DE_32_CARACTERES
+La utilidad necesita la clave privada local .signing y nunca se publica.
+No se configura un precio ni se confirma un pago de Yape automáticamente.
+La autorización no limita derechos otorgados por las licencias del código.
+No es un servidor de activaciones de instalación única ni un sistema de
+cuentas: esos servicios siguen siendo una etapa posterior.

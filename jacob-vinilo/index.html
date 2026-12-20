@@ -753,6 +753,9 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 </style>
 <link rel="stylesheet" href="appearance.css" /><link rel="stylesheet" href="web.css" />
 <link rel="stylesheet" href="gift.css" />
+<link rel="stylesheet" href="desk.css" />
+<script src="access.js"></script>
+<link rel="stylesheet" href="festive.css" />
 </head>
 <body>
 
@@ -857,10 +860,10 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 <div class="skin-host" data-device="cassette"><img src="skin-walkman.svg" alt="" /><div class="skin-display"><span class="skin-song">—</span><span class="skin-clock">0:00</span><span class="skin-state">EN PAUSA</span></div></div>
       <svg class="arm" id="arm" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <g fill="none" stroke-linecap="round">
-          <rect x="84.6" y="-4.4" width="2.8" height="4.2" rx="0.7" fill="#161616" stroke="none"/>
-          <rect x="84.6" y="-4.4" width="2.8" height="4.2" rx="0.7" stroke="#3d3d3d" stroke-width="0.18"/>
+          <rect x="84.6" y="-4.4" width="2.10" height="4.2" rx="0.7" fill="#161616" stroke="none"/>
+          <rect x="84.6" y="-4.4" width="2.10" height="4.2" rx="0.7" stroke="#3d3d3d" stroke-width="0.18"/>
           <path d="M86 6.5 L86 63.5 C86 72 83.2 77.2 76.4 80.2" stroke="#0f0f0f" stroke-width="1.45"/>
-          <path d="M85.55 8 L85.55 63.5 C85.55 71.6 82.8 76.6 76.2 79.5" stroke="#4a4a4a" stroke-width="0.32" opacity=".85"/>
+          <path d="M85.55 8 L85.55 63.5 C85.55 71.6 82.10 76.6 76.2 79.5" stroke="#4a4a4a" stroke-width="0.32" opacity=".85"/>
           <circle cx="86" cy="6.5" r="3.4" fill="#141414" stroke="#2f2f2f" stroke-width="0.22"/>
           <circle cx="86" cy="6.5" r="2.1" fill="#1e1e1e" stroke="#4a4a4a" stroke-width="0.2"/>
           <circle cx="86" cy="6.5" r="0.85" fill="#6b6b6b" stroke="none"/>
@@ -985,6 +988,14 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       <div class="row"><button class="btn-line" id="playlistPlay" type="button" hidden>Reproducir lista</button><button class="btn-line" id="playlistStop" type="button" hidden>Cancelar importación</button></div>
     </div>
 
+    <div class="fld" data-settings-section="music" id="offlineField">
+      <label>Música sin internet</label>
+      <p class="note">Guarda canciones completas antes de desconectarte. Solo las canciones terminadas estarán disponibles sin red.</p>
+      <div class="row"><button class="btn-line" id="offlineSong" type="button">Guardar canción actual</button><button class="btn-line" id="offlineList" type="button">Guardar esta lista</button><button class="btn-line" id="offlineCancel" type="button" hidden>Cancelar descarga</button></div>
+      <label class="chk"><input type="checkbox" id="offlineOnly" /> Mostrar solo canciones guardadas</label>
+      <progress id="offlineMeter" max="1" value="0" hidden style="width:100%"></progress>
+      <p class="note" id="offlineStatus" role="status">Las canciones guardadas aparecen aquí.</p>
+    </div>
     <div class="fld" data-settings-section="music">
       <label>Preparación de canciones</label>
       <label class="chk"><input id="prepareAuto" type="checkbox" checked /> Preparar las listas automáticamente</label>
@@ -1151,6 +1162,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   const $ = (s) => document.querySelector(s);
   const NATIVE = typeof window.ArmatNative !== "undefined";
   let nativeState = {};
+  let offlineReady=new Set();
 
   /* ══════════════ estado ══════════════ */
   const KEY = "armatvinil.state.v3";
@@ -1205,6 +1217,8 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
         const p = JSON.parse(json);
         if (p && p.d) {
           state.dedication = { name: p.d[0] || "", message: p.d[1] || "", trackId: p.d[2] || "" };
+          window.JacobAccess?.receive(state.dedication.trackId,p.w||'');
+          window.__jacobGiftPresentation=p.g||{sender:''};
           if (p.t) state.theme = p.t;
           if (p.b) state.buttons = p.b;
           if (p.c) state.colors = { accent: p.c[0], label: p.c[1] };
@@ -1262,7 +1276,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   let player = null;
   let yt = null;
   let ready = false;
-  let current = 0;
+  let current = window.JacobAccess&&!window.JacobAccess.get().full?Math.max(0,state.tracks.findIndex(t=>t.id===window.JacobAccess.get().giftId)):0;
   let duration = 0;
   let seeking = false;
   let ticker = null;
@@ -1404,10 +1418,11 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   }
 
   function indexesForAlbum(album) {
-    if(album === "todos")return state.tracks.map((_,i)=>i);
+    const saved=indexes=>indexes.filter(i=>(!window.JacobAccess||window.JacobAccess.allows(state.tracks[i]))&&(!state.offlineOnly||!NATIVE||state.tracks[i].kind==="local"||offlineReady.has(state.tracks[i].id)));
+    if(album === "todos")return saved(state.tracks.map((_,i)=>i));
     const order=state.playlistOrders && state.playlistOrders[album];
-    if(Array.isArray(order))return order.map(id=>state.tracks.findIndex(t=>t.id===id)).filter(i=>i>=0);
-    return state.tracks.map((t,i)=>(t.album===album || (Array.isArray(t.playlists)&&t.playlists.includes(album)))?i:-1).filter(i=>i>=0);
+    if(Array.isArray(order))return saved(order.map(id=>state.tracks.findIndex(t=>t.id===id)).filter(i=>i>=0));
+    return saved(state.tracks.map((t,i)=>(t.album===album || (Array.isArray(t.playlists)&&t.playlists.includes(album)))?i:-1).filter(i=>i>=0));
   }
   function visibleIndexes() { return indexesForAlbum(filterAlbum); }
 
@@ -1534,6 +1549,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   }
 
   function setPlaying(on) {
+    if(window.JacobGift?.onPlayback)window.JacobGift.onPlayback(on);
     document.body.classList.toggle("playing", on);
     el.status.textContent = on ? "sonando" : "en pausa";
     el.play.setAttribute("aria-label", on ? "Pausar" : "Reproducir");
@@ -1571,6 +1587,11 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 
   function select(i, autoplay) {
     if (!state.tracks.length) return;
+    const requested=(i+state.tracks.length)%state.tracks.length;
+    if(window.JacobAccess&&!window.JacobAccess.allows(state.tracks[requested])){window.JacobAccess.explain();return;}
+    if(NATIVE&&state.offlineOnly&&state.tracks[requested].kind!=='local'&&!offlineReady.has(state.tracks[requested].id)){
+      openDrawer();settingsSection('music');document.getElementById('offlineStatus').textContent='Esta canción no está guardada. Desmarca «Mostrar solo canciones guardadas» para elegirla y guardarla con internet.';return;
+    }
     const changed = i !== current || !armInited;
     current = (i + state.tracks.length) % state.tracks.length;
     duration = 0;
@@ -1665,14 +1686,14 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     const embeddedPlayer = new YT.Player(host, {
       width: "100%", height: "100%",
       host: "https://www.youtube-nocookie.com",
-      videoId: state.tracks[current].kind === "local" ? undefined : state.tracks[current].id,
+      videoId: state.tracks[current].kind === "local"||window.JacobAccess&&!window.JacobAccess.allows(state.tracks[current]) ? undefined : state.tracks[current].id,
       playerVars: { autoplay: autoPlay ? 1 : 0, controls: 1, modestbranding: 1, rel: 0, playsinline: 1, enablejsapi: 1, origin: origin },
       events: {
         onReady: function (e) {
           yt = e.target;
           e.target.setVolume(70);
           if (startAt && startAt > 1) e.target.seekTo(startAt, true);
-          if (state.tracks[current] && state.tracks[current].kind !== "local") {
+          if (state.tracks[current] && state.tracks[current].kind !== "local"&&(!window.JacobAccess||window.JacobAccess.allows(state.tracks[current]))) {
             ready = true;
             player = yt;
             if(autoPlay)yt.loadVideoById({videoId:state.tracks[current].id,startSeconds:startAt||0});else yt.cueVideoById({videoId:state.tracks[current].id,startSeconds:startAt||0});
@@ -1842,15 +1863,16 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 
   const displayPreference = window.matchMedia("(prefers-color-scheme: dark)");
   function applyDisplayMode() {
-    const mode = ["dark","light","system"].includes(state.uiMode) ? state.uiMode : "dark";
+    const mode = ["dark","light","system","classic"].includes(state.uiMode) ? state.uiMode : "dark";
     const dark = mode === "dark" || (mode === "system" && displayPreference.matches);
     document.body.classList.toggle("mode-dark",dark);
+    document.body.classList.toggle("mode-classic",mode==="classic");
     document.querySelectorAll("[data-display]").forEach(button=>{
       button.classList.toggle("on",button.dataset.display===mode);
       button.setAttribute("aria-pressed",String(button.dataset.display===mode));
     });
-    document.querySelector('meta[name="theme-color"]').content=dark?"#0d1015":"#eeeff2";
-    if(NATIVE && ArmatNative.appearance)ArmatNative.appearance(dark);
+    document.querySelector('meta[name="theme-color"]').content=mode==="classic"?"#40291b":dark?"#0d1015":"#eeeff2";
+    if(NATIVE && ArmatNative.appearance)ArmatNative.appearance(dark||mode==="classic");
   }
   displayPreference.addEventListener("change",()=>{if(state.uiMode==="system")applyDisplayMode();});
 
@@ -2007,9 +2029,9 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       b: state.buttons,
       c: [c.accent || "#c3a163", c.label || "#e2562b"]
     };
-    const ids = state.tracks.filter((t) => t.kind !== "local").map((t) => t.id);
-    const def = DEFAULT_TRACKS.map((t) => t.id);
-    if (ids.join(",") !== def.join(",")) base.k = ids;
+    if(window.JacobGift)base.g=window.JacobGift.getPresentation();
+    if(window.JacobDistribution?.website())base.w=window.JacobDistribution.website();
+    base.k=/^[A-Za-z0-9_-]{11}$/.test(d.trackId||'')?[d.trackId]:[];
     return base;
   }
 
@@ -2021,7 +2043,8 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     const json = JSON.stringify(packShare());
     const b64 = btoa(unescape(encodeURIComponent(json)))
       .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    return location.origin + location.pathname + "#c=" + b64;
+    const site=window.JacobDistribution?.website();
+    return site?site+"invitacion.html#c="+b64:"";
   }
 
   function prepareInvitation(mode) {
@@ -2038,14 +2061,17 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       if(!Array.isArray(payload.d)||payload.d.length<3||payload.d.some(value=>typeof value!=="string"))throw new Error("Formato incorrecto");
       if(!confirm("¿Abrir la dedicatoria"+(payload.d[0]?" para "+payload.d[0].slice(0,200):"")+"? Tus listas se conservarán."))return;
       state.dedication={name:payload.d[0].slice(0,200),message:payload.d[1].slice(0,5000),trackId:payload.d[2]};
+      window.JacobAccess?.receive(state.dedication.trackId,payload.w||'');
+      if(window.JacobGift)window.JacobGift.applyPresentation(payload.g||{sender:''});
       const id=state.dedication.trackId;
       if(/^[a-zA-Z0-9_-]{11}$/.test(id)&&!state.tracks.some(track=>track.id===id)){
         state.tracks.push({id,title:"Canción de tu invitación",artist:"",album:"Invitaciones"});
         if(!state.albums.includes("Invitaciones"))state.albums.push("Invitaciones");
       }
       if(["vinyl","radio","mp3","discman","cassette"].includes(payload.t))state.theme=payload.t;
-      if(["dark","light","system"].includes(payload.m))state.uiMode=payload.m;
+      if(["dark","light","system","classic"].includes(payload.m))state.uiMode=payload.m;
       applyTheme();applyLayout();fillDedicationForm();renderAlbumSelect();renderQueue();syncGiftQuick();saveState();
+      if(window.JacobAccess&&!window.JacobAccess.get().full){filterAlbum='todos';renderAlbumSelect();select(state.tracks.findIndex(t=>t.id===id),false);}
       sessionStorage.removeItem("gift-done");if(giftReady())openGift();
     }catch(error){$("#shareStatus").textContent="No se pudo leer esta invitación.";}
   };
@@ -2064,7 +2090,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   $("#shareWa").addEventListener("click", async () => {
     if(prepareInvitation("text"))return;
     const url = await buildLink();
-    const text = "Para ti, " + (state.dedication.name||"amigo") + "\n\n" + (state.dedication.message||"") + "\n\n" + url;
+    const text = "Para ti, " + (state.dedication.name||"amigo") + "\n\n" + (state.dedication.message||"") + (window.JacobGift?.getPresentation().sender ? "\n\nCon cariño, "+window.JacobGift.getPresentation().sender:"") + "\n\n" + url;
     if (navigator.share) {
       try { await navigator.share({ title: "Jacob_Vinilo", text: text, url: url }); return; }
       catch (e) { if (e && e.name === "AbortError") return; }
@@ -2083,18 +2109,21 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     const b2 = document.getElementById("giftQuick2");
     if (b) b.hidden = !giftReady();
     if (b2) b2.hidden = !giftReady();
+    document.dispatchEvent(new Event('jacob-dedication-changed'));
   }
 
   function openGift() {
     if(window.JacobGift)window.JacobGift.open();else window.__pendingJacobGift=true;
   }
   window.JacobGiftApp={
+    isMusicPlaying:()=>NATIVE?Boolean(nativeState.playing||nativeState.loading&&nativeState.playWhenReady!==false):Boolean(player?.getPlayerState&&[1,3].includes(player.getPlayerState())),
     getDedication:()=>({...state.dedication}),
     getTrack:()=>state.tracks.find(t=>t.id===state.dedication.trackId),
     saveDedication:d=>{
       state.dedication={name:String(d.name||"").slice(0,200),message:String(d.message||"").slice(0,5000),trackId:String(d.trackId||"")};
       if(/^[a-zA-Z0-9_-]{11}$/.test(state.dedication.trackId)&&!state.tracks.some(t=>t.id===state.dedication.trackId))state.tracks.push({id:state.dedication.trackId,title:"Canción de tu regalo",artist:"",album:"Regalos"});
       fillDedicationForm();saveState();syncGiftQuick();renderQueue();
+      if(window.JacobAccess&&!window.JacobAccess.get().full){filterAlbum='todos';renderAlbumSelect();const i=state.tracks.findIndex(t=>t.id===state.dedication.trackId);if(i>=0)select(i,false);}
     },
     pauseMusic:()=>{if(NATIVE){if(nativeState.playing)ArmatNative.command("pause");}else if(player?.pauseVideo)player.pauseVideo();},
     playSong:()=>{const index=state.tracks.findIndex(t=>t.id===state.dedication.trackId);if(index>=0)select(index,true);},
@@ -2823,7 +2852,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 
   document.getElementById("checkUpd").addEventListener("click", async () => {
     const st = document.getElementById("updStatus");
-    if(NATIVE){st.textContent="Jacob_Vinilo 2.8 instalada. Puedes actualizar instalando una versión nueva del APK.";return;}
+    if(NATIVE){st.textContent="Jacob_Vinilo 2.10 instalada. Puedes actualizar instalando una versión nueva del APK.";return;}
     if (!swReg) { st.textContent = "La app no está instalada por https, así que no puedo comprobarlo."; return; }
     try {
       await swReg.update();
@@ -2882,6 +2911,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     loadVideoById: id => select(state.tracks.findIndex(t=>t.id===id),true)
   };
   window.onNativeYoutubeLink = id => {
+    if(window.JacobAccess&&!window.JacobAccess.allows({id})){window.JacobAccess.explain();return;}
     let idx=state.tracks.findIndex(track=>track.id===id);
     if(idx<0){
       state.tracks.push({id,title:"Tema añadido",artist:"YouTube",album:"Mixtape"});
@@ -2931,7 +2961,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   }
   function initSettings(){
     const modeField=document.createElement("div");modeField.className="fld";modeField.dataset.settingsSection="appearance";
-    modeField.innerHTML='<label>Modo de pantalla</label><div class="seg" id="displaySeg"><button type="button" data-display="light">Claro</button><button type="button" data-display="dark">Oscuro</button><button type="button" data-display="system">Sistema</button></div><p class="note">Elige cómo quieres ver el reproductor y sus ajustes.</p>';
+    modeField.innerHTML='<label>Modo de pantalla</label><div class="seg" id="displaySeg"><button type="button" data-display="classic">Clásico · madera</button><button type="button" data-display="light">Claro</button><button type="button" data-display="dark">Oscuro</button><button type="button" data-display="system">Sistema</button></div><p class="note">Elige cómo quieres ver el reproductor y sus ajustes.</p>';
     document.querySelector(".drawer-body").prepend(modeField);
     modeField.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{state.uiMode=button.dataset.display;saveState();applyDisplayMode();}));
     document.querySelectorAll(".drawer-body > .fld").forEach(field=>{
@@ -2948,6 +2978,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   }
   function pollNative() {
     if (!NATIVE) return;
+    pollOffline();
     pollPreparation();
     try {
       const next = JSON.parse(ArmatNative.status());
@@ -2974,6 +3005,31 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   }
 
   /* ══════════════ arranque ══════════════ */
+  let offlineLast='';
+  function pollOffline(){
+    if(!NATIVE||!ArmatNative.offlineStatus)return;
+    try{
+      const info=JSON.parse(ArmatNative.offlineStatus()),ready=Array.isArray(info.ready)?info.ready:[];
+      const keys=ready.map(item=>item.id).join(',');offlineReady=new Set(ready.map(item=>item.id));
+      if(keys!==offlineLast){offlineLast=keys;let added=false;for(const item of ready)if(!state.tracks.some(track=>track.id===item.id)){state.tracks.push({id:item.id,title:item.title,artist:item.artist,album:'Guardadas'});added=true;}
+        if(added){saveState();renderAlbumSelect();}renderQueue();}
+      const text=info.active?(info.cancelled?'Cancelando descarga…':'Guardando '+(info.done||0)+' de '+info.total+' · '+(info.current||'')):ready.length+' canciones completas guardadas'+(info.error?' · '+info.error:'');
+      document.getElementById('offlineStatus').textContent=text;
+      for(const id of ['offlineSong','offlineList'])document.getElementById(id).disabled=Boolean(info.active);
+      document.getElementById('offlineCancel').hidden=!info.active;
+      const meter=document.getElementById('offlineMeter');meter.hidden=!info.active;meter.max=Math.max(1,info.expected||1);meter.value=Math.max(0,info.bytes||0);
+    }catch(error){console.error('Biblioteca sin conexión',error);}
+  }
+  function saveOffline(list){
+    const items=list.filter(track=>track&&track.kind!=='local');
+    if(!items.length){document.getElementById('offlineStatus').textContent='Elige una canción o lista de YouTube para guardarla completa.';return;}
+    ArmatNative.offlineDownload(JSON.stringify(items));document.getElementById('offlineStatus').textContent='Preparando descarga completa…';
+  }
+  document.getElementById('offlineSong').onclick=()=>saveOffline([state.tracks[current]]);
+  document.getElementById('offlineList').onclick=()=>{const only=state.offlineOnly;state.offlineOnly=false;const items=indexesForAlbum(filterAlbum).map(i=>state.tracks[i]);state.offlineOnly=only;saveOffline(items);};
+  document.getElementById('offlineCancel').onclick=()=>ArmatNative.offlineCancel();
+  document.getElementById('offlineOnly').checked=Boolean(state.offlineOnly);
+  document.getElementById('offlineOnly').onchange=event=>{state.offlineOnly=event.target.checked;saveState();renderQueue();};
   // reintenta portadas que se quedaron sin resolver en sesiones anteriores
   state.tracks.forEach(function (t) {
     if (t.cover === null) { delete t.cover; delete t.coverTried; }
@@ -2997,9 +3053,9 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     if (a) a.style.color = state.labelTextColor;
   }
   document.getElementById("autoUpd").checked = state.autoUpdate !== false;
-  if (!NATIVE) { hydrateLocal(); document.getElementById("prepareAuto").closest(".fld").classList.add("web-native-only"); }
+  if (!NATIVE) { hydrateLocal(); document.getElementById("prepareAuto").closest(".fld").classList.add("web-native-only"); document.getElementById("offlineField").classList.add("web-native-only"); }
   fillDedicationForm();
-  paint(0);
+  paint(current);
   moveArm(false);
   syncGiftQuick();
 
@@ -3017,14 +3073,18 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollNative();});
     const transport=document.querySelector(".transport");
     if(transport)transport.style.display="none";
-    document.getElementById("updStatus").textContent="Versión Android 2.8. Las actualizaciones se instalan con un nuevo APK.";
+    document.getElementById("updStatus").textContent="Versión Android 2.10. Las actualizaciones se instalan con un nuevo APK.";
     document.getElementById("checkUpd").textContent="Ver versión instalada";
     document.getElementById("autoUpd").closest("label").style.display="none";
   }
   if (giftReady() && !sessionStorage.getItem("gift-done")) openGift();
+  document.addEventListener('jacob-access-changed',()=>{renderQueue();});
 })();
 </script>
+<script src="festive.js"></script>
+<script src="desk.js"></script>
 <script src="gift.js"></script>
+<script src="distribution.js"></script>
 </body>
 </html>
 

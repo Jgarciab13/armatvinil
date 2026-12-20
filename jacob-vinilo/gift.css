@@ -35,6 +35,15 @@ body:not(.mode-dark) #albumSel{background:#fff;color:#24364e;border-color:#6e809
 .gift-christmas .christmas-ribbon{display:block}
 .gift{padding:16px;background:#080d16cc;overflow-y:auto;z-index:120}
 .gift>div.gift-card{position:relative;width:min(100%,540px);max-height:90svh;overflow:auto;margin:auto;padding:30px 24px;border:1px solid #7f91aa;border-radius:22px;background:#1d2532;color:#f3f6fb;text-align:center;box-shadow:0 20px 80px #0008}
+.gift>div.gift-card{z-index:1}
+.gift-bell-toggle{display:block;margin:10px auto 18px;max-width:85%;border:1px solid #a1b49e;color:#edf5dc;background:#263f36;border-radius:20px;padding:8px 12px;font:12px/1.3 system-ui;min-height:34px}
+.gift-holly,.gift-ribbon-bow{display:none}.gift-christmas .gift-holly{display:block;color:#f1d59b;font-size:24px;letter-spacing:3px;margin:8px 0}.gift-holly span{font:italic 23px Georgia,serif;letter-spacing:0}
+.gift-christmas .gift-ribbon-bow{display:block;font-size:40px;line-height:1.1;filter:drop-shadow(0 2px 4px #0005)}
+.gift-signature{font:italic 21px/1.5 Georgia,serif!important;color:#ffe2a7!important;margin:26px 0 6px!important;overflow-wrap:anywhere}
+.gift-brandmark{font-size:10px!important;letter-spacing:.04em}
+.gift-effect-settings{display:grid;gap:8px}.gift-effect-settings label{min-height:30px;letter-spacing:0}
+body:not(.mode-dark) .gift-bell-toggle{background:#e7f1e8;color:#245034;border-color:#698476}
+body:not(.mode-dark) .gift-signature,body:not(.mode-dark) .gift-holly{color:#76521f!important}
 .gift-card .gift-close{position:absolute;right:12px;top:10px;width:34px;height:34px;border-radius:50%;background:#303f54;color:#fff;border:1px solid #a3b3c8;font-size:23px}
 .gift-card .gift-eyebrow{font:600 11px/1.5 system-ui;letter-spacing:.12em;color:#d2dceb;text-transform:uppercase;margin:18px 0 12px}
 .gift-card h2{font:30px/1.2 Georgia,serif;margin:14px 0;color:#ffe1a4}

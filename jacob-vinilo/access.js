@@ -1,0 +1,30 @@
+/* The native service enforces this policy independently of the presentation. */
+(()=>{'use strict';
+ const native=typeof window.ArmatNative!=='undefined',KEY='jacobvinilo.access.v1';
+ let state;
+ try{state=native?(ArmatNative.accessStatus?JSON.parse(ArmatNative.accessStatus()):{full:true}):JSON.parse(localStorage.getItem(KEY)||'null');}catch{}
+ if(!state){state={device:crypto.randomUUID().replace(/-/g,''),legacy:Boolean(localStorage.getItem('armatvinil.state.v3')),giftId:''};localStorage.setItem(KEY,JSON.stringify(state));}
+ if(!native)state.full=state.legacy===true;
+ function persist(){if(!native){const {full,...saved}=state;localStorage.setItem(KEY,JSON.stringify(saved));}}
+ function refresh(){if(native&&ArmatNative.accessStatus)try{state=JSON.parse(ArmatNative.accessStatus());}catch{}document.dispatchEvent(new Event('jacob-access-changed'));return state;}
+ async function check(code){
+  try{if(!/^JV1\.[A-Za-z0-9_-]{100,1800}$/.test(code))return false;
+   const key=await crypto.subtle.importKey('spki',await(await fetch('authorization-public.der')).arrayBuffer(),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
+   const signature=Uint8Array.from(atob(code.slice(4).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+   return await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,signature,new TextEncoder().encode('Jacob_Vinilo/full/'+state.device));
+  }catch{return false;}
+ }
+ const api=window.JacobAccess={
+  get:()=>({...state}),allows:track=>Boolean(state.full||track&&track.kind!=='local'&&track.id===state.giftId&&state.giftId),
+  explain:()=>document.dispatchEvent(new Event('jacob-access-needed')),
+  receive(id,website=''){if(!/^[A-Za-z0-9_-]{11}$/.test(id||''))return;if(native&&ArmatNative.receiveGift)ArmatNative.receiveGift(id,website);state.giftId=id;persist();refresh();},
+  async activate(code){const valid=native?Boolean(ArmatNative.activate?.(code.trim())):await check(code.trim());if(valid){state.full=true;state.license=code.trim();persist();refresh();}return valid;},
+  whatsapp(){return 'https://wa.me/51942149336?text='+encodeURIComponent('Hola, quiero comprar o solicitar autorización para Jacob_Vinilo. Mi dispositivo es: '+(state.device||'web')+'.');}
+ };
+ if(!native&&state.license)check(state.license).then(valid=>{state.full=state.full||valid;refresh();});
+ document.addEventListener('click',event=>{
+  if(state.full)return;
+  const restricted=event.target.closest('#localPick,#localQuick,#addBtn,#ytAdd,#ytPlaylist,#ytPlaylistRefresh,#shareLink,#shareWa,#shareCard,#giftExport,#addAlbum,#dedSave');
+  if(restricted){event.preventDefault();event.stopImmediatePropagation();api.explain();}
+ },true);
+})();

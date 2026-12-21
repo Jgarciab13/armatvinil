@@ -1,0 +1,9 @@
+@supabase/auth-js 2.120.1 — MIT
+@supabase/functions-js 2.120.1 — MIT
+@supabase/phoenix 0.4.5 — MIT
+@supabase/postgrest-js 2.120.1 — MIT
+@supabase/realtime-js 2.120.1 — MIT
+@supabase/storage-js 2.120.1 — MIT
+@supabase/supabase-js 2.120.1 — MIT
+https://github.com/supabase/supabase-js
+Licencias completas en licenses/. Versiones e integridad fijadas en package-lock.json.

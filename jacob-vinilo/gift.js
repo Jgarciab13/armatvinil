@@ -3,15 +3,27 @@
  'use strict';
  const $=id=>document.getElementById(id),KEY='jacobvinilo.gift.v1',MAX=8*1024*1024;
  const native=typeof window.ArmatNative!=='undefined', app=window.JacobGiftApp;
- let gift={theme:'christmas',openAt:'',sender:'',effects:{snow:true,lights:true,bells:true},photos:[],voice:null},dbPromise,renderToken=0;
+ let gift={theme:'christmas',openAt:'',sender:'',effects:{snow:true,lights:true,bells:true},photos:[],voice:null,chat:[],chatRole:null},dbPromise,renderToken=0;
  const activeUrls=new Set();
  try{gift={...gift,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch{}
  if(!Array.isArray(gift.photos))gift.photos=[];
+ if(!Array.isArray(gift.chat))gift.chat=[];
+ if(gift.chatRole!=='giver'&&gift.chatRole!=='receiver')gift.chatRole=null;
  gift.effects={snow:true,lights:true,bells:true,...gift.effects};gift.sender=typeof gift.sender==='string'?gift.sender.slice(0,120):'';
  gift.scheduleEnabled=typeof gift.scheduleEnabled==='boolean'?gift.scheduleEnabled:Boolean(gift.openAt);
  function save(){localStorage.setItem(KEY,JSON.stringify(gift));applyTheme();}
  function notice(text){$('giftStatus').textContent=text;}
  function uid(){return crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);}
+ function sanitizeChat(list){
+  if(!Array.isArray(list))return [];
+  return list.filter(m=>m&&(m.from==='giver'||m.from==='receiver')&&typeof m.text==='string')
+   .map(m=>({from:m.from,text:m.text.slice(0,300),ts:Number(m.ts)||Date.now()})).slice(-60);
+ }
+ function mergeChat(incoming){
+  const seen=new Set(gift.chat.map(m=>m.from+'|'+m.ts+'|'+m.text));
+  for(const m of sanitizeChat(incoming)){const key=m.from+'|'+m.ts+'|'+m.text;if(!seen.has(key)){seen.add(key);gift.chat.push(m);}}
+  gift.chat.sort((a,b)=>a.ts-b.ts);gift.chat=gift.chat.slice(-60);
+ }
  function database(){
   if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
    const request=indexedDB.open('jacobvinilo-gift-assets',1);
@@ -52,6 +64,19 @@
   $('giftDeskPhotos').checked=gift.deskPhotos!==false;$('giftDeskMotion').checked=gift.deskMotion!==false;
   $('giftBellToggle').hidden=gift.theme!=='christmas';$('giftBellToggle').textContent=gift.effects.bells?'Campanitas: activadas':'Campanitas: silenciadas';$('giftBellToggle').setAttribute('aria-pressed',String(gift.effects.bells!==false));
   if(festive){festive.update({...gift.effects});if(gift.theme!=='christmas')festive.close();else if(root.classList.contains('on'))festive.open();}
+  renderChat();
+ }
+ function renderChat(){
+  $('giftChatRole').hidden=Boolean(gift.chatRole);
+  $('giftChatRow').hidden=!gift.chatRole;
+  const list=$('giftChatList');list.replaceChildren();
+  for(const message of gift.chat){
+   const bubble=document.createElement('div');bubble.className='gift-chat-bubble '+(message.from===gift.chatRole?'mine':'theirs');
+   const who=document.createElement('b');who.textContent=message.from==='giver'?'Quien regala':'Quien recibe';
+   const text=document.createElement('p');text.textContent=message.text;
+   bubble.append(who,text);list.append(bubble);
+  }
+  list.scrollTop=list.scrollHeight;
  }
  const ribbon=document.createElement('div');ribbon.className='christmas-ribbon';
  const editor=document.createElement('section');editor.className='fld gift-editor';editor.dataset.settingsSection='gift';
@@ -85,11 +110,23 @@
  <h2>Para ti, <span id="giftName">—</span></h2><p class="gift-foot" id="giftWait" hidden></p>
  <button type="button" class="gift-btn" id="giftBtn">Abrir mi regalo</button>
  <div id="giftContents" hidden><img class="gift-record" src="icono-512.png" alt="Jacob_Vinilo" /><div class="gift-text" id="giftText"></div>
+ <section class="gift-chat" id="giftChat" aria-label="Mensajes entre quien regala y quien recibe">
+  <p class="gift-chat-title">Mensajes</p>
+  <div class="gift-chat-role" id="giftChatRole">
+   <p class="note">¿Quién escribe desde este celular?</p>
+   <div class="gift-actions"><button type="button" class="btn-line" id="giftChatAsGiver">Quien regala</button><button type="button" class="btn-line" id="giftChatAsReceiver">Quien recibe</button></div>
+  </div>
+  <div class="gift-chat-list" id="giftChatList" role="log"></div>
+  <div class="gift-chat-row" id="giftChatRow" hidden>
+   <input id="giftChatInput" type="text" maxlength="300" placeholder="Escribe un mensaje…" autocomplete="off" />
+   <button type="button" id="giftChatSend">Enviar</button>
+  </div>
+ </section>
  <div class="gift-photos" id="giftGallery"></div><button type="button" class="gift-song" id="giftVoicePlay" hidden>Escuchar mensaje de voz</button><audio id="giftVoice" controls preload="none" hidden></audio>
  <button type="button" class="gift-song" id="giftSong">Escuchar la canción de mi regalo</button><p class="gift-foot gift-signature" id="giftSignature">Con cariño</p><p class="gift-foot gift-brandmark">Creado con Jacob_Vinilo</p></div></div>`;
  const festive=window.JacobFestive.attach(root,{...gift.effects,isMusicPlaying:app.isMusicPlaying});
  const stopVoice=()=>{$('giftVoice').pause();$('giftEditorVoice').pause();festive.hush();};
- function close(){root.classList.remove('on');festive.close();stopVoice();sessionStorage.setItem('gift-done','1');}
+ function close(){root.classList.remove('on');festive.close();stopVoice();}
  $('giftClose').onclick=close;root.addEventListener('click',event=>{if(event.target===root)close();});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&root.classList.contains('on'))close();});
  $('giftVoice').addEventListener('play',()=>{festive.hush();app.pauseMusic();$('giftVoicePlay').textContent='Pausar mensaje de voz';});
@@ -101,7 +138,7 @@
   const deskPhotos=[];
   for(const item of gift.photos.slice(0,6)){
    const blob=await get(item.id);if(token!==renderToken)return;if(!blob)continue;
-   const src=objectUrl(blob),figure=document.createElement('figure'),image=document.createElement('img');image.src=src;image.alt='Foto de recuerdo';deskPhotos.push(src);
+   const src=objectUrl(blob),figure=document.createElement('figure'),image=document.createElement('img');image.src=src;image.alt='Foto de recuerdo';deskPhotos.push({src,id:item.id});
    const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','Quitar foto de recuerdo');
    remove.onclick=()=>{gift.photos=gift.photos.filter(photo=>photo.id!==item.id);save();renderAssets().catch(showError);};
    figure.append(image,remove);$('giftEditorPhotos').append(figure);const view=image.cloneNode();view.tabIndex=0;view.setAttribute('role','button');view.setAttribute('aria-label','Ampliar foto de recuerdo');view.onclick=()=>window.JacobDesk?.showPhoto(src,view);view.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')view.click();};$('giftGallery').append(view);
@@ -123,7 +160,18 @@
   $('giftBtn').textContent=preview?'Abrir vista previa':'Abrir mi regalo';$('giftSong').hidden=!app.getTrack();
   root.classList.add('on');applyTheme();$('giftClose').focus();renderAssets().catch(showError);
  }
- $('giftBtn').onclick=()=>{$('giftContents').hidden=false;$('giftBtn').hidden=true;$('giftParcel').hidden=true;if(gift.theme==='christmas')festive.ring();sessionStorage.setItem('gift-done','1');};
+ $('giftBtn').onclick=()=>{$('giftContents').hidden=false;$('giftBtn').hidden=true;$('giftParcel').hidden=true;if(gift.theme==='christmas')festive.ring();};
+ $('giftChatAsGiver').onclick=()=>{gift.chatRole='giver';save();};
+ $('giftChatAsReceiver').onclick=()=>{gift.chatRole='receiver';save();};
+ function sendChatMessage(){
+  const input=$('giftChatInput'),text=input.value.trim();
+  if(!text||!gift.chatRole)return;
+  gift.chat.push({from:gift.chatRole,text:text.slice(0,300),ts:Date.now()});gift.chat=gift.chat.slice(-60);
+  save();input.value='';
+  notice('Mensaje guardado en este regalo. Comparte de nuevo el enlace o el archivo del regalo para que la otra persona lo vea.');
+ }
+ $('giftChatSend').onclick=sendChatMessage;
+ $('giftChatInput').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();sendChatMessage();}});
  $('giftSong').onclick=()=>{stopVoice();app.playSong();close();};
  $('giftTheme').onchange=()=>{gift.theme=$('giftTheme').value;save();};$('giftDate').onchange=()=>{gift.openAt=$('giftDate').value;save();};
  $('giftSchedule').onchange=()=>{gift.scheduleEnabled=$('giftSchedule').checked;if(!gift.scheduleEnabled)gift.openAt='';save();};
@@ -179,19 +227,20 @@
    const items=[],photos=[];for(const data of bundle.photos){const id=uid();items.push([id,fromData(data,'photo')]);photos.push({id});}
    let voice=null;if(bundle.voice){const id=uid();items.push([id,fromData(bundle.voice,'voice')]);voice={id,name:'Mensaje de voz'};}
    await putMany(items);
-   const presentation=readPresentation(bundle.presentation);
-   gift={...presentation,photos,voice};
-   save();window.JacobAccess?.receive(d.trackId);app.saveDedication(d);await renderAssets();notice('Regalo abierto y guardado en este dispositivo.');open();
+   const presentation=readPresentation(bundle.presentation),incomingChat=bundle.presentation&&bundle.presentation.chat,keepChat=gift.chat,keepRole=gift.chatRole;
+   gift={...presentation,photos,voice,chat:keepChat,chatRole:keepRole};
+   mergeChat(incomingChat);
+   save();window.JacobAccess?.receive(d.trackId);app.saveDedication(d);await renderAssets();notice('Regalo abierto y guardado en este dispositivo.');app.markGiftSeen?.();open();
   }catch(error){showError(error);}finally{event.target.value='';}
  };
- function getPresentation(){return {theme:gift.theme,openAt:gift.scheduleEnabled?gift.openAt:'',scheduled:Boolean(gift.scheduleEnabled),sender:gift.sender.trim(),deskDedication:gift.deskDedication!==false,deskPhotos:gift.deskPhotos!==false,deskMotion:gift.deskMotion!==false,effects:{...gift.effects}};}
+ function getPresentation(){return {theme:gift.theme,openAt:gift.scheduleEnabled?gift.openAt:'',scheduled:Boolean(gift.scheduleEnabled),sender:gift.sender.trim(),deskDedication:gift.deskDedication!==false,deskPhotos:gift.deskPhotos!==false,deskMotion:gift.deskMotion!==false,effects:{...gift.effects},chat:gift.chat.slice(-60)};}
  function readPresentation(p={}){
   if(p==null||typeof p!=='object')p={};
   if(p.sender!==undefined&&(typeof p.sender!=='string'||p.sender.length>120))throw new Error('El remitente no es válido.');
   const scheduleEnabled=p.scheduled===undefined?Boolean(p.openAt):p.scheduled===true;
   return {theme:p.theme==='classic'?'classic':'christmas',scheduleEnabled,openAt:scheduleEnabled&&typeof p.openAt==='string'?p.openAt.slice(0,32):'',sender:typeof p.sender==='string'?p.sender.trim():'',deskDedication:p.deskDedication!==false,deskPhotos:p.deskPhotos!==false,deskMotion:p.deskMotion!==false,effects:{snow:p.effects?.snow!==false,lights:p.effects?.lights!==false,bells:p.effects?.bells!==false}};
  }
- function applyPresentation(p){gift={...gift,...readPresentation(p)};save();}
+ function applyPresentation(p){const incomingChat=p&&p.chat;gift={...gift,...readPresentation(p)};mergeChat(incomingChat);save();}
  applyTheme();renderAssets().catch(showError);
  window.JacobGift={open,exportGift,createBundle,getPresentation,applyPresentation,setDeskDedication:show=>{gift.deskDedication=Boolean(show);save();renderAssets().catch(showError);},onPlayback:on=>{if(on)festive.hush();}};
  document.addEventListener('jacob-dedication-changed',()=>renderAssets().catch(showError));

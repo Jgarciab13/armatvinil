@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Jacob_Vinilo" />
 <link rel="manifest" href="manifest.json" />
-<link rel="icon" type="image/png" sizes="2048x2048" href="icon-maskable.svg" />
+<link rel="icon" type="image/svg+xml" sizes="any" href="icon-maskable.svg" />
 <link rel="apple-touch-icon" href="icono-192.png" />
 <title>Jacob_Vinilo</title>
 <style>
@@ -178,7 +178,8 @@
   body.has-cover .label{background:#0d0d0d}
   body.has-cover .label-idle{display:none}
   body.has-disc .label{display:none}
-  .disc-art{position:absolute; inset:0; border-radius:50%; object-fit:cover; display:none; opacity:.94; filter:saturate(.92) brightness(.88)}
+  /* un 5% del radio del vinilo queda visible como borde alrededor de la foto */
+  .disc-art{position:absolute; inset:2.5%; border-radius:50%; object-fit:cover; display:none; opacity:.94; filter:saturate(.92) brightness(.88); box-shadow:0 0 0 1px rgba(0,0,0,.4)}
   body.has-disc .disc-art{display:block}
 
   /* ───── walkman ───── */
@@ -1129,6 +1130,12 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       <p class="note share-result" id="shareStatus" role="status"></p>
     </div>
 
+    <div class="fld">
+      <label>Ayuda</label>
+      <a class="btn-line" id="helpManual" href="manual.html" style="display:inline-block;text-decoration:none;text-align:center">📖 Manual de uso para niños</a>
+      <p class="note">Una guía con pasos sencillos y dibujos, pensada para que un niño o niña pequeña aprenda a usar la app con ayuda de un adulto.</p>
+    </div>
+
   </div>
 </aside>
 
@@ -1195,6 +1202,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     photoOpacity: 0.075,
     photoBrightness: 1,
     dedication: { name: "", message: "", trackId: "" },
+    giftSeenSignature: "",
     albums: ["Mixtape"],
     tracks: DEFAULT_TRACKS.map((t) => ({ ...t }))
   };
@@ -1997,7 +2005,6 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       trackId: $("#dedTrack").value
     };
     saveState();
-    sessionStorage.removeItem("gift-done");
     syncGiftQuick();
     if (giftReady()) { closeDrawer(); openGift(); }
     else alert("Escribe al menos el nombre y el mensaje.");
@@ -2072,7 +2079,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       if(["dark","light","system","classic"].includes(payload.m))state.uiMode=payload.m;
       applyTheme();applyLayout();fillDedicationForm();renderAlbumSelect();renderQueue();syncGiftQuick();saveState();
       if(window.JacobAccess&&!window.JacobAccess.get().full){filterAlbum='todos';renderAlbumSelect();select(state.tracks.findIndex(t=>t.id===id),false);}
-      sessionStorage.removeItem("gift-done");if(giftReady())openGift();
+      if(giftReady())openGift();
     }catch(error){$("#shareStatus").textContent="No se pudo leer esta invitación.";}
   };
 
@@ -2104,6 +2111,15 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     return !!(state.dedication && state.dedication.name && state.dedication.message);
   }
 
+  /* La dedicatoria solo debe saltar sola cuando llega nueva (enlace, archivo
+     de regalo o código de acceso). Cada dedicatoria distinta tiene su propia
+     firma; una vez mostrada, no se repite en cada apertura de la app: queda
+     disponible para volver a verla desde "Ver la dedicatoria". */
+  function giftSignature() {
+    const d = state.dedication || {};
+    return [d.name || "", d.message || "", d.trackId || ""].join("\u241F");
+  }
+
   function syncGiftQuick() {
     const b = document.getElementById("giftQuick");
     const b2 = document.getElementById("giftQuick2");
@@ -2113,6 +2129,8 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   }
 
   function openGift() {
+    state.giftSeenSignature = giftSignature();
+    saveState();
     if(window.JacobGift)window.JacobGift.open();else window.__pendingJacobGift=true;
   }
   window.JacobGiftApp={
@@ -2127,7 +2145,8 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     },
     pauseMusic:()=>{if(NATIVE){if(nativeState.playing)ArmatNative.command("pause");}else if(player?.pauseVideo)player.pauseVideo();},
     playSong:()=>{const index=state.tracks.findIndex(t=>t.id===state.dedication.trackId);if(index>=0)select(index,true);},
-    readForm:()=>({name:$("#dedName").value.trim(),message:$("#dedMsg").value.trim(),trackId:$("#dedTrack").value})
+    readForm:()=>({name:$("#dedName").value.trim(),message:$("#dedMsg").value.trim(),trackId:$("#dedTrack").value}),
+    markGiftSeen:()=>{state.giftSeenSignature=giftSignature();saveState();}
   };
 
   document.getElementById("giftQuick").addEventListener("click", openGift);
@@ -3077,7 +3096,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     document.getElementById("checkUpd").textContent="Ver versión instalada";
     document.getElementById("autoUpd").closest("label").style.display="none";
   }
-  if (giftReady() && !sessionStorage.getItem("gift-done")) openGift();
+  if (giftReady() && giftSignature() !== (state.giftSeenSignature || "")) openGift();
   document.addEventListener('jacob-access-changed',()=>{renderQueue();});
 })();
 </script>

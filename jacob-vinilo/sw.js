@@ -1,5 +1,5 @@
-const CACHE="jacob-vinilo-web-2.10";
-const SHELL=["./", "index.html", "appearance.css", "gift.css", "gift.js", "festive.css", "festive.js", "desk.css", "desk.js", "access.js", "distribution.js", "authorization-public.der", "invitation.css", "invitation.js", "invitacion.html", "mesa-calida.jpg", "madera-clasica.jpg", "web.css", "manifest.json", "icon-maskable.svg", "icono-192.png", "icono-512.png", "madera.jpg", "foto.jpg", "skin-radio.svg", "skin-mp3.svg", "skin-discman.svg", "skin-walkman.svg"];
+const CACHE="jacob-vinilo-web-2.11";
+const SHELL=["./", "index.html", "manual.html", "appearance.css", "gift.css", "gift.js", "festive.css", "festive.js", "desk.css", "desk.js", "access.js", "distribution.js", "authorization-public.der", "invitation.css", "invitation.js", "invitacion.html", "mesa-calida.jpg", "madera-clasica.jpg", "web.css", "manifest.json", "icon-maskable.svg", "icono-192.png", "icono-512.png", "madera.jpg", "foto.jpg", "skin-radio.svg", "skin-mp3.svg", "skin-discman.svg", "skin-walkman.svg"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL))));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("jacob-vinilo-web-")&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener("message",event=>{if(event.data?.type==="SKIP_WAITING")self.skipWaiting();});

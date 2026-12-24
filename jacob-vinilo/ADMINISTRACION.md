@@ -1,4 +1,4 @@
-# Jacob_Vinilo · Administración 1.5
+# Jacob_Vinilo · Administración 1.6
 
 El panel principal ahora organiza compras de S/ 30, revisión manual de Yape, códigos únicos y accesos de cortesía. No necesita contraseña de bóveda: entra con la cuenta autorizada de Authentication. Los registros anteriores siguen intactos en admin/boveda.html, con su propia contraseña de bóveda.
 
@@ -51,3 +51,15 @@ Aplica supabase/07-admin-usuarios.sql después de 06-chat-mejoras.sql.
 En "Compras y códigos", cada fila aprobada ahora tiene "Generar nuevo código": crea un código JV2 nuevo y desvincula el código y el teléfono anteriores (útil si la persona cambió de teléfono o perdió su acceso); el código viejo deja de servir. No cobra ni registra un pago nuevo.
 
 Toda fila, en cualquier estado, tiene "Eliminar": borra para siempre ese registro (nombre, WhatsApp, pago, código). Si la persona ya instaló la app con ese código, su instalación sigue funcionando sin conexión en su teléfono: este panel no revoca a distancia una app ya activada, igual que las demás acciones de este panel.
+
+## Novedades 1.6 — regalo viral: quien recibe un regalo queda con la app completa; regalar de nuevo cuesta una compra, salvo las "semillas"
+
+Aplica supabase/08-regalo-viral.sql después de 07-admin-usuarios.sql, y compila un APK nuevo desde Jacob_Vinilo-Android-2.13-fuentes.zip para que el teléfono lo aplique (este cambio es de la app nativa, no solo del panel).
+
+Antes, quien recibía un regalo solo podía escuchar esa canción hasta que compraba. Ahora, recibir cualquier regalo deja la app completa para siempre en ese teléfono (buscar en YouTube, guardar sin conexión, armar su propia mesa), sin límite de tiempo y sin pagar nada. Lo que cambia es que **crear y enviar un regalo nuevo a otra persona** ahora es la acción que se paga: cada compra aprobada le da a ese teléfono exactamente un "regalo" para enviar; si quiere regalar a alguien más, necesita otra compra.
+
+"Acceso de cortesía" ahora tiene una casilla "Marcar como semilla": además de dejar la app completa gratis, esa persona podrá seguir regalando gratis a quien quiera (sin gastar créditos), mientras no le quites ese privilegio. Úsala con las primeras personas a las que les regalas tú mismo para arrancar la viralidad.
+
+Cada fila aprobada y activada en un teléfono ahora muestra si sigue siendo semilla o cuántos créditos de regalo le quedan. Una fila semilla tiene el botón "Quitar privilegio de semilla": desde ese momento esa persona ya no puede regalar gratis (necesitará comprar como cualquiera), pero lo que ya regaló antes sigue funcionando en los teléfonos que lo recibieron — esto no revisa ni bloquea nada a distancia, igual que el resto del panel.
+
+Quien ya había comprado y activado antes de este cambio conserva su acceso completo y además recibe automáticamente un crédito para regalar (no pierde lo que pagó).

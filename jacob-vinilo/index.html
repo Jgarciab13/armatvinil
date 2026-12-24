@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Jacob_Vinilo" />
 <link rel="manifest" href="manifest.json" />
-<link rel="icon" type="image/svg+xml" sizes="any" href="icon-maskable.svg" />
-<link rel="apple-touch-icon" href="icono-192.png" />
+<link rel="icon" type="image/jpeg" sizes="1024x1024" href="icon-maskable.svg" />
+<link rel="apple-touch-icon" href="marca.jpg" />
 <title>Jacob_Vinilo</title>
 <style>
   :root{
@@ -125,7 +125,7 @@
   /* foto mimetizada: dentro del vinilo, gira con él */
   .photo{
     position:absolute; inset:0; border-radius:50%; pointer-events:none;
-    background-image:url("foto.jpg"); background-size:auto 118%; background-position:50% 30%;
+    background-image:url("foto.jpg"); background-size:cover; background-position:center;
     filter:contrast(1.4) brightness(.95) grayscale(.7) blur(1.3px);
     -webkit-mask-image:radial-gradient(circle at 50% 50%, transparent 23%, #000 42%, #000 97%, transparent 100%);
     mask-image:radial-gradient(circle at 50% 50%, transparent 23%, #000 42%, #000 97%, transparent 100%);
@@ -178,8 +178,7 @@
   body.has-cover .label{background:#0d0d0d}
   body.has-cover .label-idle{display:none}
   body.has-disc .label{display:none}
-  /* un 5% del radio del vinilo queda visible como borde alrededor de la foto */
-  .disc-art{position:absolute; inset:2.5%; border-radius:50%; object-fit:cover; display:none; opacity:.94; filter:saturate(.92) brightness(.88); box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+  .disc-art{position:absolute; inset:0; border-radius:50%; object-fit:cover; display:none; opacity:.94; filter:saturate(.92) brightness(.88)}
   body.has-disc .disc-art{display:block}
 
   /* ───── walkman ───── */
@@ -279,7 +278,7 @@
   .label-overlay{position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:16%; gap:2%; z-index:2; text-align:center}
   .label-overlay b{font-family:Georgia,serif; font-weight:400; font-size:9.5px; line-height:1.2; max-width:78%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .label-overlay span{font-size:6.5px; letter-spacing:.12em; text-transform:uppercase; opacity:.8; max-width:80%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  body.has-labelphoto .label-photo{display:block}
+  body.has-labelphoto .label-photo{display:block;width:100%;height:100%}
   body.has-labelphoto .label-overlay{display:flex}
   body.has-labelphoto .label-idle{display:none}
 
@@ -754,7 +753,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 </style>
 <link rel="stylesheet" href="appearance.css" /><link rel="stylesheet" href="web.css" />
 <link rel="stylesheet" href="gift.css" />
-<link rel="stylesheet" href="desk.css" />
+<link rel="stylesheet" href="desk.css" /><link rel="stylesheet" href="chat.css" />
 <script src="access.js"></script>
 <link rel="stylesheet" href="festive.css" />
 </head>
@@ -765,7 +764,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 
 <header class="bar">
   <div class="brand">
-    <img class="brand-photo" src="icono-512.png" width="36" height="36" alt="Foto de Jacob" />
+    <img class="brand-photo" src="marca.jpg" width="36" height="36" alt="Foto de Jacob" />
     <span class="mark">Jacob_<em>Vinilo</em></span>
     <span class="rule"></span>
     <span class="tag">tornamesa · youtube</span>
@@ -990,6 +989,8 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     </div>
 
     <div class="fld" data-settings-section="music" id="offlineField">
+      <label class="chk"><input type="checkbox" id="autoSavePlayed" checked /> Guardar completas las canciones que escucho</label>
+      <p class="note">Se guardan en segundo plano después de empezar a sonar. Cuando estén completas, la app las abre desde el teléfono, incluso sin internet.</p>
       <label>Música sin internet</label>
       <p class="note">Guarda canciones completas antes de desconectarte. Solo las canciones terminadas estarán disponibles sin red.</p>
       <div class="row"><button class="btn-line" id="offlineSong" type="button">Guardar canción actual</button><button class="btn-line" id="offlineList" type="button">Guardar esta lista</button><button class="btn-line" id="offlineCancel" type="button" hidden>Cancelar descarga</button></div>
@@ -1130,12 +1131,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       <p class="note share-result" id="shareStatus" role="status"></p>
     </div>
 
-    <div class="fld">
-      <label>Ayuda</label>
-      <a class="btn-line" id="helpManual" href="manual.html" style="display:inline-block;text-decoration:none;text-align:center">📖 Manual de uso para niños</a>
-      <p class="note">Una guía con pasos sencillos y dibujos, pensada para que un niño o niña pequeña aprenda a usar la app con ayuda de un adulto.</p>
-    </div>
-
+    <div class="fld" data-settings-section="advanced"><label>Ayuda</label><a class="btn-line" href="manual.html">Manual paso a paso</a></div>
   </div>
 </aside>
 
@@ -1202,7 +1198,6 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     photoOpacity: 0.075,
     photoBrightness: 1,
     dedication: { name: "", message: "", trackId: "" },
-    giftSeenSignature: "",
     albums: ["Mixtape"],
     tracks: DEFAULT_TRACKS.map((t) => ({ ...t }))
   };
@@ -1227,6 +1222,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
           state.dedication = { name: p.d[0] || "", message: p.d[1] || "", trackId: p.d[2] || "" };
           window.JacobAccess?.receive(state.dedication.trackId,p.w||'');
           window.__jacobGiftPresentation=p.g||{sender:''};
+          window.__showIncomingGift=true;
           if (p.t) state.theme = p.t;
           if (p.b) state.buttons = p.b;
           if (p.c) state.colors = { accent: p.c[0], label: p.c[1] };
@@ -2005,9 +2001,9 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       trackId: $("#dedTrack").value
     };
     saveState();
+    sessionStorage.removeItem("gift-done");
     syncGiftQuick();
-    if (giftReady()) { closeDrawer(); openGift(); }
-    else alert("Escribe al menos el nombre y el mensaje.");
+    document.getElementById('shareStatus').textContent=giftReady()?'Dedicatoria guardada. Usa Vista previa para revisarla o Enviar tarjeta para regalarla.':'Escribe al menos el nombre y el mensaje.';
   });
 
   function shrink(dataUrl, max, q) {
@@ -2037,6 +2033,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       c: [c.accent || "#c3a163", c.label || "#e2562b"]
     };
     if(window.JacobGift)base.g=window.JacobGift.getPresentation();
+    const chat=window.JacobChat?.forGift();if(chat)base.chat=chat;
     if(window.JacobDistribution?.website())base.w=window.JacobDistribution.website();
     base.k=/^[A-Za-z0-9_-]{11}$/.test(d.trackId||'')?[d.trackId]:[];
     return base;
@@ -2069,6 +2066,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       if(!confirm("¿Abrir la dedicatoria"+(payload.d[0]?" para "+payload.d[0].slice(0,200):"")+"? Tus listas se conservarán."))return;
       state.dedication={name:payload.d[0].slice(0,200),message:payload.d[1].slice(0,5000),trackId:payload.d[2]};
       window.JacobAccess?.receive(state.dedication.trackId,payload.w||'');
+      if(payload.chat){if(window.JacobChat)window.JacobChat.receive(payload.chat);else window.__giftChat=payload.chat;}
       if(window.JacobGift)window.JacobGift.applyPresentation(payload.g||{sender:''});
       const id=state.dedication.trackId;
       if(/^[a-zA-Z0-9_-]{11}$/.test(id)&&!state.tracks.some(track=>track.id===id)){
@@ -2079,7 +2077,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       if(["dark","light","system","classic"].includes(payload.m))state.uiMode=payload.m;
       applyTheme();applyLayout();fillDedicationForm();renderAlbumSelect();renderQueue();syncGiftQuick();saveState();
       if(window.JacobAccess&&!window.JacobAccess.get().full){filterAlbum='todos';renderAlbumSelect();select(state.tracks.findIndex(t=>t.id===id),false);}
-      if(giftReady())openGift();
+      sessionStorage.removeItem("gift-done");if(giftReady())openGift();
     }catch(error){$("#shareStatus").textContent="No se pudo leer esta invitación.";}
   };
 
@@ -2111,15 +2109,6 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     return !!(state.dedication && state.dedication.name && state.dedication.message);
   }
 
-  /* La dedicatoria solo debe saltar sola cuando llega nueva (enlace, archivo
-     de regalo o código de acceso). Cada dedicatoria distinta tiene su propia
-     firma; una vez mostrada, no se repite en cada apertura de la app: queda
-     disponible para volver a verla desde "Ver la dedicatoria". */
-  function giftSignature() {
-    const d = state.dedication || {};
-    return [d.name || "", d.message || "", d.trackId || ""].join("\u241F");
-  }
-
   function syncGiftQuick() {
     const b = document.getElementById("giftQuick");
     const b2 = document.getElementById("giftQuick2");
@@ -2129,8 +2118,6 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   }
 
   function openGift() {
-    state.giftSeenSignature = giftSignature();
-    saveState();
     if(window.JacobGift)window.JacobGift.open();else window.__pendingJacobGift=true;
   }
   window.JacobGiftApp={
@@ -2145,8 +2132,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     },
     pauseMusic:()=>{if(NATIVE){if(nativeState.playing)ArmatNative.command("pause");}else if(player?.pauseVideo)player.pauseVideo();},
     playSong:()=>{const index=state.tracks.findIndex(t=>t.id===state.dedication.trackId);if(index>=0)select(index,true);},
-    readForm:()=>({name:$("#dedName").value.trim(),message:$("#dedMsg").value.trim(),trackId:$("#dedTrack").value}),
-    markGiftSeen:()=>{state.giftSeenSignature=giftSignature();saveState();}
+    readForm:()=>({name:$("#dedName").value.trim(),message:$("#dedMsg").value.trim(),trackId:$("#dedTrack").value})
   };
 
   document.getElementById("giftQuick").addEventListener("click", openGift);
@@ -2415,8 +2401,8 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       navigator.mediaSession.metadata = new MediaMetadata({
         title: t.title, artist: t.artist || "Jacob_Vinilo", album: t.album || "Jacob_Vinilo",
         artwork: t.cover ? [{ src: t.cover }] : [
-          { src: new URL("icono-512.png", location.href).href, sizes: "512x512", type: "image/png" },
-          { src: new URL("icono-192.png", location.href).href, sizes: "192x192", type: "image/png" }
+          { src: new URL("marca.jpg", location.href).href, sizes: "1024x1024", type: "image/jpeg" },
+          { src: new URL("marca.jpg", location.href).href, sizes: "1024x1024", type: "image/jpeg" }
         ]
       });
     } catch (e) {}
@@ -2711,8 +2697,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   function applyLabelPhoto() {
     const img = document.getElementById("labelPhoto");
     if (!img) return;
-    if (state.labelPhoto) { img.src = state.labelPhoto; document.body.classList.add("has-labelphoto"); }
-    else document.body.classList.remove("has-labelphoto");
+    img.src=state.labelPhoto||"marca.jpg";document.body.classList.add("has-labelphoto");document.body.classList.toggle('brand-label',!state.labelPhoto);
   }
 
   const rgbHex = (r, g, b) => "#" + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
@@ -3049,6 +3034,8 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   document.getElementById('offlineCancel').onclick=()=>ArmatNative.offlineCancel();
   document.getElementById('offlineOnly').checked=Boolean(state.offlineOnly);
   document.getElementById('offlineOnly').onchange=event=>{state.offlineOnly=event.target.checked;saveState();renderQueue();};
+  if(NATIVE&&ArmatNative.autoCacheEnabled)document.getElementById('autoSavePlayed').checked=ArmatNative.autoCacheEnabled();
+  document.getElementById('autoSavePlayed').onchange=event=>{if(NATIVE&&ArmatNative.autoCache)ArmatNative.autoCache(event.target.checked);};
   // reintenta portadas que se quedaron sin resolver en sesiones anteriores
   state.tracks.forEach(function (t) {
     if (t.cover === null) { delete t.cover; delete t.coverTried; }
@@ -3096,13 +3083,12 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     document.getElementById("checkUpd").textContent="Ver versión instalada";
     document.getElementById("autoUpd").closest("label").style.display="none";
   }
-  if (giftReady() && giftSignature() !== (state.giftSeenSignature || "")) openGift();
   document.addEventListener('jacob-access-changed',()=>{renderQueue();});
 })();
 </script>
 <script src="festive.js"></script>
 <script src="desk.js"></script>
-<script src="gift.js"></script>
+<script src="gift.js"></script><script type="module" src="chat.js"></script>
 <script src="distribution.js"></script>
 </body>
 </html>

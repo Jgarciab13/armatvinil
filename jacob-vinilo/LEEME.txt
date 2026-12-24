@@ -1,11 +1,11 @@
-JACOB_VINILO WEB 2.10
+JACOB_VINILO WEB 2.11
 Modo clásico con ambas maderas, fotos vintage y dedicatoria sobre la mesa.
 Regalo permite ocultar fotos/dedicatoria o desactivar el movimiento al inclinar.
 Las fotos se amplían sin pausar la música; no hay franja navideña superior.
 La invitación abre invitacion.html y reproduce únicamente la canción recibida.
 El invitado solicita autorización al WhatsApp +51 942 149 336 para añadir música.
 La carpeta completa de publicación incluye PUBLICAR.txt, APK y latest.json.
-Todavía no se ha publicado en internet ni hay enlaces públicos activos.
+Sitio del proyecto: https://jgarciab13.github.io/armatvinil/jacob-vinilo/
 
 Descomprime esta carpeta y abre iniciar.bat en Windows (requiere Python 3).
 Se abre http://localhost:8765. Mantén esa consola abierta; Ctrl+C la cierra.
@@ -29,13 +29,13 @@ Las listas y archivos del APK no se trasladan automáticamente al navegador.
 La interfaz puede abrir sin conexión tras la primera carga por localhost o
 HTTPS. El service worker solo guarda recursos de esta web; no descarga audio
 de YouTube. Para guardar canciones completas de YouTube y reproducirlas
-sin conexión usa Música → Guardar canción/lista en el APK 2.10. Los archivos
+sin conexión usa Música → Guardar canción/lista en el APK 2.11. Los archivos
 de música local importados en la web sí se reproducen sin internet.
 No se necesita root en la versión web.
 
 Para compartir una dedicatoria como página accesible desde otro teléfono,
 publica la carpeta en HTTPS y genera allí el enlace. Un enlace localhost solo
-abre en el equipo donde se está ejecutando. No se ha publicado ningún sitio.
+abre en el equipo donde se está ejecutando. El proyecto tiene una web pública en GitHub Pages.
 
 Abrir index.html directamente permite consultar la interfaz y usar archivos
 locales, pero YouTube requiere iniciar.bat o un servidor HTTP/HTTPS.

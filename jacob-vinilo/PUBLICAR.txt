@@ -1,7 +1,7 @@
 PUBLICAR JACOB_VINILO
 Esta carpeta incluye la web, la pantalla invitacion.html, descargar.html,
 el APK firmado, latest.json y el código fuente con sus licencias.
-Todavía no se ha subido a ningún servidor.
+Sitio del proyecto: https://jgarciab13.github.io/armatvinil/jacob-vinilo/
 
 1. Publica el contenido en una dirección HTTPS que permita descargar el APK
    y el ZIP de fuentes. Estos archivos son grandes: revisa el límite de

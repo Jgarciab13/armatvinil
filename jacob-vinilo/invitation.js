@@ -2,12 +2,13 @@
  try{
   encoded=window.__invitationEncoded||location.hash.match(/^#c=([A-Za-z0-9_-]+)$/)?.[1];if(!encoded||encoded.length>12000000)throw 0;
   const data=JSON.parse(decodeURIComponent(escape(atob(encoded.replace(/-/g,'+').replace(/_/g,'/')))));
-  card=data.format==='jacob-vinilo-gift'?{d:[data.dedication.name,data.dedication.message,data.dedication.trackId],g:data.presentation,photos:data.photos}:data;
+  card=data.format==='jacob-vinilo-gift'?{d:[data.dedication.name,data.dedication.message,data.dedication.trackId],g:data.presentation,photos:data.photos,chat:data.chat}:data;
   if(!Array.isArray(card.d)||!card.d.every(v=>typeof v==='string')||!/^[A-Za-z0-9_-]{11}$/.test(card.d[2]||'')||card.d[0].length>200||card.d[1].length>5000)throw 0;
   $('recipient').textContent='Para ti, '+(card.d[0]||'alguien especial');$('letter').textContent=card.d[1];$('sender').textContent=card.g?.sender?'Con cariño, '+card.g.sender:'Con cariño';
   $('onlySong').hidden=false;$('songFallback').href='https://www.youtube.com/watch?v='+card.d[2];
   const publicSite=window.__website||(location.protocol==='https:'?new URL('./',location.href).href:'');
   const compact={d:card.d,g:card.g,t:card.t||'vinyl',m:card.m||'classic',k:[card.d[2]],w:publicSite};
+  if(card.chat){compact.chat=card.chat;const link=document.createElement('a');link.className='button';link.textContent='Abrir nuestro chat';link.href=publicSite+'chat.html#c='+btoa(unescape(encodeURIComponent(JSON.stringify(card.chat)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');$('onlySong').append(link);}
   const appPayload=btoa(unescape(encodeURIComponent(JSON.stringify(compact)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   $('openApp').href='jacobvinilo://invitation?c='+appPayload;
   for(const src of (Array.isArray(card.photos)?card.photos:[]).slice(0,6)){

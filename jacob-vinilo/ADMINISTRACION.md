@@ -1,6 +1,6 @@
-# Jacob_Vinilo · Administración 1.0
+# Jacob_Vinilo · Administración 1.1
 
-Panel en español para gestionar compradores primarios, destinatarios secundarios, pagos Yape revisados manualmente, dispositivos, códigos y regalos de una canción. Compatible con el APK 2.10 existente; no modifica su reproducción, caché ni ecualizador.
+Panel en español para gestionar compradores primarios, destinatarios secundarios, pagos Yape revisados manualmente, dispositivos, códigos y regalos de una canción. Compatible con el APK 2.11. La administración guarda sus propios registros; el chat se activa por pareja.
 
 ## Empezar ahora en tu computadora
 
@@ -106,3 +106,16 @@ El SDK de Supabase se entrega compilado en `admin/vendor/`, con sus licencias; n
 Fuentes oficiales: [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site), [claves de Supabase](https://supabase.com/docs/guides/getting-started/api-keys), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [Web Crypto](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/deriveKey).
 
 Hecho por Jorge Eduardo Garcia Bayona, con IA. © 2026 Jorge Eduardo Garcia Bayona. Código GPL-3.0 o posterior; se conservan las licencias de las bibliotecas. Los derechos de las canciones pertenecen a sus respectivos compositores y artistas.
+
+
+## Chat privado y ayuda
+
+El proyecto precargado usa exclusivamente su URL y clave publicable. La contraseña nunca está en config.js. El ingreso a la nube tiene dos pasos: cuenta autorizada de Authentication y contraseña de bóveda.
+
+Instala supabase/03-chat.sql después de 01-esquema.sql y 02-administrador.sql. Esta migración crea salas privadas y mensajes cifrados; las tablas no conceden acceso directo a anon ni authenticated. Las funciones de chat requieren el token secreto del participante y su identificador de dispositivo. Solo el administrador autorizado puede crear salas.
+
+En Regalos, prepara un chat. Abre sus opciones y entrega el enlace de remitente al comprador. Él lo abre en el dispositivo donde usará la app y toca Conectar mi chat. La app genera mediante WebCrypto una clave AES-GCM para esa conversación y la añade al acceso del destinatario al compartir la tarjeta. El panel no recibe esa clave. No envíes el enlace del remitente al destinatario.
+
+Cada lado queda vinculado al identificador de un dispositivo. Se trata de una vinculación lógica; no es atestación de hardware. Cambiar de dispositivo o perder los datos puede requerir una conversación nueva. Los enlaces son capacidades privadas: no los publiques. El historial recibido y los mensajes pendientes se conservan localmente en ese dispositivo. No hay notificaciones push con la app cerrada. El servidor conserva los mensajes cifrados; la protección no evita el acceso a un teléfono desbloqueado ni sustituye una auditoría independiente del producto.
+
+El panel incluye manual.html con 24 temas en letra grande: reproducción, descargas completas, fotos, inclinación, regalos, chat, compradores, Yape, códigos y respaldos. El PDF ilustrado se entrega por separado.

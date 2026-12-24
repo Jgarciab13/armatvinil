@@ -1,76 +1,40 @@
-/* Photo viewing never calls the music transport. */
+/* The desk never sends commands to the audio player. */
 (()=>{'use strict';
- const PHRASES=['Un recuerdo inolvidable','Qué día tan especial','Siempre juntos','Nuestra foto favorita','Con todo mi cariño','Un momento para guardar','Te quiero mucho','Una sonrisa que no se olvida','Guardado en el corazón','Qué bonito recuerdo','Para siempre en mi memoria','Un instante feliz','Nuestra historia continúa','Como si fuera ayer','Un abrazo en una foto','Los mejores momentos','Gracias por estar aquí','Una página de nuestra historia','Momentos que vale la pena recordar','Mi recuerdo preferido','Una foto, mil recuerdos','Felices para siempre','Lo que más quiero','Un pedacito de nuestra vida'];
- const OFFKEY='jacobvinilo.deskOffsets.v1',RANGE=46;
- const desk=document.createElement('section');desk.className='memory-desk';desk.setAttribute('aria-label','Fotos y dedicatoria sobre la mesa');desk.hidden=true;
- document.querySelector('.plinth-wrap').append(desk);
- const tidy=document.createElement('button');tidy.type='button';tidy.className='memory-tidy';tidy.hidden=true;tidy.textContent='Ordenar fotos';
+ const desk=document.createElement('section');desk.className='memory-desk';desk.setAttribute('aria-label','Tus fotos y tu dedicatoria');desk.hidden=true;document.querySelector('.plinth-wrap').append(desk);
  const viewer=document.createElement('div');viewer.className='photo-viewer';viewer.hidden=true;viewer.setAttribute('role','dialog');viewer.setAttribute('aria-modal','true');viewer.setAttribute('aria-label','Foto de recuerdo');
- const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Cerrar foto y volver al reproductor');const image=document.createElement('img');image.alt='Foto de recuerdo';viewer.append(image,close);document.body.append(viewer);
- let focus=null,latest={photos:[],dedication:{},sender:'',show:true},motion=false;
- let offsets={};try{offsets=JSON.parse(localStorage.getItem(OFFKEY)||'{}')||{};}catch{offsets={};}
- let saveQueued=false;
- function queueSave(){if(saveQueued)return;saveQueued=true;setTimeout(()=>{saveQueued=false;try{localStorage.setItem(OFFKEY,JSON.stringify(offsets));}catch{}},500);}
- function hash(id){let h=0;const s=String(id||'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h);}
- function phraseFor(id){return PHRASES[hash(id)%PHRASES.length];}
- function updateTidyVisibility(){tidy.hidden=!Object.keys(offsets).some(id=>{const o=offsets[id];return o&&(Math.abs(o.x)>0.5||Math.abs(o.y)>0.5);});}
- function applyOffset(id){
-  const button=desk.querySelector('[data-photo-id="'+CSS.escape(String(id))+'"]');if(!button)return;
-  const o=offsets[id]||{x:0,y:0};button.style.setProperty('--px',o.x.toFixed(1)+'px');button.style.setProperty('--py',o.y.toFixed(1)+'px');
+ const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Cerrar foto y volver al reproductor');const image=document.createElement('img'),caption=document.createElement('p');image.alt='Foto de recuerdo';viewer.append(image,caption,close);document.body.append(viewer);
+ let focus=null,latest={photos:[],dedication:{},show:true},motion=false,area=null,cards=[],positions={},lastTilt=0,lastSaved=0,saveTimer;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+ function limits(card){return {x:Math.max(8,(area.clientWidth-card.offsetWidth)/2-8),y:Math.max(8,(area.clientHeight-card.offsetHeight)/2-8)};}
+ function paint(card){const p=positions[card.dataset.photo],l=limits(card);card.style.transform=`translate(calc(-50% + ${(p.x*l.x).toFixed(2)}px),calc(-50% + ${(p.y*l.y).toFixed(2)}px)) rotate(${p.angle.toFixed(2)}deg)`;}
+ function remember(){clearTimeout(saveTimer);if(!cards.length)return;lastSaved=performance.now();latest.onPositions?.(JSON.parse(JSON.stringify(positions)));}
+ function changed(){if(performance.now()-lastSaved>1000)remember();else{clearTimeout(saveTimer);saveTimer=setTimeout(remember,450);}}
+ function arrange(){if(!area)return;const cols=Math.min(cards.length,area.clientWidth<360?3:4),rows=Math.ceil(cards.length/cols);area.style.height=(rows*(cards[0]?.offsetHeight+22)+20)+'px';
+  cards.forEach((card,i)=>{const l=limits(card),inRow=Math.min(cols,cards.length-Math.floor(i/cols)*cols),col=i%cols,row=Math.floor(i/cols);positions[card.dataset.photo]={x:clamp(((col-(inRow-1)/2)*(card.offsetWidth+12))/l.x,-1,1),y:clamp(((row-(rows-1)/2)*(card.offsetHeight+16))/l.y,-1,1),angle:[-5,4,-2,6,-4,2][i%6]};paint(card);});remember();
  }
- function tilt(x,y){if(!motion||document.hidden)return;x=Number(x);y=Number(y);if(!Number.isFinite(x)||!Number.isFinite(y))return;
-  x=Math.max(-1,Math.min(1,x));y=Math.max(-1,Math.min(1,y));
-  desk.style.setProperty('--lean-x',(x*24).toFixed(2)+'px');desk.style.setProperty('--lean-y',(y*16).toFixed(2)+'px');desk.style.setProperty('--lean-r',(x*6).toFixed(2)+'deg');
-  /* cada foto se desplaza más hacia el lado al que se inclina el teléfono, con
-     una velocidad propia (según su id) para que queden desordenadas entre sí */
-  let moved=false;
-  (latest.photos||[]).forEach(photo=>{
-   const id=typeof photo==='string'?photo:photo.id;if(!id)return;
-   const speed=.55+(hash(id)%100)/140;
-   const current=offsets[id]||{x:0,y:0};
-   let nx=current.x+x*speed*2.1,ny=current.y+y*speed*1.6;
-   nx=Math.max(-RANGE,Math.min(RANGE,nx));ny=Math.max(-RANGE,Math.min(RANGE,ny));
-   if(nx!==current.x||ny!==current.y){offsets[id]={x:nx,y:ny};applyOffset(id);moved=true;}
-  });
-  if(moved){queueSave();updateTidyVisibility();}
+ function tilt(x,y){if(!motion||document.hidden||!area)return;x=Number(x);y=Number(y);if(!Number.isFinite(x)||!Number.isFinite(y))return;const now=performance.now(),dt=lastTilt?clamp((now-lastTilt)/1000,.02,.18):.1;lastTilt=now;x=Math.abs(x)<.08?0:clamp(x,-1,1);y=Math.abs(y)<.12?0:clamp(y,-1,1);if(!x&&!y)return;
+  cards.forEach((card,i)=>{const p=positions[card.dataset.photo],l=limits(card),weight=.8+i*.12;p.x=clamp(p.x+x*430*dt*weight/l.x,-1,1);p.y=clamp(p.y+y*320*dt*weight/l.y,-1,1);p.angle=clamp(p.angle+x*12*dt*(i%2?1:-1),-22,22);paint(card);});changed();
  }
- function resetOffsets(){
-  (latest.photos||[]).forEach(photo=>{const id=typeof photo==='string'?photo:photo.id;if(id)delete offsets[id];});
-  desk.querySelectorAll('.memory-photo').forEach(button=>{button.style.setProperty('--px','0px');button.style.setProperty('--py','0px');});
-  try{localStorage.setItem(OFFKEY,JSON.stringify(offsets));}catch{}
-  updateTidyVisibility();
- }
- tidy.addEventListener('click',resetOffsets);
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- function syncMotion(){const enabled=latest.motion!==false&&latest.photos?.length>0&&!reduced.matches;
-  if(motion===Boolean(enabled))return;motion=Boolean(enabled);
-  if(window.ArmatNative?.deskMotion)ArmatNative.deskMotion(motion);
-  if(!motion){desk.style.setProperty('--lean-x','0px');desk.style.setProperty('--lean-y','0px');desk.style.setProperty('--lean-r','0deg');}
- }
- async function requestMotion(){
-  if(window.ArmatNative?.deskMotion)return true;
-  try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')return await DeviceOrientationEvent.requestPermission()==='granted';return true;}catch{return false;}
- }
- window.addEventListener('deviceorientation',event=>{if(!window.ArmatNative?.deskMotion&&event.gamma!==null&&event.beta!==null)tilt(event.gamma/35,(event.beta-45)/60);});
- reduced.addEventListener('change',syncMotion);
- function dismiss(){viewer.hidden=true;image.removeAttribute('src');focus?.focus();}
- close.onclick=dismiss;viewer.onclick=event=>{if(event.target===viewer)dismiss();};document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!viewer.hidden){event.stopImmediatePropagation();dismiss();}},true);
- function showPhoto(src,button){focus=button;image.src=src;viewer.hidden=false;close.focus();}
- function render(info=latest){latest=info;desk.replaceChildren();
-  (info.photos||[]).forEach((photo,i)=>{
-   const src=typeof photo==='string'?photo:photo.src,id=typeof photo==='string'?'photo-'+i:(photo.id||'photo-'+i);
-   const button=document.createElement('button');button.type='button';button.className='memory-photo';button.dataset.photoId=id;
-   button.style.setProperty('--tilt',[-7,5,-3,8,-6,3][i%6]+'deg');button.setAttribute('aria-label','Ampliar foto '+(i+1));
-   const img=document.createElement('img');img.src=src;img.alt='Recuerdo '+(i+1);
-   const caption=document.createElement('span');caption.className='memory-caption';caption.textContent=phraseFor(id);
-   button.append(img,caption);button.onclick=()=>showPhoto(src,button);desk.append(button);
-   applyOffset(id);
-  });
-  desk.append(tidy);updateTidyVisibility();
-  const d=info.dedication||{};
-  if(info.show!==false&&d.message){const letter=document.createElement('article');letter.className='desk-letter';const title=document.createElement('strong');title.textContent=d.name?'Para ti, '+d.name:'Para ti';const text=document.createElement('p');text.textContent=d.message;const signature=document.createElement('footer');signature.textContent=info.sender?'Con cariño, '+info.sender:'Con cariño';const hide=document.createElement('button');hide.type='button';hide.className='desk-hide';hide.textContent='×';hide.setAttribute('aria-label','Quitar dedicatoria de la mesa');hide.onclick=()=>window.JacobGift?.setDeskDedication(false);letter.append(title,text,signature,hide);desk.append(letter);}
-  desk.hidden=!(info.photos||[]).length&&!(info.show!==false&&d.message);
+ function syncMotion(){const enabled=latest.motion!==false&&cards.length>0&&!reduced.matches;if(motion===Boolean(enabled))return;motion=Boolean(enabled);lastTilt=0;if(window.ArmatNative?.deskMotion)ArmatNative.deskMotion(motion);}
+ async function requestMotion(){if(window.ArmatNative?.deskMotion)return true;try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')return await DeviceOrientationEvent.requestPermission()==='granted';return true;}catch{return false;}}
+ window.addEventListener('deviceorientation',e=>{if(!window.ArmatNative?.deskMotion&&e.gamma!==null&&e.beta!==null)tilt(e.gamma/30,(e.beta-70)/75);});reduced.addEventListener('change',syncMotion);document.addEventListener('visibilitychange',()=>{if(document.hidden)remember();});window.addEventListener('pagehide',remember);
+ function dismiss(){viewer.hidden=true;image.removeAttribute('src');caption.textContent='';focus?.focus();}
+ close.onclick=dismiss;viewer.onclick=e=>{if(e.target===viewer)dismiss();};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!viewer.hidden){e.stopImmediatePropagation();dismiss();}},true);
+ function showPhoto(src,button,phrase=''){focus=button;image.src=src;caption.textContent=phrase;viewer.hidden=false;close.focus();}
+ function render(info=latest){clearTimeout(saveTimer);latest=info;desk.replaceChildren();cards=[];positions={};area=null;
+  const photos=(info.photos||[]).map((item,i)=>typeof item==='string'?{id:String(i),src:item,caption:''}:item);
+  if(photos.length){const tools=document.createElement('div');tools.className='desk-tools';const label=document.createElement('span');label.textContent='Tus recuerdos';const tidy=document.createElement('button');tidy.type='button';tidy.id='deskArrange';tidy.textContent='Ordenar fotos';tidy.onclick=arrange;tools.append(label,tidy);desk.append(tools);area=document.createElement('div');area.className='desk-photo-area';desk.append(area);
+   photos.forEach((photo,i)=>{const card=document.createElement('button');card.type='button';card.className='memory-photo';card.dataset.photo=photo.id;card.setAttribute('aria-label','Ampliar foto '+(i+1));const img=document.createElement('img');img.src=photo.src;img.alt='Recuerdo '+(i+1);const phrase=document.createElement('span');phrase.className='memory-caption';phrase.textContent=photo.caption||'Un recuerdo para sonreír';card.append(img,phrase);area.append(card);cards.push(card);
+    const saved=info.positions?.[photo.id];positions[photo.id]=saved&&[saved.x,saved.y,saved.angle].every(Number.isFinite)?{x:clamp(saved.x,-1,1),y:clamp(saved.y,-1,1),angle:clamp(saved.angle,-22,22)}:null;
+    let drag=null,moved=false;card.onpointerdown=e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY,start:positions[photo.id]&&{...positions[photo.id]}};moved=false;card.setPointerCapture(e.pointerId);};
+    card.onpointermove=e=>{if(!drag?.start)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(!moved)return;const l=limits(card);positions[photo.id]={...drag.start,x:clamp(drag.start.x+dx/l.x,-1,1),y:clamp(drag.start.y+dy/l.y,-1,1)};card.style.zIndex='5';paint(card);};
+    card.onpointerup=()=>{if(moved)changed();drag=null;card.style.zIndex='';};card.onpointercancel=()=>{drag=null;};card.onclick=()=>{if(moved){moved=false;return;}showPhoto(photo.src,card,photo.caption);};
+   });
+  }
+  const d=info.dedication||{};if(info.show!==false&&d.message){const letter=document.createElement('article');letter.className='desk-letter';const title=document.createElement('strong');title.textContent=d.name?'Para ti, '+d.name:'Para ti';const text=document.createElement('p');text.textContent=d.message;const signature=document.createElement('footer');signature.textContent=info.sender?'Con cariño, '+info.sender:'Con cariño';const hide=document.createElement('button');hide.type='button';hide.className='desk-hide';hide.textContent='×';hide.setAttribute('aria-label','Quitar dedicatoria de la mesa');hide.onclick=()=>window.JacobGift?.setDeskDedication(false);letter.append(title,text,signature,hide);desk.append(letter);}
+  desk.hidden=!desk.children.length;
+  if(cards.length){const cols=Math.min(cards.length,area.clientWidth<360?3:4),rows=Math.ceil(cards.length/cols);area.style.height=(rows*(cards[0].offsetHeight+22)+20)+'px';if(cards.some(c=>!positions[c.dataset.photo]))arrange();else cards.forEach(paint);}
   syncMotion();
  }
- window.JacobDesk={render,showPhoto,tilt,requestMotion,refresh:()=>render()};
+ window.addEventListener('resize',()=>{if(area)cards.forEach(paint);});window.JacobDesk={render,showPhoto,tilt,requestMotion,arrange,flush:remember,refresh:()=>render(),closePhoto:dismiss,isPhotoOpen:()=>!viewer.hidden};
 })();

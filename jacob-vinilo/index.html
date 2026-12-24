@@ -2126,7 +2126,9 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     },
     pauseMusic:()=>{if(NATIVE){if(nativeState.playing)ArmatNative.command("pause");}else if(player?.pauseVideo)player.pauseVideo();},
     playSong:()=>{const index=state.tracks.findIndex(t=>t.id===state.dedication.trackId);if(index>=0)select(index,true);},
-    readForm:()=>({name:$("#dedName").value.trim(),message:$("#dedMsg").value.trim(),trackId:$("#dedTrack").value})
+    readForm:()=>({name:$("#dedName").value.trim(),message:$("#dedMsg").value.trim(),trackId:$("#dedTrack").value}),
+    getNowPlaying:()=>{const t=state.tracks[current];return t&&t.kind!=="local"?{id:t.id,title:String(t.title||"").slice(0,120),artist:String(t.artist||"").slice(0,80)}:null;},
+    playShared:id=>{if(!/^[a-zA-Z0-9_-]{11}$/.test(id||""))return false;let i=state.tracks.findIndex(t=>t.id===id);if(i<0){state.tracks.push({id,title:"Canción compartida en el chat",artist:"",album:"Chat"});i=state.tracks.length-1;saveState();renderQueue();}select(i,true);return true;}
   };
 
   document.getElementById("giftQuick").addEventListener("click", openGift);
@@ -3084,6 +3086,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 <script src="desk.js"></script>
 <script src="gift.js"></script><script type="module" src="chat.js"></script>
 <script src="distribution.js"></script>
+<script type="module" src="trial.js"></script>
 <script type="module" src="usage.js"></script>
 </body>
 </html>

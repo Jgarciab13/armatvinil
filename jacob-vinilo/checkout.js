@@ -1,5 +1,15 @@
 import {purchaseRpc,token,hash} from './commerce-api.js';
 import {setupPhone} from './countries.js';
+async function receiptBase64(file){
+ if(!file)return '';
+ const image=await createImageBitmap(file);const scale=Math.min(1,1100/Math.max(image.width,image.height));
+ const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+ canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);image.close();
+ let quality=.82,dataUrl=canvas.toDataURL('image/jpeg',quality);
+ while(dataUrl.length>480000&&quality>.35){quality-=.12;dataUrl=canvas.toDataURL('image/jpeg',quality);}
+ if(dataUrl.length>480000)throw new Error('La captura es muy pesada. Usa una foto más pequeña de tu Yape.');
+ return dataUrl;
+}
 const $=id=>document.getElementById(id),KEY='jacobvinilo.purchase.v1',SITE='https://jgarciab13.github.io/armatvinil/jacob-vinilo/';let order=null,polling=false,timer,storeReady=false,paidHere=false;
 try{order=JSON.parse(localStorage.getItem(KEY)||'null');}catch{}
 const readPhone=setupPhone($('buyerCountry'),$('buyerPhone'),$('buyerPrefix'));
@@ -17,7 +27,8 @@ async function refresh(){if(!order||polling)return;clearTimeout(timer);polling=t
 async function checkStore(){try{await purchaseRpc('jv_purchase_status',{p_id:'00000000-0000-4000-8000-000000000000',p_token:'A'.repeat(43)});storeReady=true;}catch(error){storeReady=error.code==='42501';}if(!order&&!paidHere){$('purchaseOffer').hidden=false;$('buyerForm').hidden=!storeReady;$('buyOpen').textContent=storeReady?'Comprar Jacob_Vinilo':'Comprar por WhatsApp';if(!storeReady)message('Compra por WhatsApp al +51 927 518 590. El vendedor te indicará cómo pagar por Yape y recibir tu instalación.');}return storeReady;}
 $('buyOpen').onclick=()=>{$('purchasePanel').hidden=false;$('purchasePanel').scrollIntoView({behavior:'smooth',block:'start'});if(order)refresh();else{checkStore();if(storeReady)$('buyerName').focus();}};
 $('buyerForm').onsubmit=async event=>{event.preventDefault();const button=$('purchaseCreate');button.disabled=true;message('Registrando tu solicitud…');try{const name=$('buyerName').value.trim(),{phone,country}=readPhone();if(name.length<1||name.length>120||!/^\d{9,15}$/.test(phone))throw new Error('Completa tu nombre y WhatsApp con código de país.');const candidate={id:crypto.randomUUID(),token:token()};await purchaseRpc('jv_purchase_create',{p_id:candidate.id,p_secret_hash:await hash(candidate.token),p_device:device(),p_name:name,p_phone:phone});order=candidate;save();try{await purchaseRpc('jv_purchase_profile',{p_id:order.id,p_token:order.token,p_country:country,p_region:$('buyerRegion').value.trim()});}catch{}await refresh();}catch(error){message(error.message);}finally{button.disabled=false;}};
-$('paymentForm').onsubmit=async event=>{event.preventDefault();if(!order)return;$('purchaseSubmit').disabled=true;try{const info=await purchaseRpc('jv_purchase_submit',{p_id:order.id,p_token:order.token,p_reference:$('purchaseReference').value.trim()});paint(info);}catch(error){message(error.message);}finally{$('purchaseSubmit').disabled=false;}};
+$('purchaseReceipt').onchange=async()=>{const file=$('purchaseReceipt').files[0];if(!file){$('purchaseReceiptPreview').hidden=true;return;}try{await receiptBase64(file);$('purchaseReceiptPreview').hidden=false;$('purchaseReceiptPreview').textContent='Captura lista para enviar: '+file.name.slice(0,60);}catch(error){$('purchaseReceipt').value='';$('purchaseReceiptPreview').hidden=true;message(error.message);}};
+$('paymentForm').onsubmit=async event=>{event.preventDefault();if(!order)return;$('purchaseSubmit').disabled=true;try{const file=$('purchaseReceipt').files[0];if(!file)throw new Error('Adjunta la captura de tu Yape.');const receipt=await receiptBase64(file);const info=await purchaseRpc('jv_purchase_submit',{p_id:order.id,p_token:order.token,p_reference:$('purchaseReference').value.trim(),p_receipt:receipt});paint(info);}catch(error){message(error.message);}finally{$('purchaseSubmit').disabled=false;}};
 $('purchaseRefresh').onclick=refresh;$('purchaseCodeOpen').onclick=()=>{$('purchaseCodeArea').hidden=false;};$('purchaseCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('purchaseCode').value);message('Código copiado. Pégalo al abrir la app en el teléfono donde la usarás.');}catch{$('purchaseCode').select();message('Selecciona y copia el código.');}};
 $('purchaseWa').href=whatsapp();$('purchaseInstall').href=SITE+'descargar.html';
 fetch(new URL('latest.json',location.href),{cache:'no-store'}).then(r=>r.json()).then(info=>{if(/^Jacob_Vinilo-\d+(?:\.\d+){1,2}\.apk$/.test(info.apk||''))$('purchaseInstall').href=new URL(info.apk,new URL('./',location.href)).href;}).catch(()=>{});

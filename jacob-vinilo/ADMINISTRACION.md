@@ -1,4 +1,4 @@
-# Jacob_Vinilo · Administración 1.3
+# Jacob_Vinilo · Administración 1.4
 
 El panel principal ahora organiza compras de S/ 30, revisión manual de Yape, códigos únicos y accesos de cortesía. No necesita contraseña de bóveda: entra con la cuenta autorizada de Authentication. Los registros anteriores siguen intactos en admin/boveda.html, con su propia contraseña de bóveda.
 
@@ -32,4 +32,14 @@ Hecho por Jorge Eduardo Garcia Bayona, con IA. Código y dependencias conservan 
 
 Aplica 05-mejoras.sql después de 04-compras.sql. Añade enlaces cortos, país/región declarados, uso voluntario y un registro privado de gastos y devoluciones. El balance usa todas las compras: ingresos verificados menos gastos y devoluciones registrados; no mueve dinero. Los compradores anteriores figuran sin país hasta que lo declaren. No se usa geolocalización, historial de canciones, mensajes ni fotos. El uso se comparte solo si la persona activa Ajustes → Más → Compartir mis estadísticas de uso; la clasificación de los últimos 30 días es orientativa y puede estar incompleta.
 
-El chat principal abre WhatsApp escribiendo el celular y prefijo (Perú +51 por defecto). El chat interno sigue en opciones avanzadas. Los enlaces cortos guardan la dedicatoria y presentación; quien tenga el enlace puede verla. No incluyen la biblioteca, claves del chat ni audio.
+Los enlaces cortos guardan la dedicatoria y presentación; quien tenga el enlace puede verla. No incluyen la biblioteca, claves del chat ni audio.
+
+## Novedades 1.4 / App web 2.14 — chat sin WhatsApp, Yape con captura y prueba gratuita
+
+Aplica supabase/06-chat-mejoras.sql después de 05-mejoras.sql.
+
+**Chat.** Ya no se conversa por WhatsApp: el chat interno cifrado es la única vía, y ahora es lo primero que se ve al abrirlo (antes estaba bajo "opciones avanzadas"). Sigue naciendo de una conversación que tú autorizas en "Preparar chat" (Regalos); ahora además pide el celular de quien regala y usa el celular de quien recibe (ya registrado en Usuarios) para identificar a cada lado dentro del chat. La seguridad para unirse sigue siendo el token secreto de cada enlace, nunca el número de celular. Dentro del chat, ambos pueden enviarse fotos (se ven como recuerdos sobre una mesa que se mueve al inclinar el celular, con un botón × para borrar cada una y un botón Salir) y compartir la canción que están escuchando (tarjeta con botón Reproducir; solo funciona con canciones de YouTube, no con archivos locales de ese teléfono). Requiere que ambas personas tengan la app instalada.
+
+**Comprobante de Yape.** La miniweb ahora exige adjuntar una captura de pantalla del Yape antes de enviar a revisión (se comprime a menos de ~350 KB). Tú la ves en "Verificar Yape" junto con el importe y la referencia; sigue siendo una revisión manual tuya, la captura no aprueba el pago por sí sola. Al aprobar, el código único JV2 se genera incorporando la referencia de la operación que confirmaste (además de un componente aleatorio), para que quede ligado a ese pago.
+
+**Prueba gratuita (solo web/PWA).** En Configuración → "Prueba gratuita de la app pública" defines cuántos minutos de música completa recibe quien instala sin un código activado (30 por defecto). Al agotarse, la música se pausa y aparece el aviso para activar por S/ 30, pago único, música ilimitada, sin interrupciones y sin conexión. Esto rige la versión web/PWA (lo que corre en index.html, access.js y trial.js); el APK Android compilado aplica su propia política de forma independiente ("ArmatNative"), así que para que la prueba gratuita también rija dentro del APK nativo hace falta el cambio equivalente en el proyecto Android (dentro del ZIP de fuentes), compilado y firmado con tu clave — esto no se genera desde este repositorio web. El APK publicado para descarga no cambia por esta actualización: sigue siendo 2.13 hasta que se compile una versión nueva.

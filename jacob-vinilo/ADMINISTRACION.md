@@ -1,4 +1,4 @@
-# Jacob_Vinilo · Administración 1.7
+# Jacob_Vinilo · Administración 1.8
 
 El panel principal ahora organiza compras de S/ 30, revisión manual de Yape, códigos únicos y accesos de cortesía. No necesita contraseña de bóveda: entra con la cuenta autorizada de Authentication. Los registros anteriores siguen intactos en admin/boveda.html, con su propia contraseña de bóveda.
 
@@ -73,3 +73,13 @@ La causa de que "no se viera la tarjeta" al compartir por WhatsApp: a la página
 También se agregó un emoji de regalo al mensaje de WhatsApp que arma la app al compartir, y una línea en la página de descarga explicando que la advertencia de Android de "fuente desconocida" es normal y segura (para que menos gente abandone la instalación en ese paso). Estos dos sí están en el código fuente de la app nativa (ya incluidos en el .zip de fuentes para el próximo APK), pero no son indispensables: lo esencial de la tarjeta ya quedó resuelto en la web.
 
 En "Compras y códigos" se agregaron dos métricas más: "Semillas activas" y "Créditos de regalo sin usar", para ver de un vistazo cómo va avanzando la viralidad. También se agregó un botón "Escribir por WhatsApp" en los pedidos que todavía no están aprobados (por verificar, esperando yapeo o por corregir), con un mensaje ya redactado según el estado, para hacer seguimiento más rápido y perder menos ventas por falta de respuesta.
+
+## Novedades 1.8 — compra con activación automática, sin código que generar, enviar ni pegar
+
+**Esto necesita un APK nuevo** (compilar desde Jacob_Vinilo-Android-2.13-fuentes.zip) para llegar a los teléfonos ya instalados; es un cambio de la pantalla de activación de la app, no de una página web suelta.
+
+Antes, para que alguien tuviera acceso completo había que: generar o aprobar su código en el panel, copiarlo, enviárselo por WhatsApp, y esa persona tenía que pegarlo a mano en su teléfono. Ahora, cuando alguien abre la app sin acceso, ve un botón "Comprar Jacob_Vinilo · S/ 30" ahí mismo: escribe su nombre y WhatsApp, yapea, adjunta su captura, y listo — su solicitud queda registrada sola. Tú solo tienes que hacer lo de siempre en el panel: revisar la captura de Yape y tocar "Verificar Yape". En el momento en que apruebas, el teléfono de esa persona se activa solo, sin que tengas que generarle ni enviarle ningún código, y sin que ella tenga que copiar ni pegar nada.
+
+Esto no cambia ni afloja el control de duplicados: cada compra sigue generando su propio código único por dentro (igual que antes), y ese código solo puede activar un teléfono — si alguien intentara usarlo en un segundo teléfono, el sistema lo rechaza, exactamente como ya pasaba. Lo único que cambió es que ahora nadie ve ni maneja ese código a mano: la propia app lo usa por su cuenta apenas confirmas el pago.
+
+La opción de pegar un código a mano sigue estando disponible (debajo de "¿Ya tienes un código?"), por si le envías un código de cortesía directamente o alguien compró desde otro teléfono — nada de lo que ya funcionaba se quitó.

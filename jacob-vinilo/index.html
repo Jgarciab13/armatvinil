@@ -2595,8 +2595,15 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   function startNativePlaylist(url){
     const match=url.match(/[?&]list=([A-Za-z0-9_-]+)/);
     if(!match){playlistStatus("Pega un enlace válido de playlist de YouTube.");return;}
-    if(!yt?.cuePlaylist){playlistStatus("Espera a que se conecte YouTube y vuelve a intentar.");return;}
     state.lastPlaylistUrl=url;lastListId=match[1];saveState();
+    if(NATIVE){
+      if(!ArmatNative.importPlaylist){playlistStatus("Esta versión de la app no puede importar listas todavía.");return;}
+      playlistAdded=0;playlistRead=0;importAlbum="";firstImported=-1;
+      setPlaylistBusy(true);playlistStatus("Leyendo la lista de YouTube…");
+      ArmatNative.importPlaylist(url);
+      return;
+    }
+    if(!yt?.cuePlaylist){playlistStatus("Espera a que se conecte YouTube y vuelve a intentar.");return;}
     yt.cuePlaylist({list:lastListId,listType:"playlist"});
     setPlaylistBusy(true);playlistStatus("Leyendo la lista de YouTube…");
     if(plTimer)clearInterval(plTimer);let attempts=0;

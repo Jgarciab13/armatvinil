@@ -1,4 +1,4 @@
-# Jacob_Vinilo · Administración 1.8
+# Jacob_Vinilo · Administración 1.9
 
 El panel principal ahora organiza compras de S/ 30, revisión manual de Yape, códigos únicos y accesos de cortesía. No necesita contraseña de bóveda: entra con la cuenta autorizada de Authentication. Los registros anteriores siguen intactos en admin/boveda.html, con su propia contraseña de bóveda.
 
@@ -73,6 +73,19 @@ La causa de que "no se viera la tarjeta" al compartir por WhatsApp: a la página
 También se agregó un emoji de regalo al mensaje de WhatsApp que arma la app al compartir, y una línea en la página de descarga explicando que la advertencia de Android de "fuente desconocida" es normal y segura (para que menos gente abandone la instalación en ese paso). Estos dos sí están en el código fuente de la app nativa (ya incluidos en el .zip de fuentes para el próximo APK), pero no son indispensables: lo esencial de la tarjeta ya quedó resuelto en la web.
 
 En "Compras y códigos" se agregaron dos métricas más: "Semillas activas" y "Créditos de regalo sin usar", para ver de un vistazo cómo va avanzando la viralidad. También se agregó un botón "Escribir por WhatsApp" en los pedidos que todavía no están aprobados (por verificar, esperando yapeo o por corregir), con un mensaje ya redactado según el estado, para hacer seguimiento más rápido y perder menos ventas por falta de respuesta.
+
+## Novedades 1.9 — APK 2.14 compilada, firmada con una llave nueva
+
+Se compiló y firmó el APK 2.14 (incluye la compra con activación automática de la 1.8). Se tuvo que generar una **llave de firma nueva** porque la original, con la que se firmaron las versiones 2.10 a 2.13, no estaba disponible en este entorno de compilación.
+
+Consecuencias de usar una llave nueva (ya conversado y autorizado):
+
+- Android no deja instalar un APK firmado con otra llave "encima" de uno ya instalado. Quienes ya tengan la app (por ahora, solo Arturo y tú, según el panel) deben **desinstalar la versión anterior antes de instalar la 2.14**. Al desinstalar se pierden las canciones guardadas sin conexión y la activación quedará ligada al teléfono anterior.
+- Después de reinstalar, hay que **emitir un código nuevo** desde "Generar nuevo código" en el panel (Compras y códigos) para reactivar ese teléfono.
+- La llave nueva (release.jks + contraseña) se entregó aparte, fuera del repositorio, porque es secreta: quien la tenga podría publicar una versión falsa que Android acepte como actualización legítima. Debe guardarse en un lugar seguro con respaldo (Drive, gestor de contraseñas) para que la 2.15 en adelante se siga firmando igual y si instalas por encima no se pierdan datos ni activación.
+- El .zip de fuentes (ahora Jacob_Vinilo-Android-2.14-fuentes.zip) ya quedó con el número de versión actualizado (versionCode 16 / 2.14) para la próxima vez.
+
+El panel de administración (esta página web) no necesitó ningún cambio para esto: ya mostraba "Activado" automáticamente en cuanto el comprador se activa, sea con el flujo manual o con el nuevo flujo automático.
 
 ## Novedades 1.8 — compra con activación automática, sin código que generar, enviar ni pegar
 

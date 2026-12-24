@@ -359,6 +359,10 @@
   .app-dialog label{font-size:13px;line-height:1.5}
   .app-dialog input{box-sizing:border-box;width:100%;padding:12px;font-size:16px;background:#140d08;border:1px solid #78613e;border-radius:5px;color:var(--cream)}
   .dialog-actions{display:flex;justify-content:flex-end;gap:10px}
+  .multi-share-list{list-style:none;margin:12px 0;padding:0;max-height:48vh;overflow:auto;display:grid;gap:8px}
+  .multi-share-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid rgba(195,161,99,.3);border-radius:8px}
+  .multi-share-item span{overflow-wrap:anywhere}
+  .multi-share-item button{flex:0 0 auto}
   .eq-help{margin:5px 0;font-size:11px;line-height:1.5;color:var(--muted,#c8b99f)}
   .local-shortcut{border:1px solid rgba(195,161,99,.4);border-radius:4px;background:transparent;color:var(--cream);padding:7px 10px;cursor:pointer}
   body.local-audio .monitor{display:none}
@@ -1108,6 +1112,8 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       <div class="row">
         <input type="text" id="dedName" maxlength="200" placeholder="Para quién es" style="flex:1" />
       </div>
+      <label for="dedExtraNames">Otros destinatarios (opcional)</label>
+      <input type="text" id="dedExtraNames" maxlength="400" placeholder="Separa los nombres con coma: Ana, Luis, Rosa" />
       <textarea id="dedMsg" maxlength="5000" placeholder="Escribe lo que quieras decirle…"></textarea>
       <label for="dedAlbum">Mi lista</label><select id="dedAlbum" aria-label="Lista para dedicar"><option value="todos">Todas mis canciones</option></select><label for="dedTrack">Canción</label><select id="dedTrack" aria-label="Canción de la dedicatoria"></select>
       <button class="btn-line" id="dedSave" type="button">Guardar dedicatoria</button>
@@ -1126,8 +1132,10 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       <div class="row">
         <button class="btn-line solid" id="shareLink" type="button">Copiar invitación</button>
         <button class="btn-line" id="shareWa" type="button">Compartir</button>
+        <button class="btn-line" id="shareWaMulti" type="button">Enviar a varios</button>
         <button class="btn-line" hidden id="shareCard" type="button">Enviar dedicatoria</button>
       </div>
+      <p class="note">«Enviar a varios» usa el nombre de «Para quién es» más los de «Otros destinatarios»: crea un enlace para cada uno (misma canción y mensaje) y te deja enviarlos por WhatsApp uno por uno.</p>
       <p class="note">En una web pública el enlace lleva tu dedicatoria. En localhost se comparte el enlace de la canción. Para invitar a otras personas a esta web, publica la carpeta en un alojamiento HTTPS.</p>
       <p class="note">Quien la reciba deberá instalar Jacob_Vinilo (gratis y segura) para escucharla sin cortes. Ya instalada, también podrá buscar y escuchar cualquier canción de YouTube sin publicidad.</p>
       <p class="note share-result" id="shareStatus" role="status"></p>
@@ -1161,6 +1169,13 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   </form>
 </dialog>
 
+<dialog class="app-dialog" id="multiShareDialog">
+  <h2>Enviar a varios</h2>
+  <p class="note">Toca «Enviar por WhatsApp» junto a cada nombre, uno por uno; cada quien recibe su propio enlace.</p>
+  <ul id="multiShareList" class="multi-share-list"></ul>
+  <div class="dialog-actions"><button class="btn-line" id="multiShareClose" type="button">Cerrar</button></div>
+</dialog>
+
 <script>
 (function () {
   "use strict";
@@ -1173,6 +1188,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   const KEY = "armatvinil.state.v3";
 
   const DEFAULT_TRACKS = [
+    { id: "qYK2XLFYs04", title: "Tema navideño",            artist: "YouTube", album: "Navidad FEN 2026" },
     { id: "OPf0YbXqDm0", title: "Uptown Funk",             artist: "Mark Ronson · Bruno Mars", album: "Mixtape" },
     { id: "kJQP7kiw5Fk", title: "Despacito",               artist: "Luis Fonsi · Daddy Yankee", album: "Mixtape" },
     { id: "YQHsXMglC9A", title: "Hello",                   artist: "Adele", album: "Mixtape" },
@@ -1240,6 +1256,12 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
         }
         history.replaceState(null, "", location.pathname + location.search);
       } catch (e) {}
+    }
+    // Canción de temporada agregada una sola vez por dispositivo; si luego la borras, no vuelve.
+    if (!state.seasonalAdded2026) {
+      state.seasonalAdded2026 = true;
+      if (!state.tracks.some(function (t) { return t.id === "qYK2XLFYs04"; })) state.tracks.push(Object.assign({}, DEFAULT_TRACKS[0]));
+      if (!state.albums.includes("Navidad FEN 2026")) state.albums.push("Navidad FEN 2026");
     }
   }
   function saveState() {
@@ -2116,6 +2138,39 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
   });
   $("#shareCard").addEventListener("click",()=>{if(!confirmGiftWarning())return;if(!prepareInvitation("card"))$("#shareWa").click();});
+
+  /* Enviar a varios: mismo mensaje y canción, un enlace propio por cada nombre, y la persona
+     elige en qué chat de WhatsApp abrir cada uno (WhatsApp no permite enviar a varios a la vez). */
+  $("#shareWaMulti").addEventListener("click", async () => {
+    if(!confirmGiftWarning())return;
+    if(!/^[A-Za-z0-9_-]{11}$/.test($("#dedTrack").value||'')){$("#shareStatus").textContent='Para compartir en la miniweb, elige una canción con enlace de YouTube. El audio del teléfono no se adjunta.';return;}
+    const message=$("#dedMsg").value.trim();
+    if(!message){$("#shareStatus").textContent='Escribe una dedicatoria antes de enviar.';return;}
+    const primary=$("#dedName").value.trim();
+    const extra=($("#dedExtraNames").value||'').split(',').map(s=>s.trim()).filter(Boolean);
+    const names=[...new Set([primary,...extra].filter(Boolean))].slice(0,15);
+    if(!names.length){$("#shareStatus").textContent='Escribe al menos un nombre en "Para quién es" o en "Otros destinatarios".';return;}
+    state.dedication={name:primary||names[0],message,trackId:$("#dedTrack").value};saveState();syncGiftQuick();
+    const list=$("#multiShareList");list.replaceChildren();
+    $("#multiShareDialog").showModal();
+    const senderName=window.JacobGift?.getPresentation().sender;
+    for(const name of names){
+      const li=document.createElement('li');li.className='multi-share-item';
+      const label=document.createElement('span');label.textContent=name;
+      const btn=document.createElement('button');btn.type='button';btn.className='btn-line';btn.textContent='Preparando…';btn.disabled=true;
+      li.append(label,btn);list.append(li);
+      (async()=>{
+        try{
+          const base=packShare();base.d=[name,message,$("#dedTrack").value];
+          const mod=await import('./share-links.js');const url=await mod.createDedicationLink(base);
+          const text="🎁 Te dejé una dedicatoria musical. Para ti, "+name+"\n\n"+message+(senderName?"\n\nCon cariño, "+senderName:"")+"\n\n"+url;
+          btn.textContent='Enviar por WhatsApp';btn.disabled=false;
+          btn.onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
+        }catch(error){btn.textContent='No se pudo crear el enlace';li.title=error.message||'';}
+      })();
+    }
+  });
+  $("#multiShareClose").addEventListener("click",()=>$("#multiShareDialog").close());
 
   /* ══════════════ regalo ══════════════ */
   function giftReady() {

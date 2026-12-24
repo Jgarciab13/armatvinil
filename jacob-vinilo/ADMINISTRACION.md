@@ -1,4 +1,4 @@
-# Jacob_Vinilo · Administración 1.4
+# Jacob_Vinilo · Administración 1.5
 
 El panel principal ahora organiza compras de S/ 30, revisión manual de Yape, códigos únicos y accesos de cortesía. No necesita contraseña de bóveda: entra con la cuenta autorizada de Authentication. Los registros anteriores siguen intactos en admin/boveda.html, con su propia contraseña de bóveda.
 
@@ -43,3 +43,11 @@ Aplica supabase/06-chat-mejoras.sql después de 05-mejoras.sql.
 **Comprobante de Yape.** La miniweb ahora exige adjuntar una captura de pantalla del Yape antes de enviar a revisión (se comprime a menos de ~350 KB). Tú la ves en "Verificar Yape" junto con el importe y la referencia; sigue siendo una revisión manual tuya, la captura no aprueba el pago por sí sola. Al aprobar, el código único JV2 se genera incorporando la referencia de la operación que confirmaste (además de un componente aleatorio), para que quede ligado a ese pago.
 
 **Prueba gratuita (solo web/PWA).** En Configuración → "Prueba gratuita de la app pública" defines cuántos minutos de música completa recibe quien instala sin un código activado (30 por defecto). Al agotarse, la música se pausa y aparece el aviso para activar por S/ 30, pago único, música ilimitada, sin interrupciones y sin conexión. Esto rige la versión web/PWA (lo que corre en index.html, access.js y trial.js); el APK Android compilado aplica su propia política de forma independiente ("ArmatNative"), así que para que la prueba gratuita también rija dentro del APK nativo hace falta el cambio equivalente en el proyecto Android (dentro del ZIP de fuentes), compilado y firmado con tu clave — esto no se genera desde este repositorio web. El APK publicado para descarga no cambia por esta actualización: sigue siendo 2.13 hasta que se compile una versión nueva.
+
+## Novedades 1.5 — borrar un registro o emitir un código nuevo
+
+Aplica supabase/07-admin-usuarios.sql después de 06-chat-mejoras.sql.
+
+En "Compras y códigos", cada fila aprobada ahora tiene "Generar nuevo código": crea un código JV2 nuevo y desvincula el código y el teléfono anteriores (útil si la persona cambió de teléfono o perdió su acceso); el código viejo deja de servir. No cobra ni registra un pago nuevo.
+
+Toda fila, en cualquier estado, tiene "Eliminar": borra para siempre ese registro (nombre, WhatsApp, pago, código). Si la persona ya instaló la app con ese código, su instalación sigue funcionando sin conexión en su teléfono: este panel no revoca a distancia una app ya activada, igual que las demás acciones de este panel.

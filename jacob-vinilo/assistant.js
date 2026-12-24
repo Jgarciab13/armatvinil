@@ -10,7 +10,7 @@
  let history=[],voiceOn=true,open=false;
  const banner=document.createElement('div');
  banner.id='onboardingBanner';banner.hidden=true;
- banner.innerHTML='<button type="button" id="onboardingOpen" class="dedication-entry">🎵 Prepara tus canciones</button><button type="button" id="onboardingClose" aria-label="Ocultar">×</button>';
+ banner.innerHTML='<button type="button" id="onboardingOpen" class="onboarding-chip">🎵 Prepara tus canciones</button><button type="button" id="onboardingClose" aria-label="Ocultar">×</button>';
  document.body.append(banner);
  const dialog=document.createElement('dialog');
  dialog.id='assistantDialog';dialog.className='app-dialog assistant-dialog';
@@ -50,7 +50,7 @@
   finally{$('assistantSend').disabled=false;}
  }
  banner.querySelector('#onboardingOpen').addEventListener('click',()=>{
-  open=true;dialog.showModal();
+  open=true;try{dialog.showModal();}catch{dialog.show();}
   if(!history.length)addBubble('assistant','¡Hola! Acabas de recibir tu regalo 🎁 — ahora puedes agregar tus propias canciones. ¿En qué te ayudo?');
   $('assistantInput').focus();
  });

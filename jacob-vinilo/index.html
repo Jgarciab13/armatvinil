@@ -974,7 +974,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     <span class="mac-dots" aria-hidden="true"><i></i><i></i></span><h2>Ajustes</h2>
     <button class="drawer-close" id="drawerClose" type="button" aria-label="Cerrar">×</button>
   </div>
-  <nav class="settings-tabs" role="tablist" aria-label="Secciones de ajustes"><button type="button" data-settings="music" role="tab" aria-selected="true">Música</button><button type="button" data-settings="appearance" role="tab" aria-selected="false">Apariencia</button><button type="button" data-settings="gift" role="tab" aria-selected="false">Regalo</button><button type="button" data-settings="advanced" role="tab" aria-selected="false">Más</button></nav>
+  <nav class="settings-tabs" role="tablist" aria-label="Secciones de ajustes"><button type="button" data-settings="music" role="tab" aria-selected="true">Música</button><button type="button" data-settings="appearance" role="tab" aria-selected="false">Apariencia</button><button type="button" data-settings="gift" role="tab" aria-selected="false">Dedicatoria</button><button type="button" data-settings="advanced" role="tab" aria-selected="false">Más</button></nav>
   <div class="drawer-body">
 
     <div class="fld">
@@ -1125,7 +1125,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       <div class="row">
         <button class="btn-line solid" id="shareLink" type="button">Copiar invitación</button>
         <button class="btn-line" id="shareWa" type="button">Compartir</button>
-        <button class="btn-line" hidden id="shareCard" type="button">Enviar tarjeta</button>
+        <button class="btn-line" hidden id="shareCard" type="button">Enviar dedicatoria</button>
       </div>
       <p class="note">En una web pública el enlace lleva tu dedicatoria. En localhost se comparte el enlace de la canción. Para invitar a otras personas a esta web, publica la carpeta en un alojamiento HTTPS.</p>
       <p class="note share-result" id="shareStatus" role="status"></p>
@@ -1222,7 +1222,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
           state.dedication = { name: p.d[0] || "", message: p.d[1] || "", trackId: p.d[2] || "" };
           window.JacobAccess?.receive(state.dedication.trackId,p.w||'');
           window.__jacobGiftPresentation=p.g||{sender:''};
-          window.__showIncomingGift=true;
+          window.__showIncomingGift=false;
           if (p.t) state.theme = p.t;
           if (p.b) state.buttons = p.b;
           if (p.c) state.colors = { accent: p.c[0], label: p.c[1] };
@@ -2003,7 +2003,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     saveState();
     sessionStorage.removeItem("gift-done");
     syncGiftQuick();
-    document.getElementById('shareStatus').textContent=giftReady()?'Dedicatoria guardada. Usa Vista previa para revisarla o Enviar tarjeta para regalarla.':'Escribe al menos el nombre y el mensaje.';
+    document.getElementById('shareStatus').textContent=giftReady()?'Dedicatoria guardada. Comparte el enlace de la miniweb para dedicar tu canción.':'Escribe al menos el nombre y el mensaje.';
   });
 
   function shrink(dataUrl, max, q) {
@@ -2033,7 +2033,8 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       c: [c.accent || "#c3a163", c.label || "#e2562b"]
     };
     if(window.JacobGift)base.g=window.JacobGift.getPresentation();
-    const chat=window.JacobChat?.forGift();if(chat)base.chat=chat;
+    const selected=state.tracks.find(track=>track.id===d.trackId);if(selected)base.s={title:songName(selected),artist:selected.artist||""};
+
     if(window.JacobDistribution?.website())base.w=window.JacobDistribution.website();
     base.k=/^[A-Za-z0-9_-]{11}$/.test(d.trackId||'')?[d.trackId]:[];
     return base;
@@ -2052,6 +2053,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   }
 
   function prepareInvitation(mode) {
+    if(!/^[A-Za-z0-9_-]{11}$/.test($("#dedTrack").value||"")){$("#shareStatus").textContent="Para compartir en la miniweb, elige una canción con enlace de YouTube. El audio del teléfono no se adjunta.";return true;}
     state.dedication={name:$("#dedName").value.trim(),message:$("#dedMsg").value.trim(),trackId:$("#dedTrack").value};
     saveState();syncGiftQuick();
     if(NATIVE && ArmatNative.shareInvitation){ArmatNative.shareInvitation(JSON.stringify(packShare()),mode);return true;}
@@ -2077,7 +2079,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       if(["dark","light","system","classic"].includes(payload.m))state.uiMode=payload.m;
       applyTheme();applyLayout();fillDedicationForm();renderAlbumSelect();renderQueue();syncGiftQuick();saveState();
       if(window.JacobAccess&&!window.JacobAccess.get().full){filterAlbum='todos';renderAlbumSelect();select(state.tracks.findIndex(t=>t.id===id),false);}
-      sessionStorage.removeItem("gift-done");if(giftReady())openGift();
+      sessionStorage.removeItem("gift-done");
     }catch(error){$("#shareStatus").textContent="No se pudo leer esta invitación.";}
   };
 

@@ -3,7 +3,7 @@
  'use strict';
  const $=id=>document.getElementById(id),KEY='jacobvinilo.gift.v1',MAX=8*1024*1024;
  const native=typeof window.ArmatNative!=='undefined', app=window.JacobGiftApp;
- let gift={theme:'christmas',openAt:'',sender:'',effects:{snow:true,lights:true,bells:true},photos:[],voice:null},dbPromise,renderToken=0;
+ let gift={theme:'classic',openAt:'',sender:'',effects:{snow:true,lights:true,bells:true},photos:[],voice:null},dbPromise,renderToken=0;
  const activeUrls=new Set();
  try{gift={...gift,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch{}
  if(!Array.isArray(gift.photos))gift.photos=[];
@@ -57,38 +57,38 @@
  }
  const ribbon=document.createElement('div');ribbon.className='christmas-ribbon';
  const editor=document.createElement('section');editor.className='fld gift-editor';editor.dataset.settingsSection='gift';
- editor.innerHTML=`<label>Tu regalo de Navidad</label>
- <label for="giftSender">Remitente · ¿quién envía el regalo?</label><input type="text" id="giftSender" maxlength="120" autocomplete="name" placeholder="Tu nombre" />
+ editor.innerHTML=`<label>Tu dedicatoria</label>
+ <label for="giftSender">Remitente · tu nombre</label><input type="text" id="giftSender" maxlength="120" autocomplete="name" placeholder="Tu nombre" />
  <label for="giftTheme">Presentación</label><select id="giftTheme"><option value="christmas">Navidad</option><option value="classic">Clásica</option></select>
  <div class="gift-effect-settings"><label class="chk"><input type="checkbox" id="giftEffect-snow" checked /> Copos de nieve</label><label class="chk"><input type="checkbox" id="giftEffect-lights" checked /> Luces navideñas</label><label class="chk"><input type="checkbox" id="giftEffect-bells" checked /> Campanitas al abrir</label></div>
- <p class="note">Las campanitas son breves y suenan al abrir el regalo cuando la música está en pausa.</p>
- <label class="chk"><input type="checkbox" id="giftSchedule" /> Programar apertura (opcional)</label><p class="note">Sin marcar esta opción, el regalo se puede abrir de inmediato.</p>
+ 
+ <label class="chk"><input type="checkbox" id="giftSchedule" /> Programar apertura (opcional)</label>
  <label id="giftDateLabel" for="giftDate" hidden>Fecha y hora de apertura</label><input type="datetime-local" id="giftDate" hidden />
- <div class="gift-actions"><button class="btn-line" id="giftPreview" type="button">Vista previa del regalo</button></div>
+ <div class="gift-actions"><button class="btn-line" id="giftPreview" type="button">Ver dedicatoria</button></div>
  <label>Fotos sobre la mesa</label><p class="note">Añade hasta seis recuerdos. Se colocan como fotos vintage sobre la mesa; tócalas para ampliarlas sin pausar la música.</p>
  <label class="chk"><input type="checkbox" id="giftDeskDedication" checked /> Mostrar la dedicatoria en la mesa</label>
  <label class="chk"><input type="checkbox" id="giftDeskPhotos" checked /> Mostrar fotos en la mesa</label>
  <label class="chk"><input type="checkbox" id="giftDeskMotion" checked /> Mover las fotos al inclinar el celular</label>
  <button class="btn-line" id="giftPhotosPick" type="button">Añadir fotos</button><input id="giftPhotosInput" type="file" accept="image/*" multiple hidden />
  <div id="giftEditorPhotos" class="gift-editor-previews"></div>
- <label>Un mensaje con tu voz</label><div class="gift-actions"><button class="btn-line" id="giftVoicePick" type="button">Subir grabación</button><button class="btn-line" id="giftVoiceClear" type="button">Quitar grabación</button></div>
- <input id="giftVoiceInput" type="file" accept="audio/*" hidden /><p class="note">Graba tu mensaje con la grabadora del celular y añádelo aquí. Máximo 2 MB.</p>
+ <label hidden>Mensaje de voz anterior</label><div class="gift-actions"><button class="btn-line" id="giftVoicePick" type="button">Subir grabación</button><button class="btn-line" id="giftVoiceClear" type="button">Quitar grabación</button></div>
+ <input id="giftVoiceInput" type="file" accept="audio/*" hidden />
  <audio id="giftEditorVoice" controls preload="none" hidden></audio>
- <label>Enviar o recibir un regalo completo</label><div class="gift-actions"><button class="btn-line" id="giftExport" type="button">Compartir regalo completo</button><button class="btn-line" id="giftImport" type="button">Abrir archivo de regalo</button></div>
+ <label hidden>Archivos anteriores</label><div class="gift-actions"><button class="btn-line" id="giftExport" type="button">Compartir regalo completo</button><button class="btn-line" id="giftImport" type="button">Abrir archivo de regalo</button></div>
  <input id="giftImportInput" type="file" accept=".jvgift,application/json,application/octet-stream" hidden />
- <p class="note">El archivo incluye tu carta, fotos y grabación. Quien lo reciba puede abrirlo desde esta sección, incluso sin internet. ${native?'Para la música sin red, guarda antes la canción completa desde Música.':'YouTube necesita conexión; los archivos de audio locales se pueden escuchar sin red.'}</p>
+ <p class="note" hidden>El archivo incluye tu carta, fotos y grabación. Quien lo reciba puede abrirlo desde esta sección, incluso sin internet. ${native?'Para la música sin red, guarda antes la canción completa desde Música.':'YouTube necesita conexión; los archivos de audio locales se pueden escuchar sin red.'}</p>
  <p class="note" id="giftStatus" role="status"></p>`;
  document.querySelector('.drawer-body').prepend(editor);
  editor.hidden=document.querySelector('[data-settings="gift"]').getAttribute('aria-selected')!=='true';
- const root=$('gift');root.innerHTML=`<div class="gift-card" role="dialog" aria-modal="true" aria-label="Regalo personal">
- <button type="button" class="gift-close" id="giftClose" aria-label="Cerrar regalo">×</button><button type="button" id="giftBellToggle" class="gift-bell-toggle" aria-pressed="true">Campanitas: activadas</button>
+ const root=$('gift');root.innerHTML=`<div class="gift-card" role="dialog" aria-modal="true" aria-label="Dedicatoria">
+ <button type="button" class="gift-close" id="giftClose" aria-label="Cerrar dedicatoria">×</button><button type="button" id="giftBellToggle" class="gift-bell-toggle" aria-pressed="true">Campanitas: activadas</button>
  <div class="gift-holly" aria-hidden="true">🎄 <span>Feliz Navidad</span> 🎄</div><div class="gift-ribbon-bow" aria-hidden="true">🎀</div>
- <div class="gift-eyebrow" id="giftEyebrow">Un regalo especial</div><div class="gift-parcel" id="giftParcel" aria-hidden="true">🎁</div>
+ <div class="gift-eyebrow" id="giftEyebrow">Una dedicatoria para ti</div><div class="gift-parcel" id="giftParcel" aria-hidden="true">🎁</div>
  <h2>Para ti, <span id="giftName">—</span></h2><p class="gift-foot" id="giftWait" hidden></p>
- <button type="button" class="gift-btn" id="giftBtn">Abrir mi regalo</button>
+ <button type="button" class="gift-btn" id="giftBtn">Ver dedicatoria</button>
  <div id="giftContents" hidden><img class="gift-record" src="marca.jpg" alt="Jacob_Vinilo" /><div class="gift-text" id="giftText"></div>
  <div class="gift-photos" id="giftGallery"></div><button type="button" class="gift-song" id="giftVoicePlay" hidden>Escuchar mensaje de voz</button><audio id="giftVoice" controls preload="none" hidden></audio>
- <button type="button" class="gift-song" id="giftSong">Escuchar la canción de mi regalo</button><p class="gift-foot gift-signature" id="giftSignature">Con cariño</p><p class="gift-foot gift-brandmark">Creado con Jacob_Vinilo</p></div></div>`;
+ <button type="button" class="gift-song" id="giftSong">Reproducir</button><p class="gift-foot gift-signature" id="giftSignature">Con cariño</p><p class="gift-foot gift-brandmark">Creado con Jacob_Vinilo</p></div></div>`;
  const festive=window.JacobFestive.attach(root,{...gift.effects,isMusicPlaying:app.isMusicPlaying});
  const stopVoice=()=>{$('giftVoice').pause();$('giftEditorVoice').pause();festive.hush();};
  function close(){root.classList.remove('on');festive.close();stopVoice();sessionStorage.setItem('gift-done','1');}
@@ -124,7 +124,7 @@
   const when=gift.scheduleEnabled&&gift.openAt&&new Date(gift.openAt);const waiting=!preview&&when&&!isNaN(when)&&when>new Date();
   $('giftWait').hidden=!waiting;$('giftBtn').disabled=Boolean(waiting);
   $('giftWait').textContent=waiting?'Tu regalo abre el '+when.toLocaleString('es-PE',{dateStyle:'long',timeStyle:'short'}):'';
-  $('giftBtn').textContent=preview?'Abrir vista previa':'Abrir mi regalo';$('giftSong').hidden=!app.getTrack();
+  $('giftBtn').textContent=preview?'Ver dedicatoria':'Ver dedicatoria';$('giftSong').hidden=!app.getTrack();
   root.classList.add('on');applyTheme();$('giftClose').focus();renderAssets().catch(showError);
  }
  $('giftBtn').onclick=()=>{$('giftContents').hidden=false;$('giftBtn').hidden=true;$('giftParcel').hidden=true;if(gift.theme==='christmas')festive.ring();sessionStorage.setItem('gift-done','1');};
@@ -186,7 +186,7 @@
    const presentation=readPresentation(bundle.presentation);
    if(bundle.chat){if(window.JacobChat)window.JacobChat.receive(bundle.chat);else window.__giftChat=bundle.chat;}
    gift={...presentation,photos,voice};
-   save();window.JacobAccess?.receive(d.trackId);app.saveDedication(d);await renderAssets();notice('Regalo abierto y guardado en este dispositivo.');open();
+   save();window.JacobAccess?.receive(d.trackId);app.saveDedication(d);await renderAssets();notice('Dedicatoria guardada en este dispositivo.');
   }catch(error){showError(error);}finally{event.target.value='';}
  };
  function getPresentation(){return {theme:gift.theme,openAt:gift.scheduleEnabled?gift.openAt:'',scheduled:Boolean(gift.scheduleEnabled),sender:gift.sender.trim(),deskDedication:gift.deskDedication!==false,deskPhotos:gift.deskPhotos!==false,deskMotion:gift.deskMotion!==false,effects:{...gift.effects}};}
@@ -197,10 +197,11 @@
   return {theme:p.theme==='classic'?'classic':'christmas',scheduleEnabled,openAt:scheduleEnabled&&typeof p.openAt==='string'?p.openAt.slice(0,32):'',sender:typeof p.sender==='string'?p.sender.trim():'',deskDedication:p.deskDedication!==false,deskPhotos:p.deskPhotos!==false,deskMotion:p.deskMotion!==false,effects:{snow:p.effects?.snow!==false,lights:p.effects?.lights!==false,bells:p.effects?.bells!==false}};
  }
  function applyPresentation(p){gift={...gift,...readPresentation(p)};save();}
- applyTheme();renderAssets().catch(showError);
+ gift.theme='classic';gift.scheduleEnabled=false;applyTheme();renderAssets().catch(showError);
+ for(const id of ['giftTheme','giftSchedule','giftDate','giftExport','giftImport','giftVoicePick','giftVoiceClear']){const item=$(id);if(item)item.hidden=true;}document.querySelector('.gift-effect-settings').hidden=true;for(const id of ['giftExport','giftImport','giftVoicePick','giftVoiceClear'])$(id).closest('.gift-actions').hidden=true;for(const label of editor.querySelectorAll('label'))if(['giftTheme','giftDate'].includes(label.htmlFor)||label.querySelector('#giftSchedule'))label.hidden=true;
  window.JacobGift={open,exportGift,createBundle,getPresentation,applyPresentation,setDeskDedication:show=>{gift.deskDedication=Boolean(show);save();renderAssets().catch(showError);},onPlayback:on=>{if(on)festive.hush();}};
  document.addEventListener('jacob-dedication-changed',()=>renderAssets().catch(showError));
  if(window.__jacobGiftPresentation){try{applyPresentation(window.__jacobGiftPresentation);}catch(error){showError(error);}delete window.__jacobGiftPresentation;}
- if(window.__pendingJacobGift){window.__pendingJacobGift=false;open();}
- if(window.__showIncomingGift){window.__showIncomingGift=false;open();}
+ if(window.__pendingJacobGift)window.__pendingJacobGift=false;
+ if(window.__showIncomingGift)window.__showIncomingGift=false;
 })();

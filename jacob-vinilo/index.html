@@ -753,7 +753,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 </style>
 <link rel="stylesheet" href="appearance.css" /><link rel="stylesheet" href="web.css" />
 <link rel="stylesheet" href="gift.css" />
-<link rel="stylesheet" href="desk.css" /><link rel="stylesheet" href="chat.css" />
+<link rel="stylesheet" href="desk.css" /><link rel="stylesheet" href="chat.css" /><link rel="stylesheet" href="assistant.css" />
 <script src="access.js"></script>
 <link rel="stylesheet" href="festive.css" />
 </head>
@@ -2060,10 +2060,19 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   }
   confirmGiftWarning.last=0;
   window.onNativeInvitationStatus=text=>{$("#shareStatus").textContent=text;};
-  window.onNativeInvitation=encoded=>{
+  window.onNativeInvitation=async encoded=>{
     try{
-      const normalized=encoded.replace(/-/g,"+").replace(/_/g,"/");
-      const payload=JSON.parse(decodeURIComponent(escape(atob(normalized))));
+      let payload;
+      const slugMatch=/^slug:([A-Za-z0-9_-]{22})$/.exec(encoded);
+      if(slugMatch){
+        // Traspaso diferido: el regalo llegó por el portapapeles (instalación recién hecha desde invitacion.html),
+        // así que aquí no tenemos el JSON, solo la referencia corta guardada en el servidor.
+        const data=await(await import('./share-links.js')).readDedication(slugMatch[1]);
+        payload={d:data.d,g:data.g||{},t:data.t,w:''};
+      }else{
+        const normalized=encoded.replace(/-/g,"+").replace(/_/g,"/");
+        payload=JSON.parse(decodeURIComponent(escape(atob(normalized))));
+      }
       if(!Array.isArray(payload.d)||payload.d.length<3||payload.d.some(value=>typeof value!=="string"))throw new Error("Formato incorrecto");
       if(!confirm("¿Abrir la dedicatoria"+(payload.d[0]?" para "+payload.d[0].slice(0,200):"")+"? Tus listas se conservarán."))return;
       state.dedication={name:payload.d[0].slice(0,200),message:payload.d[1].slice(0,5000),trackId:payload.d[2]};
@@ -3110,6 +3119,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 <script src="desk.js"></script>
 <script src="gift.js"></script><script type="module" src="chat.js"></script>
 <script src="distribution.js"></script>
+<script src="assistant.js"></script>
 <script type="module" src="trial.js"></script>
 <script type="module" src="usage.js"></script>
 </body>

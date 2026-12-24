@@ -22,7 +22,8 @@
  const api=window.JacobAccess={
   get:()=>({...state}),allows:track=>Boolean(state.full||track&&track.kind!=='local'&&track.id===state.giftId&&state.giftId),
   explain:()=>document.dispatchEvent(new Event('jacob-access-needed')),
-  receive(id,website=''){if(!/^[A-Za-z0-9_-]{11}$/.test(id||''))return;if(native&&ArmatNative.receiveGift)ArmatNative.receiveGift(id,website);state.giftId=id;persist();refresh();},
+  receive(id,website=''){if(!/^[A-Za-z0-9_-]{11}$/.test(id||''))return;if(native&&ArmatNative.receiveGift)ArmatNative.receiveGift(id,website);state.giftId=id;state.onboarding=true;persist();refresh();},
+  dismissOnboarding(){state.onboarding=false;if(native&&ArmatNative.dismissOnboarding)ArmatNative.dismissOnboarding();persist();refresh();},
   async activate(code){window.__activationError='';try{let valid;if(native){valid=Boolean(ArmatNative.activate?.(code.trim()));if(!valid)window.__activationError=ArmatNative.activationError?.()||'';}else if(/^JV2-/i.test(code.trim())){const result=await(await import('./commerce-api.js')).redeemPurchase(code,state.device);state.cloudLicense=result.license;state.licenseId=result.license;state.cloudDevice=state.device;state.cloudCode=code.trim().toUpperCase();valid=true;}else valid=await check(code.trim());if(valid){state.full=true;if(/^JV1\./.test(code.trim()))state.license=code.trim();persist();refresh();}return valid;}catch(error){window.__activationError=error.message;return false;}},
   whatsapp(){return 'https://wa.me/51927518590?text='+encodeURIComponent('Hola, quiero Jacob_Vinilo completo por S/ 30. Yape al 927518590. Mi dispositivo es: '+(state.device||'web')+'.');},
   trialInfo(){const msLeft=trialMsLeft();return {inTrial:!native&&!state.legacy&&!state.cloudLicense&&Boolean(state.trialStart),msLeft,minutesLeft:Math.ceil(msLeft/60000),expired:!native&&!state.legacy&&!state.cloudLicense&&Boolean(state.trialStart)&&msLeft<=0};}

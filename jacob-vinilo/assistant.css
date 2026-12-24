@@ -1,0 +1,18 @@
+#onboardingBanner{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:8px}
+#onboardingBanner[hidden]{display:none!important}
+#onboardingBanner .dedication-entry{flex:1;margin:0;box-shadow:0 10px 30px #0009}
+#onboardingClose{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid #a88956;background:#24180f;color:var(--cream,#f3e6cc);font:20px/1 system-ui}
+.assistant-dialog{width:min(520px,calc(100vw - 24px));height:min(680px,calc(100dvh - 32px));padding:0;display:flex;flex-direction:column}
+.assistant-dialog::backdrop{background:#06110dd9}
+.assistant-head{display:flex;align-items:center;gap:10px;padding:18px 18px 4px}
+.assistant-head h2{margin:0;flex:1;font:22px Georgia,serif;color:var(--cream,#f3e6cc)}
+.assistant-head button{background:none;border:1px solid rgba(195,161,99,.4);color:var(--brass,#c3a163);border-radius:8px;font:18px system-ui;width:36px;height:36px}
+.assistant-dialog .note{padding:0 18px;margin:8px 0}
+.assistant-chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 10px}
+.assistant-messages{list-style:none;margin:0;padding:10px 18px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:10px}
+.assistant-bubble{max-width:85%;padding:10px 13px;border-radius:14px;font:15px/1.5 system-ui;white-space:pre-wrap;overflow-wrap:anywhere}
+.assistant-bubble.from-assistant{align-self:flex-start;background:#3a2a19;color:#f3e6cc;border:1px solid #5a4327;border-radius:14px 14px 14px 2px}
+.assistant-bubble.from-user{align-self:flex-end;background:linear-gradient(160deg,#d9bd83,#a9884b);color:#241a0d;border-radius:14px 14px 2px 14px}
+.assistant-form{display:flex;gap:8px;align-items:flex-end;padding:12px 18px;border-top:1px solid rgba(195,161,99,.25)}
+.assistant-form textarea{flex:1;min-height:42px;max-height:120px;resize:vertical;padding:10px;border-radius:9px;border:1px solid #5a4327;background:#1a120b;color:#f3e6cc;font:15px system-ui}
+#assistantStatus{padding:0 18px 12px;min-height:14px}

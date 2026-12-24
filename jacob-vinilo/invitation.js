@@ -1,6 +1,6 @@
-(async()=>{'use strict';const $=id=>document.getElementById(id);let card,focus;
+(async()=>{'use strict';const $=id=>document.getElementById(id);let card,focus,slug;
  try{
-  const slug=location.hash.match(/^#s=([A-Za-z0-9_-]{22})$/)?.[1];
+  slug=location.hash.match(/^#s=([A-Za-z0-9_-]{22})$/)?.[1];
   const encoded=window.__invitationEncoded||location.hash.match(/^#c=([A-Za-z0-9_-]+)$/)?.[1];if(!slug&&(!encoded||encoded.length>12000000))throw 0;
   const data=slug?await(await import('./share-links.js')).readDedication(slug):JSON.parse(decodeURIComponent(escape(atob(encoded.replace(/-/g,'+').replace(/_/g,'/')))));
   card=data.format==='jacob-vinilo-gift'?{d:[data.dedication.name,data.dedication.message,data.dedication.trackId],g:data.presentation,photos:data.photos}:data;
@@ -15,6 +15,11 @@
  }catch{$('invalid').hidden=false;$('onlySong').hidden=true;}
  function close(){ $('invPhoto').hidden=true;$('invPhoto').querySelector('img').removeAttribute('src');focus?.focus();}
  $('closePhoto').onclick=close;$('invPhoto').onclick=e=>{if(e.target===$('invPhoto'))close();};document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
- /* Para escuchar sin cortes primero hay que instalar la app; "Instalar y escuchar" lleva a descargar.html. */
- $('playSong').addEventListener('click',()=>{$('playStatus').textContent='Instalando Jacob_Vinilo…';});
+ /* Para escuchar sin cortes primero hay que instalar la app; "Instalar y escuchar" lleva a descargar.html.
+    Antes de irse, deja en el portapapeles una referencia corta del regalo: si la app recién instalada la
+    encuentra en su primer arranque, el que recibe el regalo escucha su canción sin tener que buscar nada. */
+ $('playSong').addEventListener('click',async()=>{
+  $('playStatus').textContent='Instalando Jacob_Vinilo…';
+  if(slug)try{await navigator.clipboard.writeText('JVGIFT1:'+slug);}catch{}
+ });
 })();

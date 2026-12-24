@@ -1,4 +1,4 @@
-# Jacob_Vinilo · Administración 1.9
+# Jacob_Vinilo · Administración 2.0
 
 El panel principal ahora organiza compras de S/ 30, revisión manual de Yape, códigos únicos y accesos de cortesía. No necesita contraseña de bóveda: entra con la cuenta autorizada de Authentication. Los registros anteriores siguen intactos en admin/boveda.html, con su propia contraseña de bóveda.
 
@@ -73,6 +73,22 @@ La causa de que "no se viera la tarjeta" al compartir por WhatsApp: a la página
 También se agregó un emoji de regalo al mensaje de WhatsApp que arma la app al compartir, y una línea en la página de descarga explicando que la advertencia de Android de "fuente desconocida" es normal y segura (para que menos gente abandone la instalación en ese paso). Estos dos sí están en el código fuente de la app nativa (ya incluidos en el .zip de fuentes para el próximo APK), pero no son indispensables: lo esencial de la tarjeta ya quedó resuelto en la web.
 
 En "Compras y códigos" se agregaron dos métricas más: "Semillas activas" y "Créditos de regalo sin usar", para ver de un vistazo cómo va avanzando la viralidad. También se agregó un botón "Escribir por WhatsApp" en los pedidos que todavía no están aprobados (por verificar, esperando yapeo o por corregir), con un mensaje ya redactado según el estado, para hacer seguimiento más rápido y perder menos ventas por falta de respuesta.
+
+## Novedades 2.0 — el regalo se escucha solo al instalar, y asistente de IA "Prepara tus canciones"
+
+**APK 2.15** (misma llave que la 2.14: esta sí se instala encima, sin perder nada ni reactivar).
+
+1. **El que recibe el regalo ahora sí escucha su canción dentro de la app, aunque nunca la haya tenido instalada.** Antes, si la persona no tenía la app, `invitacion.html` solo la mandaba a instalar sin avisarle a la app cuál era su regalo — la dedicatoria se perdía. Ahora, al tocar "Instalar y escuchar", la web deja una referencia corta en el portapapeles; la app, en su primer arranque, la lee una sola vez y abre la dedicatoria sola (foto, mensaje y canción agregada a su música). Si la persona ya tenía la app instalada y abre el enlace directo, sigue funcionando igual que antes.
+2. **Botón "🎵 Prepara tus canciones"** aparece en la pantalla principal apenas alguien recibe un regalo (se puede ocultar con la ×). Abre un asistente de chat que ayuda a agregar canciones del celular o de YouTube, armar álbumes, etc. — pensado para quien nunca usó la app y necesita que lo guíen.
+3. **El asistente responde con IA (Claude) y también puede leer sus respuestas en voz alta** (ícono 🔊 para silenciarlo). **Para que funcione, falta un paso tuyo, una sola vez:**
+   - Crea una llave en https://console.anthropic.com (API Keys).
+   - Instala la CLI de Supabase y, desde una copia del repo en tu PC: `supabase login`, luego:
+     ```
+     supabase functions deploy jv-assistant --project-ref wzixewgqjzwrnpgeonyk
+     supabase secrets set ANTHROPIC_API_KEY=tu_llave_aqui --project-ref wzixewgqjzwrnpgeonyk
+     ```
+   - Mientras no hagas esto, el botón abre igual pero el asistente responde "el asistente todavía no está configurado".
+   - Esto tiene un costo pequeño por cada pregunta que haga un usuario (lo cobra Anthropic directamente a tu cuenta, no a mí ni a Supabase).
 
 ## Novedades 1.9 — APK 2.14 compilada, firmada con una llave nueva
 

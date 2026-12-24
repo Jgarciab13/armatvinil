@@ -1129,6 +1129,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
         <button class="btn-line" hidden id="shareCard" type="button">Enviar dedicatoria</button>
       </div>
       <p class="note">En una web pública el enlace lleva tu dedicatoria. En localhost se comparte el enlace de la canción. Para invitar a otras personas a esta web, publica la carpeta en un alojamiento HTTPS.</p>
+      <p class="note">Quien la reciba deberá instalar Jacob_Vinilo (gratis y segura) para escucharla sin cortes. Ya instalada, también podrá buscar y escuchar cualquier canción de YouTube sin publicidad.</p>
       <p class="note share-result" id="shareStatus" role="status"></p>
     </div>
 
@@ -1186,6 +1187,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 
   let state = {
     uiMode: "dark",
+    orientationMode: "auto",
     theme: "vinyl",
     videoOnDisc: false,
     autoUpdate: true,
@@ -2050,6 +2052,13 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     state.dedication={name:$("#dedName").value.trim(),message:$("#dedMsg").value.trim(),trackId:$("#dedTrack").value};saveState();syncGiftQuick();
     if(NATIVE&&ArmatNative.shareInvitation){$("#shareStatus").textContent='Creando enlace corto…';buildLink().then(url=>{ArmatNative.shareInvitation(JSON.stringify({...packShare(),_url:url}),mode);}).catch(error=>$("#shareStatus").textContent=error.message);return true;}return false;
   }
+  function confirmGiftWarning(){
+    if(Date.now()-confirmGiftWarning.last<1500)return true;
+    const ok=confirm("Antes de enviar tu dedicatoria:\n\n• Quien la reciba deberá instalar la app Jacob_Vinilo para escucharla sin cortes.\n• Es una app gratuita y segura.\n• Ya instalada, también podrá buscar y escuchar música de YouTube sin publicidad.\n\n¿Continuar y enviar?");
+    if(ok)confirmGiftWarning.last=Date.now();
+    return ok;
+  }
+  confirmGiftWarning.last=0;
   window.onNativeInvitationStatus=text=>{$("#shareStatus").textContent=text;};
   window.onNativeInvitation=encoded=>{
     try{
@@ -2075,6 +2084,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   };
 
   $("#shareLink").addEventListener("click", async () => {
+    if(!confirmGiftWarning())return;
     if(prepareInvitation("copy"))return;
     let url;try{$("#shareStatus").textContent="Creando enlace corto…";url=await buildLink();}catch(error){$("#shareStatus").textContent=error.message;return;}
     try {
@@ -2086,6 +2096,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   });
 
   $("#shareWa").addEventListener("click", async () => {
+    if(!confirmGiftWarning())return;
     if(prepareInvitation("text"))return;
     let url;try{$("#shareStatus").textContent="Creando enlace corto…";url=await buildLink();}catch(error){$("#shareStatus").textContent=error.message;return;}
     const text = "Para ti, " + (state.dedication.name||"amigo") + "\n\n" + (state.dedication.message||"") + (window.JacobGift?.getPresentation().sender ? "\n\nCon cariño, "+window.JacobGift.getPresentation().sender:"") + "\n\n" + url;
@@ -2095,7 +2106,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     }
     window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
   });
-  $("#shareCard").addEventListener("click",()=>{if(!prepareInvitation("card"))$("#shareWa").click();});
+  $("#shareCard").addEventListener("click",()=>{if(!confirmGiftWarning())return;if(!prepareInvitation("card"))$("#shareWa").click();});
 
   /* ══════════════ regalo ══════════════ */
   function giftReady() {
@@ -2959,11 +2970,24 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     document.querySelectorAll(".drawer-body > .fld").forEach(field=>field.hidden=field.dataset.settingsSection!==section);
     document.querySelector(".drawer-body").scrollTop=0;
   }
+  function applyOrientation(){
+    const mode=["auto","portrait","landscape"].includes(state.orientationMode)?state.orientationMode:"auto";
+    document.querySelectorAll("#orientationSeg button").forEach(button=>{button.classList.toggle("on",button.dataset.orientation===mode);button.setAttribute("aria-pressed",String(button.dataset.orientation===mode));});
+    if(NATIVE&&ArmatNative.setOrientation){ArmatNative.setOrientation(mode);return;}
+    try{
+      if(mode==="auto"){screen.orientation?.unlock?.();return;}
+      screen.orientation?.lock?.(mode==="portrait"?"portrait":"landscape")?.catch(()=>{});
+    }catch{}
+  }
   function initSettings(){
     const modeField=document.createElement("div");modeField.className="fld";modeField.dataset.settingsSection="appearance";
     modeField.innerHTML='<label>Modo de pantalla</label><div class="seg" id="displaySeg"><button type="button" data-display="classic">Clásico · madera</button><button type="button" data-display="light">Claro</button><button type="button" data-display="dark">Oscuro</button><button type="button" data-display="system">Sistema</button></div><p class="note">Elige cómo quieres ver el reproductor y sus ajustes.</p>';
     document.querySelector(".drawer-body").prepend(modeField);
     modeField.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{state.uiMode=button.dataset.display;saveState();applyDisplayMode();}));
+    const orientationField=document.createElement("div");orientationField.className="fld";orientationField.dataset.settingsSection="appearance";
+    orientationField.innerHTML='<label>Orientación de la pantalla</label><div class="seg" id="orientationSeg"><button type="button" data-orientation="auto">Automático</button><button type="button" data-orientation="portrait">Vertical</button><button type="button" data-orientation="landscape">Horizontal</button></div><p class="note">Gira el reproductor y la mesa de fotos a como prefieras, sin depender del bloqueo de rotación del teléfono.</p>';
+    document.querySelector(".drawer-body").prepend(orientationField);
+    orientationField.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{state.orientationMode=button.dataset.orientation;saveState();applyOrientation();}));
     document.querySelectorAll(".drawer-body > .fld").forEach(field=>{
       if(field.dataset.settingsSection)return;
       const label=(field.querySelector("label")?.textContent||"").toLowerCase();
@@ -2971,7 +2995,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     });
     document.querySelector(".drawer-body").prepend(document.getElementById("themeSeg").closest(".fld"));
     document.querySelector(".drawer-body").prepend(modeField);
-    applyDisplayMode();
+    applyDisplayMode();applyOrientation();
     document.querySelectorAll(".settings-tabs button").forEach(button=>button.addEventListener("click",()=>settingsSection(button.dataset.settings)));
     document.getElementById("prepareAuto").checked=state.preparePlaylists!==false;
     settingsSection(["music","appearance","gift","advanced"].includes(state.settingsSection)?state.settingsSection:"music");

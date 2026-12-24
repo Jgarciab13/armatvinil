@@ -168,10 +168,11 @@
   return bundle;
  }
  async function exportGift(){
+  if(!confirm('Antes de enviar tu regalo:\n\n• Quien lo reciba deberá instalar la app Jacob_Vinilo para abrirlo y escucharlo sin cortes.\n• Es una app gratuita y segura.\n• Ya instalada, también podrá buscar y escuchar música de YouTube sin publicidad.\n\n¿Continuar y enviar?'))throw new Error('Envío cancelado.');
   const bundle=await createBundle(),json=JSON.stringify(bundle);
   if(native&&ArmatNative.shareGiftBundle)ArmatNative.shareGiftBundle(json);
   else{const url=URL.createObjectURL(new Blob([json],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='Regalo-personal.jvgift';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  notice('Regalo preparado. Envíalo y pide que lo abran desde Regalo → Abrir archivo de regalo.');
+  notice('Regalo preparado. Envíalo y pide que instale Jacob_Vinilo (gratis y segura) y lo abra desde Regalo → Abrir archivo de regalo, para escucharlo sin cortes ni publicidad.');
   return bundle;
  }
  $('giftExport').onclick=()=>exportGift().catch(showError);$('giftImport').onclick=()=>$('giftImportInput').click();

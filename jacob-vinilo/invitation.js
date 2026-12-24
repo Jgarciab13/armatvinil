@@ -1,4 +1,4 @@
-(async()=>{'use strict';const $=id=>document.getElementById(id);let card,yt,focus;
+(async()=>{'use strict';const $=id=>document.getElementById(id);let card,focus;
  try{
   const slug=location.hash.match(/^#s=([A-Za-z0-9_-]{22})$/)?.[1];
   const encoded=window.__invitationEncoded||location.hash.match(/^#c=([A-Za-z0-9_-]+)$/)?.[1];if(!slug&&(!encoded||encoded.length>12000000))throw 0;
@@ -15,12 +15,6 @@
  }catch{$('invalid').hidden=false;$('onlySong').hidden=true;}
  function close(){ $('invPhoto').hidden=true;$('invPhoto').querySelector('img').removeAttribute('src');focus?.focus();}
  $('closePhoto').onclick=close;$('invPhoto').onclick=e=>{if(e.target===$('invPhoto'))close();};document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
- function status(value){document.body.classList.toggle('playing',value===1);$('playSong').textContent=value===1?'Pausar':'Reproducir';$('playStatus').textContent=value===1?'Sonando tu dedicatoria':value===3?'Cargando tu canción…':'Una canción elegida especialmente para ti.';}
- $('playSong').onclick=()=>{
-  if(!card)return;if(yt){if(yt.getPlayerState?.()===1)yt.pauseVideo();else yt.playVideo();return;}
-  if(location.protocol==='file:'||location.protocol==='content:'){$('playStatus').textContent='Abre el enlace de la miniweb para escuchar aquí, o usa el enlace de esta canción en YouTube.';return;}
-  $('playStatus').textContent='Cargando tu canción…';const host=document.createElement('div');host.id='singleVideo';$('video').append(host);
-  const mount=()=>{if(yt)return;yt=new YT.Player('singleVideo',{host:'https://www.youtube-nocookie.com',videoId:card.d[2],playerVars:{autoplay:1,controls:1,rel:0,playsinline:1,origin:location.origin},events:{onReady:event=>event.target.playVideo(),onStateChange:event=>status(event.data),onError:()=>{status(2);$('playStatus').textContent='YouTube no permitió reproducir aquí. Usa el enlace de esta canción.';}}});};
-  if(window.YT?.Player)mount();else{window.onYouTubeIframeAPIReady=mount;const script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';script.onerror=()=>{$('playStatus').textContent='No se pudo conectar. Revisa internet o usa el enlace de esta canción.';};document.head.append(script);}
- };
+ /* Para escuchar sin cortes primero hay que instalar la app; "Instalar y escuchar" lleva a descargar.html. */
+ $('playSong').addEventListener('click',()=>{$('playStatus').textContent='Instalando Jacob_Vinilo…';});
 })();

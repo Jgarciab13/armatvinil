@@ -988,6 +988,15 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       <div class="row"><button class="btn-line" id="playlistPlay" type="button" hidden>Reproducir lista</button><button class="btn-line" id="playlistStop" type="button" hidden>Cancelar importación</button></div>
     </div>
 
+    <div class="fld" data-settings-section="music">
+      <label>Preparación de canciones</label>
+      <label class="chk"><input id="prepareAuto" type="checkbox" checked /> Preparar las listas automáticamente</label>
+      <p class="note" id="cacheProgress" role="status">Las canciones se preparan por adelantado para reducir la espera.</p>
+      <p class="note">Lo que escuchas se guarda automáticamente para volver a sonar más rápido. También se adelanta el inicio de la siguiente canción.</p>
+      <progress id="cacheMeter" value="0" max="1" aria-label="Canciones preparadas"></progress>
+      <div class="cache-actions"><button class="btn-line" id="prepareAll" type="button">Preparar esta lista</button><button class="btn-line" id="prepareStop" type="button" hidden>Detener</button></div>
+      <p class="note">Puedes escuchar mientras se prepara el resto. Mantén la conexión a internet.</p>
+    </div>
     <div class="fld" data-settings-section="music" id="offlineField">
       <label class="chk"><input type="checkbox" id="autoSavePlayed" checked /> Guardar completas las canciones que escucho</label>
       <p class="note">Se guardan en segundo plano después de empezar a sonar. Cuando estén completas, la app las abre desde el teléfono, incluso sin internet.</p>
@@ -998,15 +1007,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       <progress id="offlineMeter" max="1" value="0" hidden style="width:100%"></progress>
       <p class="note" id="offlineStatus" role="status">Las canciones guardadas aparecen aquí.</p>
     </div>
-    <div class="fld" data-settings-section="music">
-      <label>Preparación de canciones</label>
-      <label class="chk"><input id="prepareAuto" type="checkbox" checked /> Preparar las listas automáticamente</label>
-      <p class="note" id="cacheProgress" role="status">Las canciones se preparan por adelantado para reducir la espera.</p>
-      <p class="note">Lo que escuchas se guarda automáticamente para volver a sonar más rápido. También se adelanta el inicio de la siguiente canción.</p>
-      <progress id="cacheMeter" value="0" max="1" aria-label="Canciones preparadas"></progress>
-      <div class="cache-actions"><button class="btn-line" id="prepareAll" type="button">Preparar esta lista</button><button class="btn-line" id="prepareStop" type="button" hidden>Detener</button></div>
-      <p class="note">Puedes escuchar mientras se prepara el resto. Mantén la conexión a internet.</p>
-    </div>
+
 
     <div class="fld">
       <label>Colores</label>
@@ -1108,7 +1109,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
         <input type="text" id="dedName" maxlength="200" placeholder="Para quién es" style="flex:1" />
       </div>
       <textarea id="dedMsg" maxlength="5000" placeholder="Escribe lo que quieras decirle…"></textarea>
-      <select id="dedTrack" aria-label="Canción de la dedicatoria"></select>
+      <label for="dedAlbum">Mi lista</label><select id="dedAlbum" aria-label="Lista para dedicar"><option value="todos">Todas mis canciones</option></select><label for="dedTrack">Canción</label><select id="dedTrack" aria-label="Canción de la dedicatoria"></select>
       <button class="btn-line" id="dedSave" type="button">Guardar dedicatoria</button>
       <p class="note">Al abrir la app aparecerá un botón <b>«Para ti, nombre»</b>: al pulsarlo se escribe el mensaje y suena la canción elegida.</p>
     </div>
@@ -1280,6 +1281,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   let player = null;
   let yt = null;
   let ready = false;
+  let pendingYoutube=null;
   let current = window.JacobAccess&&!window.JacobAccess.get().full?Math.max(0,state.tracks.findIndex(t=>t.id===window.JacobAccess.get().giftId)):0;
   let duration = 0;
   let seeking = false;
@@ -1431,6 +1433,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   function visibleIndexes() { return indexesForAlbum(filterAlbum); }
 
   function renderAlbumSelect() {
+    refreshDedicationTracks();
     const names = albumsList();
     el.albumSel.innerHTML = '<option value="todos">todos</option>' +
       names.map((n) => '<option value="' + esc(n) + '">' + esc(n) + "</option>").join("");
@@ -1619,7 +1622,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     if (t && t.kind === "local") {
       playLocal(t, autoplay);
     } else {
-      ++selectionToken;
+      ++selectionToken;pendingYoutube=null;
       player = yt;
       ready = Boolean(yt && yt.loadVideoById);
       audio.pause();
@@ -1628,7 +1631,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
         if (autoplay) yt.loadVideoById(t.id);
         else yt.cueVideoById(t.id);
         setTimeout(syncVideoData, 1600);
-      } else if (autoplay) setErr("YouTube aún no está listo. Puedes reproducir música del teléfono sin conexión.", "YouTube");
+      } else if (autoplay) {pendingYoutube={id:t.id};el.status.textContent="Cargando música…";el.err.classList.remove("on");document.getElementById("loadingBanner").hidden=false;document.getElementById("loadingTitle").textContent="Cargando música…";}
     }
     startTicker();
   }
@@ -1700,14 +1703,14 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
           if (state.tracks[current] && state.tracks[current].kind !== "local"&&(!window.JacobAccess||window.JacobAccess.allows(state.tracks[current]))) {
             ready = true;
             player = yt;
-            if(autoPlay)yt.loadVideoById({videoId:state.tracks[current].id,startSeconds:startAt||0});else yt.cueVideoById({videoId:state.tracks[current].id,startSeconds:startAt||0});
+            if(pendingYoutube?.id===state.tracks[current].id){pendingYoutube=null;yt.loadVideoById(state.tracks[current].id);}else if(autoPlay)yt.loadVideoById({videoId:state.tracks[current].id,startSeconds:startAt||0});else yt.cueVideoById({videoId:state.tracks[current].id,startSeconds:startAt||0});
             paint(current);
           } else e.target.pauseVideo();
           startTicker();
         },
         onStateChange: function (e) {
           if (player !== yt || state.tracks[current].kind === "local") return;
-          if (e.data === YT.PlayerState.PLAYING) { setPlaying(true); startTicker(); el.poster.classList.add("hide"); }
+          if (e.data === YT.PlayerState.PLAYING) { document.getElementById("loadingBanner").hidden=true; setPlaying(true); startTicker(); el.poster.classList.add("hide"); }
           else if (e.data === YT.PlayerState.PAUSED) setPlaying(false);
           else if (e.data === YT.PlayerState.ENDED) { setPlaying(false); select(current + 1, true); }
           else if (e.data === YT.PlayerState.BUFFERING) startTicker();
@@ -1985,14 +1988,15 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   $("#photoBrightness").addEventListener("input",event=>{state.photoBrightness=Number(event.target.value)/100;saveState();applyPhoto();});
 
   /* dedicatoria */
-  function fillDedicationForm() {
-    $("#dedName").value = state.dedication.name || "";
-    $("#dedMsg").value = state.dedication.message || "";
-    const sel = $("#dedTrack");
-    sel.innerHTML = state.tracks.map((t, i) =>
-      '<option value="' + t.id + '">' + esc(t.title) + "</option>").join("");
-    sel.value = state.dedication.trackId || (state.tracks[0] && state.tracks[0].id) || "";
+  function refreshDedicationTracks(){
+    const list=$("#dedAlbum"),sel=$("#dedTrack"),chosen=sel.value||state.dedication.trackId;
+    const selected=list.value||'todos',names=albumsList();list.replaceChildren(new Option('Todas mis canciones','todos'),...names.map(n=>new Option(n,n)));list.value=names.includes(selected)?selected:'todos';
+    const tracks=state.tracks.filter(t=>list.value==='todos'||t.album===list.value||t.playlists?.includes(list.value));
+    sel.replaceChildren(...tracks.map(t=>new Option(t.title+(t.kind==='local'?' · archivo del teléfono':''),t.id)));
+    if(tracks.some(t=>t.id===chosen))sel.value=chosen;
   }
+  function fillDedicationForm() {$("#dedName").value=state.dedication.name||'';$("#dedMsg").value=state.dedication.message||'';refreshDedicationTracks();}
+  $("#dedAlbum").addEventListener('change',refreshDedicationTracks);
 
   $("#dedSave").addEventListener("click", () => {
     state.dedication = {
@@ -2040,24 +2044,11 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     return base;
   }
 
-  async function buildLink() {
-    if(NATIVE || location.protocol === "file:" || ["localhost","127.0.0.1","appassets.androidplatform.net"].includes(location.hostname)) {
-      const id=(state.dedication||{}).trackId;
-      return /^[a-zA-Z0-9_-]{11}$/.test(id||"")?"https://www.youtube.com/watch?v="+id:"";
-    }
-    const json = JSON.stringify(packShare());
-    const b64 = btoa(unescape(encodeURIComponent(json)))
-      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    const site=window.JacobDistribution?.website();
-    return site?site+"invitacion.html#c="+b64:"";
-  }
-
+  async function buildLink() {return (await import('./share-links.js')).createDedicationLink(packShare());}
   function prepareInvitation(mode) {
-    if(!/^[A-Za-z0-9_-]{11}$/.test($("#dedTrack").value||"")){$("#shareStatus").textContent="Para compartir en la miniweb, elige una canción con enlace de YouTube. El audio del teléfono no se adjunta.";return true;}
-    state.dedication={name:$("#dedName").value.trim(),message:$("#dedMsg").value.trim(),trackId:$("#dedTrack").value};
-    saveState();syncGiftQuick();
-    if(NATIVE && ArmatNative.shareInvitation){ArmatNative.shareInvitation(JSON.stringify(packShare()),mode);return true;}
-    return false;
+    if(!/^[A-Za-z0-9_-]{11}$/.test($("#dedTrack").value||'')){$("#shareStatus").textContent='Para compartir en la miniweb, elige una canción con enlace de YouTube. El audio del teléfono no se adjunta.';return true;}
+    state.dedication={name:$("#dedName").value.trim(),message:$("#dedMsg").value.trim(),trackId:$("#dedTrack").value};saveState();syncGiftQuick();
+    if(NATIVE&&ArmatNative.shareInvitation){$("#shareStatus").textContent='Creando enlace corto…';buildLink().then(url=>{ArmatNative.shareInvitation(JSON.stringify({...packShare(),_url:url}),mode);}).catch(error=>$("#shareStatus").textContent=error.message);return true;}return false;
   }
   window.onNativeInvitationStatus=text=>{$("#shareStatus").textContent=text;};
   window.onNativeInvitation=encoded=>{
@@ -2085,7 +2076,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 
   $("#shareLink").addEventListener("click", async () => {
     if(prepareInvitation("copy"))return;
-    const url = await buildLink();
+    let url;try{$("#shareStatus").textContent="Creando enlace corto…";url=await buildLink();}catch(error){$("#shareStatus").textContent=error.message;return;}
     try {
       await navigator.clipboard.writeText(url);
       $("#shareStatus").textContent="Enlace copiado.";
@@ -2096,7 +2087,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 
   $("#shareWa").addEventListener("click", async () => {
     if(prepareInvitation("text"))return;
-    const url = await buildLink();
+    let url;try{$("#shareStatus").textContent="Creando enlace corto…";url=await buildLink();}catch(error){$("#shareStatus").textContent=error.message;return;}
     const text = "Para ti, " + (state.dedication.name||"amigo") + "\n\n" + (state.dedication.message||"") + (window.JacobGift?.getPresentation().sender ? "\n\nCon cariño, "+window.JacobGift.getPresentation().sender:"") + "\n\n" + url;
     if (navigator.share) {
       try { await navigator.share({ title: "Jacob_Vinilo", text: text, url: url }); return; }
@@ -2123,6 +2114,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     if(window.JacobGift)window.JacobGift.open();else window.__pendingJacobGift=true;
   }
   window.JacobGiftApp={
+    isActuallyPlaying:()=>NATIVE?Boolean(nativeState.playing):Boolean(player?.getPlayerState&&player.getPlayerState()===1),
     isMusicPlaying:()=>NATIVE?Boolean(nativeState.playing||nativeState.loading&&nativeState.playWhenReady!==false):Boolean(player?.getPlayerState&&[1,3].includes(player.getPlayerState())),
     getDedication:()=>({...state.dedication}),
     getTrack:()=>state.tracks.find(t=>t.id===state.dedication.trackId),
@@ -2938,9 +2930,9 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   document.getElementById("diagnosticCopy").addEventListener("click",()=>{ ArmatNative.copyDiagnostics(); document.getElementById("diagnosticStatus").textContent="Diagnóstico copiado. Puedes pegarlo en el chat."; });
   let preparationState={};
   function refreshLoading(){
-    const active=Boolean(nativeState.loading),background=Boolean(preparationState.running),importing=playlistBusy;
+    const active=Boolean(nativeState.loading||pendingYoutube),background=Boolean(preparationState.running),importing=playlistBusy;
     document.getElementById("loadingBanner").hidden=!(active||background||importing);
-    document.getElementById("loadingTitle").textContent=active?(nativeState.recovering?"Recuperando conexión…":"Cargando canción…"):"Cargando lista…";
+    document.getElementById("loadingTitle").textContent=active?(nativeState.recovering?"Recuperando conexión…":"Cargando música…"):"Cargando lista…";
     document.getElementById("loadingDetail").textContent=active?songName(state.tracks[current]||{}):importing?"Leyendo las canciones de tu playlist…":(preparationState.ready||0)+" de "+(preparationState.total||0)+" canciones preparadas. Puedes escuchar mientras tanto.";
     const ready=preparationState.ready||0,total=preparationState.total||0;
     document.getElementById("cacheProgress").textContent=total?(preparationState.stopped?"Preparación detenida · ":"")+ready+" de "+total+" canciones preparadas"+(preparationState.failed?" · "+preparationState.failed+" no disponibles por ahora":""):"Las canciones se preparan por adelantado para reducir la espera.";
@@ -3092,6 +3084,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 <script src="desk.js"></script>
 <script src="gift.js"></script><script type="module" src="chat.js"></script>
 <script src="distribution.js"></script>
+<script type="module" src="usage.js"></script>
 </body>
 </html>
 

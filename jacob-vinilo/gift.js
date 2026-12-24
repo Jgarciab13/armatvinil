@@ -45,7 +45,7 @@
  function objectUrl(blob){const url=URL.createObjectURL(blob);activeUrls.add(url);return url;}
  function clearUrls(){for(const url of activeUrls)URL.revokeObjectURL(url);activeUrls.clear();}
  function applyTheme(){
-  document.body.classList.toggle('gift-christmas',gift.theme==='christmas');$('giftTheme').value=gift.theme==='christmas'?'christmas':'classic';$('giftDate').value=gift.openAt||'';$('giftSender').value=gift.sender;
+  document.body.classList.toggle('gift-christmas',gift.theme==='christmas');$('giftTheme').value=gift.theme==='christmas'?'christmas':'classic';$('giftDate').value=gift.openAt||'';$('giftSender').value=gift.sender;$('giftSenderPhone').value=gift.senderPhone||'';
   $('giftSchedule').checked=gift.scheduleEnabled;$('giftDate').hidden=!gift.scheduleEnabled;$('giftDateLabel').hidden=!gift.scheduleEnabled;
   ribbon.textContent='✦ Una Navidad para recordar'+(gift.sender.trim()?' · De '+gift.sender.trim():' · Para ti')+' ✦';
   for(const effect of ['snow','lights','bells'])$('giftEffect-'+effect).checked=gift.effects[effect]!==false;
@@ -59,7 +59,7 @@
  const editor=document.createElement('section');editor.className='fld gift-editor';editor.dataset.settingsSection='gift';
  editor.innerHTML=`<label>Tu dedicatoria</label>
  <label for="giftSender">Remitente · tu nombre</label><input type="text" id="giftSender" maxlength="120" autocomplete="name" placeholder="Tu nombre" />
- <label for="giftTheme">Presentación</label><select id="giftTheme"><option value="christmas">Navidad</option><option value="classic">Clásica</option></select>
+ <label for="giftSenderPhone">Tu WhatsApp para conversar (opcional)</label><input id="giftSenderPhone" type="tel" placeholder="+51 927 518 590" maxlength="20"><p class="note">Si lo agregas, la persona podrá abrir tu chat de WhatsApp desde la dedicatoria. El enlace corto guarda la dedicatoria; cualquiera que tenga ese enlace podrá verla.</p><label for="giftTheme">Presentación</label><select id="giftTheme"><option value="christmas">Navidad</option><option value="classic">Clásica</option></select>
  <div class="gift-effect-settings"><label class="chk"><input type="checkbox" id="giftEffect-snow" checked /> Copos de nieve</label><label class="chk"><input type="checkbox" id="giftEffect-lights" checked /> Luces navideñas</label><label class="chk"><input type="checkbox" id="giftEffect-bells" checked /> Campanitas al abrir</label></div>
  
  <label class="chk"><input type="checkbox" id="giftSchedule" /> Programar apertura (opcional)</label>
@@ -131,6 +131,7 @@
  $('giftSong').onclick=()=>{stopVoice();app.playSong();close();};
  $('giftTheme').onchange=()=>{gift.theme=$('giftTheme').value;save();};$('giftDate').onchange=()=>{gift.openAt=$('giftDate').value;save();};
  $('giftSchedule').onchange=()=>{gift.scheduleEnabled=$('giftSchedule').checked;if(!gift.scheduleEnabled)gift.openAt='';save();};
+ $('giftSenderPhone').oninput=()=>{gift.senderPhone=$('giftSenderPhone').value.replace(/\D/g,'').slice(0,15);localStorage.setItem(KEY,JSON.stringify(gift));};
  $('giftSender').oninput=()=>{gift.sender=$('giftSender').value.slice(0,120);save();};
  $('giftDeskDedication').onchange=()=>{gift.deskDedication=$('giftDeskDedication').checked;save();renderAssets().catch(showError);};
  $('giftDeskPhotos').onchange=()=>{gift.deskPhotos=$('giftDeskPhotos').checked;save();renderAssets().catch(showError);};
@@ -189,12 +190,12 @@
    save();window.JacobAccess?.receive(d.trackId);app.saveDedication(d);await renderAssets();notice('Dedicatoria guardada en este dispositivo.');
   }catch(error){showError(error);}finally{event.target.value='';}
  };
- function getPresentation(){return {theme:gift.theme,openAt:gift.scheduleEnabled?gift.openAt:'',scheduled:Boolean(gift.scheduleEnabled),sender:gift.sender.trim(),deskDedication:gift.deskDedication!==false,deskPhotos:gift.deskPhotos!==false,deskMotion:gift.deskMotion!==false,effects:{...gift.effects}};}
+ function getPresentation(){return {theme:gift.theme,openAt:gift.scheduleEnabled?gift.openAt:'',scheduled:Boolean(gift.scheduleEnabled),sender:gift.sender.trim(),senderPhone:gift.senderPhone||'',deskDedication:gift.deskDedication!==false,deskPhotos:gift.deskPhotos!==false,deskMotion:gift.deskMotion!==false,effects:{...gift.effects}};}
  function readPresentation(p={}){
   if(p==null||typeof p!=='object')p={};
   if(p.sender!==undefined&&(typeof p.sender!=='string'||p.sender.length>120))throw new Error('El remitente no es válido.');
   const scheduleEnabled=p.scheduled===undefined?Boolean(p.openAt):p.scheduled===true;
-  return {theme:p.theme==='classic'?'classic':'christmas',scheduleEnabled,openAt:scheduleEnabled&&typeof p.openAt==='string'?p.openAt.slice(0,32):'',sender:typeof p.sender==='string'?p.sender.trim():'',deskDedication:p.deskDedication!==false,deskPhotos:p.deskPhotos!==false,deskMotion:p.deskMotion!==false,effects:{snow:p.effects?.snow!==false,lights:p.effects?.lights!==false,bells:p.effects?.bells!==false}};
+  return {theme:p.theme==='classic'?'classic':'christmas',scheduleEnabled,openAt:scheduleEnabled&&typeof p.openAt==='string'?p.openAt.slice(0,32):'',sender:typeof p.sender==='string'?p.sender.trim():'',senderPhone:/^[1-9][0-9]{7,14}$/.test(p.senderPhone||'')?p.senderPhone:'',deskDedication:p.deskDedication!==false,deskPhotos:p.deskPhotos!==false,deskMotion:p.deskMotion!==false,effects:{snow:p.effects?.snow!==false,lights:p.effects?.lights!==false,bells:p.effects?.bells!==false}};
  }
  function applyPresentation(p){gift={...gift,...readPresentation(p)};save();}
  gift.theme='classic';gift.scheduleEnabled=false;applyTheme();renderAssets().catch(showError);

@@ -1,0 +1,13 @@
+import {countryName} from './countries.js';
+const $=id=>document.getElementById(id),node=(tag,text)=>{const e=document.createElement(tag);e.textContent=String(text);return e;},money=n=>new Intl.NumberFormat('es-PE',{style:'currency',currency:'PEN'}).format(Number(n||0)/100);
+function list(id,items,render,empty){const root=$(id);root.replaceChildren();if(!items?.length){if(root.tagName==='TBODY'){const tr=document.createElement('tr'),td=node('td',empty);td.colSpan=4;tr.append(td);root.append(tr);}else root.append(node('p',empty));return;}for(const item of items)root.append(render(item));}
+export function clearInsights(){for(const id of ['businessTotals','businessCountries','businessUsers','businessMonths','businessEntries'])$(id).replaceChildren();}
+export function renderInsights(data){
+ $('businessStatus').textContent='País y región declarados al comprar. Uso de los últimos 30 días, compartido voluntariamente; puede estar incompleto. No se recopila ubicación del teléfono.';
+ $('businessTotals').replaceChildren(...[['Ingresos verificados',data.income],['Gastos registrados',data.expenses],['Devoluciones registradas',data.refunds],['Balance neto',data.net]].map(([title,value])=>{const box=node('article','');box.className='metric';box.append(node('strong',money(value)),node('span',title));return box;}));
+ const max=Math.max(1,...data.countries.map(c=>Number(c.buyers)));
+ list('businessCountries',data.countries,c=>{const item=node('div','');item.className='stat-row';const text=node('span',countryName(c.country)+(c.region?' · '+c.region:'')),value=node('strong',c.buyers+' compras'),bar=document.createElement('progress');bar.max=max;bar.value=Number(c.buyers);item.append(text,value,bar);return item;},'El país y la región aparecerán en las nuevas compras.');
+ list('businessUsers',data.users,(u)=>{const item=node('li','');item.append(node('strong',u.buyer_name),node('span',Math.round(Number(u.seconds)/60)+' min · '+u.opens+' aperturas'),node('small',countryName(u.country)+(u.region?' · '+u.region:'')));return item;},'Todavía no hay estadísticas de uso compartidas.');
+ list('businessMonths',data.months,m=>{const row=node('tr','');for(const value of [m.period,money(m.revenue),money(m.outgoing),money(Number(m.revenue)-Number(m.outgoing))])row.append(node('td',value));return row;},'Sin movimientos todavía.');
+ list('businessEntries',data.entries,e=>{const item=node('li','');item.append(node('strong',(e.kind==='refund'?'Devolución':'Gasto')+' · '+money(e.cents)),node('span',e.note),node('small',e.day));return item;},'Registra aquí tus gastos y devoluciones reales.');
+}

@@ -1,4 +1,4 @@
-JACOB_VINILO WEB 2.12
+JACOB_VINILO WEB 2.13
 Modo clásico con ambas maderas, fotos vintage y dedicatoria sobre la mesa.
 Regalo permite ocultar fotos/dedicatoria o desactivar el movimiento al inclinar.
 Las fotos se amplían sin pausar la música; no hay franja navideña superior.
@@ -29,7 +29,7 @@ Las listas y archivos del APK no se trasladan automáticamente al navegador.
 La interfaz puede abrir sin conexión tras la primera carga por localhost o
 HTTPS. El service worker solo guarda recursos de esta web; no descarga audio
 de YouTube. Para guardar canciones completas de YouTube y reproducirlas
-sin conexión usa Música → Guardar canción/lista en el APK 2.12. Los archivos
+sin conexión usa Música → Guardar canción/lista en el APK 2.13. Los archivos
 de música local importados en la web sí se reproducen sin internet.
 No se necesita root en la versión web.
 

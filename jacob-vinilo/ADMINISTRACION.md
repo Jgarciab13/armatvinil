@@ -1,4 +1,4 @@
-# Jacob_Vinilo · Administración 1.2
+# Jacob_Vinilo · Administración 1.3
 
 El panel principal ahora organiza compras de S/ 30, revisión manual de Yape, códigos únicos y accesos de cortesía. No necesita contraseña de bóveda: entra con la cuenta autorizada de Authentication. Los registros anteriores siguen intactos en admin/boveda.html, con su propia contraseña de bóveda.
 
@@ -10,7 +10,7 @@ En tu proyecto Supabase aplica supabase/01-esquema.sql y la autorización de 02-
 
 1. La persona recibe una miniweb con una canción y una dedicatoria. Puede reproducir esa canción sin comprar la app.
 2. Comprar Jacob_Vinilo muestra S/ 30 por acceso completo en un teléfono. Crea el pedido con nombre y WhatsApp.
-3. Yapea al 942149336 y envía la referencia desde la miniweb. Ese aviso NO aprueba el pago.
+3. Yapea al 927518590 y envía la referencia desde la miniweb. Ese aviso NO aprueba el pago.
 4. Entra al administrador. Revisa el ingreso real en tu propia app Yape. Luego pulsa Verificar Yape, confirma el importe y la referencia y aprueba.
 5. El servidor crea un código JV2 único y lo conserva con el pedido. No crea otro al volver a aprobar. La miniweb consulta el estado y muestra Instalar y Obtener mi código único al quedar aprobado.
 6. Enviar por WhatsApp abre un mensaje con el código y la instalación. Tú revisas el destinatario y envías; la página no envía mensajes automáticamente.
@@ -27,3 +27,9 @@ Los códigos ya activados funcionan sin red; el panel no revoca a distancia una 
 Publica admin/, supabase/, manual.html y este README. No subas contraseñas, .signing, issuer.local.json, respaldos .jvadmin ni datos reales de compradores. config.js contiene solo URL y clave publicable. El ZIP incluye el código del panel, no la clave privada de firma. La emisión antigua JV1 y la bóveda se conservan para no perder registros anteriores.
 
 Hecho por Jorge Eduardo Garcia Bayona, con IA. Código y dependencias conservan sus licencias. Las canciones pertenecen a sus respectivos compositores y artistas.
+
+## Novedades 1.3 / App 2.13
+
+Aplica 05-mejoras.sql después de 04-compras.sql. Añade enlaces cortos, país/región declarados, uso voluntario y un registro privado de gastos y devoluciones. El balance usa todas las compras: ingresos verificados menos gastos y devoluciones registrados; no mueve dinero. Los compradores anteriores figuran sin país hasta que lo declaren. No se usa geolocalización, historial de canciones, mensajes ni fotos. El uso se comparte solo si la persona activa Ajustes → Más → Compartir mis estadísticas de uso; la clasificación de los últimos 30 días es orientativa y puede estar incompleta.
+
+El chat principal abre WhatsApp escribiendo el celular y prefijo (Perú +51 por defecto). El chat interno sigue en opciones avanzadas. Los enlaces cortos guardan la dedicatoria y presentación; quien tenga el enlace puede verla. No incluyen la biblioteca, claves del chat ni audio.

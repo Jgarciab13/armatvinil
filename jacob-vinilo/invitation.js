@@ -1,10 +1,12 @@
-(()=>{'use strict';const $=id=>document.getElementById(id);let card,yt,focus;
+(async()=>{'use strict';const $=id=>document.getElementById(id);let card,yt,focus;
  try{
-  const encoded=window.__invitationEncoded||location.hash.match(/^#c=([A-Za-z0-9_-]+)$/)?.[1];if(!encoded||encoded.length>12000000)throw 0;
-  const data=JSON.parse(decodeURIComponent(escape(atob(encoded.replace(/-/g,'+').replace(/_/g,'/')))));
+  const slug=location.hash.match(/^#s=([A-Za-z0-9_-]{22})$/)?.[1];
+  const encoded=window.__invitationEncoded||location.hash.match(/^#c=([A-Za-z0-9_-]+)$/)?.[1];if(!slug&&(!encoded||encoded.length>12000000))throw 0;
+  const data=slug?await(await import('./share-links.js')).readDedication(slug):JSON.parse(decodeURIComponent(escape(atob(encoded.replace(/-/g,'+').replace(/_/g,'/')))));
   card=data.format==='jacob-vinilo-gift'?{d:[data.dedication.name,data.dedication.message,data.dedication.trackId],g:data.presentation,photos:data.photos}:data;
   if(!Array.isArray(card.d)||!card.d.every(v=>typeof v==='string')||!/^[A-Za-z0-9_-]{11}$/.test(card.d[2]||'')||card.d[0].length>200||card.d[1].length>5000)throw 0;
   $('recipient').textContent='Para ti, '+(card.d[0]||'alguien especial');$('letter').textContent=card.d[1];$('sender').textContent=card.g?.sender?'Con cariño, '+String(card.g.sender).slice(0,120):'Con cariño';$('songName').textContent=typeof card.s?.title==='string'?card.s.title.slice(0,300):'Una canción dedicada a ti';
+  if(/^[1-9][0-9]{7,14}$/.test(card.g?.senderPhone||'')){$('dedicationChat').href='https://wa.me/'+card.g.senderPhone;$('dedicationChat').hidden=false;}
   $('onlySong').hidden=false;$('songFallback').href='https://www.youtube.com/watch?v='+card.d[2];
   for(const src of (Array.isArray(card.photos)?card.photos:[]).slice(0,6)){
    if(typeof src!=='string'||src.length>1600000||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src))continue;

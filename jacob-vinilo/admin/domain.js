@@ -3,7 +3,7 @@ const now=()=>new Date().toISOString();
 const id=()=>crypto.randomUUID();
 const fail=message=>{throw new Error(message);};
 export function text(value,max=200){return String(value??'').trim().slice(0,max);}
-export function phone(value){const result=String(value||'').replace(/[\s()+.-]/g,'');if(result&&!/^\d{7,15}$/.test(result))fail('Escribe un teléfono con código de país, por ejemplo +51942149336.');return result;}
+export function phone(value){const result=String(value||'').replace(/[\s()+.-]/g,'');if(result&&!/^\d{7,15}$/.test(result))fail('Escribe un teléfono con código de país, por ejemplo +51927518590.');return result;}
 export function deviceId(value){const result=String(value||'').trim().toLowerCase();if(!/^[a-f0-9]{32}$/.test(result))fail('El identificador del dispositivo debe tener 32 caracteres hexadecimales.');return result;}
 export function amount(value){const raw=String(value).trim().replace(',','.');if(!/^\d{1,7}(?:\.\d{1,2})?$/.test(raw))fail('Escribe un importe positivo con hasta dos decimales.');const [whole,cents='']=raw.split('.');const result=Number(whole)*100+Number(cents.padEnd(2,'0'));if(result<=0)fail('El importe debe ser mayor que cero.');return result;}
 export function money(cents){return new Intl.NumberFormat('es-PE',{style:'currency',currency:'PEN'}).format(cents/100);}

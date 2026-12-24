@@ -4,7 +4,7 @@
  let state;
  try{state=native?(ArmatNative.accessStatus?JSON.parse(ArmatNative.accessStatus()):{full:true}):JSON.parse(localStorage.getItem(KEY)||'null');}catch{}
  if(!state){state={device:crypto.randomUUID().replace(/-/g,''),legacy:Boolean(localStorage.getItem('armatvinil.state.v3')),giftId:''};localStorage.setItem(KEY,JSON.stringify(state));}
- if(!native)state.full=state.legacy===true;
+ if(!native)state.full=state.legacy===true||Boolean(state.cloudLicense&&state.cloudDevice===state.device);
  function persist(){if(!native){const {full,...saved}=state;localStorage.setItem(KEY,JSON.stringify(saved));}}
  function refresh(){if(native&&ArmatNative.accessStatus)try{state=JSON.parse(ArmatNative.accessStatus());}catch{}document.dispatchEvent(new Event('jacob-access-changed'));return state;}
  async function check(code){
@@ -18,8 +18,8 @@
   get:()=>({...state}),allows:track=>Boolean(state.full||track&&track.kind!=='local'&&track.id===state.giftId&&state.giftId),
   explain:()=>document.dispatchEvent(new Event('jacob-access-needed')),
   receive(id,website=''){if(!/^[A-Za-z0-9_-]{11}$/.test(id||''))return;if(native&&ArmatNative.receiveGift)ArmatNative.receiveGift(id,website);state.giftId=id;persist();refresh();},
-  async activate(code){const valid=native?Boolean(ArmatNative.activate?.(code.trim())):await check(code.trim());if(valid){state.full=true;state.license=code.trim();persist();refresh();}return valid;},
-  whatsapp(){return 'https://wa.me/51942149336?text='+encodeURIComponent('Hola, quiero comprar o solicitar autorización para Jacob_Vinilo. Mi dispositivo es: '+(state.device||'web')+'.');}
+  async activate(code){window.__activationError='';try{let valid;if(native){valid=Boolean(ArmatNative.activate?.(code.trim()));if(!valid)window.__activationError=ArmatNative.activationError?.()||'';}else if(/^JV2-/i.test(code.trim())){const result=await(await import('./commerce-api.js')).redeemPurchase(code,state.device);state.cloudLicense=result.license;state.cloudDevice=state.device;valid=true;}else valid=await check(code.trim());if(valid){state.full=true;if(/^JV1\./.test(code.trim()))state.license=code.trim();persist();refresh();}return valid;}catch(error){window.__activationError=error.message;return false;}},
+  whatsapp(){return 'https://wa.me/51942149336?text='+encodeURIComponent('Hola, quiero Jacob_Vinilo completo por S/ 30. Yape al 942149336. Mi dispositivo es: '+(state.device||'web')+'.');}
  };
  if(!native&&state.license)check(state.license).then(valid=>{state.full=state.full||valid;refresh();});
  document.addEventListener('click',event=>{

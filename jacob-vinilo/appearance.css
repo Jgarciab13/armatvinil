@@ -80,3 +80,5 @@ body.mode-dark .drawer .btn-line.solid{background:#3165a6;color:#fff}
 body.playing .skin-spool{animation-play-state:running}
 @keyframes skin-spool-turn{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.skin-spool{animation-duration:16s!important}}
+
+.dedication-entry{display:block;width:100%;padding:13px 18px;margin:0 0 14px;border:1px solid #a88956;border-radius:14px;background:linear-gradient(#f9e7bd,#dec18a);color:#332515;font:650 16px system-ui;cursor:pointer}.activation-dialog input{width:100%;padding:12px;margin:10px 0 18px;font:16px system-ui}.activation-dialog p{line-height:1.7}.activation-dialog a{color:var(--settings-text);text-decoration:underline}

@@ -2099,7 +2099,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     if(!confirmGiftWarning())return;
     if(prepareInvitation("text"))return;
     let url;try{$("#shareStatus").textContent="Creando enlace corto…";url=await buildLink();}catch(error){$("#shareStatus").textContent=error.message;return;}
-    const text = "Para ti, " + (state.dedication.name||"amigo") + "\n\n" + (state.dedication.message||"") + (window.JacobGift?.getPresentation().sender ? "\n\nCon cariño, "+window.JacobGift.getPresentation().sender:"") + "\n\n" + url;
+    const text = "🎁 Te dejé una dedicatoria musical. Para ti, " + (state.dedication.name||"amigo") + "\n\n" + (state.dedication.message||"") + (window.JacobGift?.getPresentation().sender ? "\n\nCon cariño, "+window.JacobGift.getPresentation().sender:"") + "\n\n" + url;
     if (navigator.share) {
       try { await navigator.share({ title: "Jacob_Vinilo", text: text, url: url }); return; }
       catch (e) { if (e && e.name === "AbortError") return; }

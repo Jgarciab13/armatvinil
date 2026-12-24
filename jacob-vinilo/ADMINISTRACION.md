@@ -1,4 +1,4 @@
-# Jacob_Vinilo · Administración 1.6
+# Jacob_Vinilo · Administración 1.7
 
 El panel principal ahora organiza compras de S/ 30, revisión manual de Yape, códigos únicos y accesos de cortesía. No necesita contraseña de bóveda: entra con la cuenta autorizada de Authentication. Los registros anteriores siguen intactos en admin/boveda.html, con su propia contraseña de bóveda.
 
@@ -63,3 +63,13 @@ Antes, quien recibía un regalo solo podía escuchar esa canción hasta que comp
 Cada fila aprobada y activada en un teléfono ahora muestra si sigue siendo semilla o cuántos créditos de regalo le quedan. Una fila semilla tiene el botón "Quitar privilegio de semilla": desde ese momento esa persona ya no puede regalar gratis (necesitará comprar como cualquiera), pero lo que ya regaló antes sigue funcionando en los teléfonos que lo recibieron — esto no revisa ni bloquea nada a distancia, igual que el resto del panel.
 
 Quien ya había comprado y activado antes de este cambio conserva su acceso completo y además recibe automáticamente un crédito para regalar (no pierde lo que pagó).
+
+## Novedades 1.7 — se arregló que "no se viera la tarjeta" al compartir, y mejoras de conversión
+
+**No hace falta ninguna actualización ni APK nuevo para esto**: son páginas web (invitacion.html, descargar.html) que GitHub Pages sirve siempre en su versión más reciente, así que el arreglo ya está activo para todo el que comparta un regalo desde hoy, tenga la versión de app que tenga.
+
+La causa de que "no se viera la tarjeta" al compartir por WhatsApp: a la página de la dedicatoria (invitacion.html) y a la de descarga (descargar.html) les faltaban las etiquetas de vista previa (Open Graph) que WhatsApp necesita para mostrar la imagen y el título debajo del enlace. Sin esas etiquetas, WhatsApp solo mostraba el enlace en texto plano, sin ninguna "tarjeta" visual. Ya se agregaron con el logo de Jacob_Vinilo como imagen y un texto llamativo ("🎁 Tienes una dedicatoria musical esperándote").
+
+También se agregó un emoji de regalo al mensaje de WhatsApp que arma la app al compartir, y una línea en la página de descarga explicando que la advertencia de Android de "fuente desconocida" es normal y segura (para que menos gente abandone la instalación en ese paso). Estos dos sí están en el código fuente de la app nativa (ya incluidos en el .zip de fuentes para el próximo APK), pero no son indispensables: lo esencial de la tarjeta ya quedó resuelto en la web.
+
+En "Compras y códigos" se agregaron dos métricas más: "Semillas activas" y "Créditos de regalo sin usar", para ver de un vistazo cómo va avanzando la viralidad. También se agregó un botón "Escribir por WhatsApp" en los pedidos que todavía no están aprobados (por verificar, esperando yapeo o por corregir), con un mensaje ya redactado según el estado, para hacer seguimiento más rápido y perder menos ventas por falta de respuesta.

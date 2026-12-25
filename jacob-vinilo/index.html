@@ -1112,8 +1112,6 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       <div class="row">
         <input type="text" id="dedName" maxlength="200" placeholder="Para quién es" style="flex:1" />
       </div>
-      <label for="dedExtraNames">Otros destinatarios (opcional)</label>
-      <input type="text" id="dedExtraNames" maxlength="400" placeholder="Separa los nombres con coma: Ana, Luis, Rosa" />
       <textarea id="dedMsg" maxlength="5000" placeholder="Escribe lo que quieras decirle…"></textarea>
       <label for="dedAlbum">Mi lista</label><select id="dedAlbum" aria-label="Lista para dedicar"><option value="todos">Todas mis canciones</option></select><label for="dedTrack">Canción</label><select id="dedTrack" aria-label="Canción de la dedicatoria"></select>
       <button class="btn-line" id="dedSave" type="button">Guardar dedicatoria</button>
@@ -1130,12 +1128,9 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     <div class="fld" data-settings-section="gift">
       <label>Compartir</label>
       <div class="row">
-        <button class="btn-line solid" id="shareLink" type="button">Copiar invitación</button>
-        <button class="btn-line" id="shareWa" type="button">Compartir</button>
-        <button class="btn-line" id="shareWaMulti" type="button">Enviar a varios</button>
-        <button class="btn-line" hidden id="shareCard" type="button">Enviar dedicatoria</button>
+        <button class="btn-line solid" id="shareWa" type="button">Enviar tarjeta</button>
+        <button class="btn-line" id="shareLink" type="button">Copiar invitación</button>
       </div>
-      <p class="note">«Enviar a varios» usa el nombre de «Para quién es» más los de «Otros destinatarios»: crea un enlace para cada uno (misma canción y mensaje) y te deja enviarlos por WhatsApp uno por uno.</p>
       <p class="note">En una web pública el enlace lleva tu dedicatoria. En localhost se comparte el enlace de la canción. Para invitar a otras personas a esta web, publica la carpeta en un alojamiento HTTPS.</p>
       <p class="note">Quien la reciba deberá instalar Jacob_Vinilo (gratis y segura) para escucharla sin cortes. Ya instalada, también podrá buscar y escuchar cualquier canción de YouTube sin publicidad.</p>
       <p class="note share-result" id="shareStatus" role="status"></p>
@@ -1167,13 +1162,6 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     <input id="playlistUrl" type="url" required autocomplete="off" placeholder="https://www.youtube.com/playlist?list=…" />
     <div class="dialog-actions"><button class="btn-line" id="playlistDialogCancel" type="button">Cancelar</button><button class="btn-line" type="submit">Importar</button></div>
   </form>
-</dialog>
-
-<dialog class="app-dialog" id="multiShareDialog">
-  <h2>Enviar a varios</h2>
-  <p class="note">Toca «Enviar por WhatsApp» junto a cada nombre, uno por uno; cada quien recibe su propio enlace.</p>
-  <ul id="multiShareList" class="multi-share-list"></ul>
-  <div class="dialog-actions"><button class="btn-line" id="multiShareClose" type="button">Cerrar</button></div>
 </dialog>
 
 <script>
@@ -1813,6 +1801,23 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 
     // control de volumen eliminado de la interfaz
 
+  let jvToastEl = null;
+  function jvToast(msg) {
+    if (!jvToastEl) {
+      jvToastEl = document.createElement("div");
+      jvToastEl.id = "jvToast";
+      jvToastEl.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(20,20,20,.92);color:#fff;padding:9px 16px;border-radius:999px;font-size:12px;z-index:9999;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.35);transition:opacity .2s;display:flex;align-items:center;gap:8px;";
+      jvToastEl.innerHTML = '<span class="jv-toast-spin" style="width:12px;height:12px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;display:inline-block;animation:jvspin .7s linear infinite"></span><span class="jv-toast-text"></span>';
+      const style = document.createElement("style");
+      style.textContent = "@keyframes jvspin{to{transform:rotate(360deg)}}";
+      document.head.appendChild(style);
+      document.body.appendChild(jvToastEl);
+    }
+    if (msg === null) { jvToastEl.style.display = "none"; return; }
+    jvToastEl.querySelector(".jv-toast-text").textContent = msg;
+    jvToastEl.style.display = "flex";
+  }
+
   async function ytSearch(q) {
     try {
       const r = await fetch("https://r.jina.ai/http://www.youtube.com/results?search_query=" + encodeURIComponent(q));
@@ -1837,7 +1842,9 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     let title = null;
 
     if (!id) {
-      const res = await ytSearch(txt);
+      jvToast("Buscando \u201c" + txt + "\u201d\u2026");
+      let res;
+      try { res = await ytSearch(txt); } finally { jvToast(null); }
       if (!res.length) { alert("No encontré resultados."); return; }
       const list = res.map(function (r, i) { return i + 1 + "). " + r.title; }).join("\n");
       const pick = window.prompt("Resultados:\n" + list + "\n\nEscribe el número:", "1");
@@ -2109,7 +2116,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   function prepareInvitation(mode) {
     if(!/^[A-Za-z0-9_-]{11}$/.test($("#dedTrack").value||'')){$("#shareStatus").textContent='Para compartir en la miniweb, elige una canción con enlace de YouTube. El audio del teléfono no se adjunta.';return true;}
     state.dedication={name:$("#dedName").value.trim(),message:$("#dedMsg").value.trim(),trackId:$("#dedTrack").value};saveState();syncGiftQuick();
-    if(NATIVE&&ArmatNative.shareInvitation){$("#shareStatus").textContent='Creando enlace corto…';buildLink().then(url=>{ArmatNative.shareInvitation(JSON.stringify({...packShare(),_url:url}),mode);}).catch(error=>$("#shareStatus").textContent=error.message);return true;}return false;
+    if(NATIVE&&ArmatNative.shareInvitation){$("#shareStatus").textContent='Creando enlace corto…';buildLink().then(url=>{ArmatNative.shareInvitation(JSON.stringify({...packShare(),_url:url}),mode);}).catch(error=>{$("#shareStatus").textContent='⚠️ '+error.message;alert('No se pudo preparar la tarjeta: '+error.message);});return true;}return false;
   }
   function confirmGiftWarning(){
     if(Date.now()-confirmGiftWarning.last<1500)return true;
@@ -2146,7 +2153,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       if(["vinyl","radio","mp3","discman","cassette"].includes(payload.t))state.theme=payload.t;
       if(["dark","light","system","classic"].includes(payload.m))state.uiMode=payload.m;
       applyTheme();applyLayout();fillDedicationForm();renderAlbumSelect();renderQueue();syncGiftQuick();saveState();
-      if(window.JacobAccess&&!window.JacobAccess.get().full){filterAlbum='todos';renderAlbumSelect();select(state.tracks.findIndex(t=>t.id===id),false);}
+      if(window.JacobAccess&&!window.JacobAccess.get().full){filterAlbum='todos';renderAlbumSelect();select(state.tracks.findIndex(t=>t.id===id),true);}
       sessionStorage.removeItem("gift-done");
     }catch(error){$("#shareStatus").textContent="No se pudo leer esta invitación.";}
   };
@@ -2165,49 +2172,20 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 
   $("#shareWa").addEventListener("click", async () => {
     if(!confirmGiftWarning())return;
-    if(prepareInvitation("text"))return;
-    let url;try{$("#shareStatus").textContent="Creando enlace corto…";url=await buildLink();}catch(error){$("#shareStatus").textContent=error.message;return;}
-    const text = "🎁 Te dejé una dedicatoria musical. Para ti, " + (state.dedication.name||"amigo") + "\n\n" + (state.dedication.message||"") + (window.JacobGift?.getPresentation().sender ? "\n\nCon cariño, "+window.JacobGift.getPresentation().sender:"") + "\n\n" + url;
-    if (navigator.share) {
-      try { await navigator.share({ title: "Jacob_Vinilo", text: text, url: url }); return; }
-      catch (e) { if (e && e.name === "AbortError") return; }
-    }
-    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+    const btn=$("#shareWa"),original=btn.textContent;
+    btn.disabled=true;btn.textContent="Preparando…";$("#shareStatus").textContent="Preparando tu tarjeta…";
+    try{
+      if(prepareInvitation("text"))return;
+      let url;try{$("#shareStatus").textContent="Creando enlace corto…";url=await buildLink();}catch(error){$("#shareStatus").textContent="⚠️ "+error.message;alert("No se pudo preparar la tarjeta: "+error.message);return;}
+      const text = "🎁 Te dejé una dedicatoria musical. Para ti, " + (state.dedication.name||"amigo") + "\n\n" + (state.dedication.message||"") + (window.JacobGift?.getPresentation().sender ? "\n\nCon cariño, "+window.JacobGift.getPresentation().sender:"") + "\n\n" + url;
+      if (navigator.share) {
+        try { await navigator.share({ title: "Jacob_Vinilo", text: text, url: url }); $("#shareStatus").textContent="Tarjeta enviada."; return; }
+        catch (e) { if (e && e.name === "AbortError") {$("#shareStatus").textContent="";return;} }
+      }
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+      $("#shareStatus").textContent="Tarjeta lista para enviar.";
+    }finally{btn.disabled=false;btn.textContent=original;}
   });
-  $("#shareCard").addEventListener("click",()=>{if(!confirmGiftWarning())return;if(!prepareInvitation("card"))$("#shareWa").click();});
-
-  /* Enviar a varios: mismo mensaje y canción, un enlace propio por cada nombre, y la persona
-     elige en qué chat de WhatsApp abrir cada uno (WhatsApp no permite enviar a varios a la vez). */
-  $("#shareWaMulti").addEventListener("click", async () => {
-    if(!confirmGiftWarning())return;
-    if(!/^[A-Za-z0-9_-]{11}$/.test($("#dedTrack").value||'')){$("#shareStatus").textContent='Para compartir en la miniweb, elige una canción con enlace de YouTube. El audio del teléfono no se adjunta.';return;}
-    const message=$("#dedMsg").value.trim();
-    if(!message){$("#shareStatus").textContent='Escribe una dedicatoria antes de enviar.';return;}
-    const primary=$("#dedName").value.trim();
-    const extra=($("#dedExtraNames").value||'').split(',').map(s=>s.trim()).filter(Boolean);
-    const names=[...new Set([primary,...extra].filter(Boolean))].slice(0,15);
-    if(!names.length){$("#shareStatus").textContent='Escribe al menos un nombre en "Para quién es" o en "Otros destinatarios".';return;}
-    state.dedication={name:primary||names[0],message,trackId:$("#dedTrack").value};saveState();syncGiftQuick();
-    const list=$("#multiShareList");list.replaceChildren();
-    $("#multiShareDialog").showModal();
-    const senderName=window.JacobGift?.getPresentation().sender;
-    for(const name of names){
-      const li=document.createElement('li');li.className='multi-share-item';
-      const label=document.createElement('span');label.textContent=name;
-      const btn=document.createElement('button');btn.type='button';btn.className='btn-line';btn.textContent='Preparando…';btn.disabled=true;
-      li.append(label,btn);list.append(li);
-      (async()=>{
-        try{
-          const base=packShare();base.d=[name,message,$("#dedTrack").value];
-          const mod=await import('./share-links.js');const url=await mod.createDedicationLink(base);
-          const text="🎁 Te dejé una dedicatoria musical. Para ti, "+name+"\n\n"+message+(senderName?"\n\nCon cariño, "+senderName:"")+"\n\n"+url;
-          btn.textContent='Enviar por WhatsApp';btn.disabled=false;
-          btn.onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
-        }catch(error){btn.textContent='No se pudo crear el enlace';li.title=error.message||'';}
-      })();
-    }
-  });
-  $("#multiShareClose").addEventListener("click",()=>$("#multiShareDialog").close());
 
   /* ══════════════ regalo ══════════════ */
   function giftReady() {

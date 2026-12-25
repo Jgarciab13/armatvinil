@@ -58,7 +58,7 @@
  function wake(){if(!raf)raf=requestAnimationFrame(stepPhysics);}
  let tiltAccel={x:0,y:0},lastTilt=0;
  function tilt(x,y){if(!area)return;x=Number(x);y=Number(y);if(!Number.isFinite(x)||!Number.isFinite(y))return;
-  x=Math.abs(x)<.08?0:clamp(x,-1,1);y=Math.abs(y)<.12?0:clamp(y,-1,1);
+  x=Math.abs(x)<.04?0:clamp(x,-1,1);y=Math.abs(y)<.06?0:clamp(y,-1,1);
   tiltAccel={x:x*GRAVITY,y:y*GRAVITY};if(!motion)return;lastTilt=performance.now();wake();
  }
  function syncMotion(){const enabled=latest.motion!==false&&cards.length>0&&!reduced.matches;if(motion===Boolean(enabled))return;motion=Boolean(enabled);if(!motion)tiltAccel={x:0,y:0};else wake();if(window.ArmatNative?.deskMotion)ArmatNative.deskMotion(motion);}
@@ -84,6 +84,10 @@
   }
   const d=info.dedication||{};if(info.show!==false&&d.message){const letter=document.createElement('article');letter.className='desk-letter';const title=document.createElement('strong');title.textContent=d.name?'Para ti, '+d.name:'Para ti';const text=document.createElement('p');text.textContent=d.message;const signature=document.createElement('footer');signature.textContent=info.sender?'Con cariño, '+info.sender:'Con cariño';const hide=document.createElement('button');hide.type='button';hide.className='desk-hide';hide.textContent='×';hide.setAttribute('aria-label','Quitar dedicatoria de la mesa');hide.onclick=()=>window.JacobGift?.setDeskDedication(false);letter.append(title,text,signature,hide);desk.append(letter);}
   desk.hidden=!desk.children.length;
+  /* Las fotos nuevas (sin posición guardada) siempre caen/se deslizan a su sitio con física real.
+     Las que ya tenías colocadas a mano se respetan (no se "reordenan" solas en cada apertura),
+     pero el motor de física arranca igual (ver syncMotion más abajo), así que responden al
+     inclinar el celular y al arrastrarlas desde el primer instante. */
   if(cards.length){if(cards.some(c=>!positions[c.dataset.photo]))arrange();else cards.forEach(paint);}
   syncMotion();
  }

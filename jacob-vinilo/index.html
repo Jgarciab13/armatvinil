@@ -2634,7 +2634,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   document.getElementById("ytPlaylistRefresh").addEventListener("click",()=>{
     if(state.lastPlaylistUrl)startNativePlaylist(state.lastPlaylistUrl);else openPlaylistDialog();
   });
-  let playlistBusy=false,playlistAdded=0,playlistRead=0,importAlbum="",firstImported=-1;
+  let playlistBusy=false,playlistAdded=0,playlistRead=0,importAlbum="",firstImported=-1,autoOfflineAlbum=null,autoOfflineIds=null;
   function playlistStatus(text){document.getElementById("playlistStatus").textContent=text;}
   function setPlaylistBusy(busy){
     playlistBusy=busy;
@@ -2711,8 +2711,16 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     document.getElementById("playlistPlay").hidden=firstImported<0;
     if(firstImported>=0)ArmatNative.preload(state.tracks[firstImported].id);
     if(state.preparePlaylists!==false)ArmatNative.preparePlaylist(JSON.stringify(order),importAlbum,playlistRead>(data.items||[]).length);
-    playlistStatus(data.done ? playlistRead+" canciones disponibles · "+playlistAdded+" nuevas"+(data.limited?" (máximo 2000)":"") : playlistRead+" canciones disponibles; importando el resto…");
-    if(data.done)setPlaylistBusy(false);
+    if(!data.done){
+      playlistStatus(playlistRead+" canciones disponibles; importando el resto…");
+    }else{
+      setPlaylistBusy(false);
+      playlistStatus(playlistRead+" canciones listas · "+playlistAdded+" nuevas"+(data.limited?" (máximo 2000)":"")+(NATIVE&&ArmatNative.offlineDownload?" · Preparando y guardando para escuchar sin internet…":""));
+      if(NATIVE&&ArmatNative.offlineDownload){
+        autoOfflineAlbum=importAlbum;autoOfflineIds=new Set(order);
+        saveOffline(order.map(id=>state.tracks.find(t=>t.id===id)).filter(Boolean));
+      }
+    }
   };
   /* ══════════════ portada oficial ══════════════ */
   function probe(url) {
@@ -3112,6 +3120,17 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       document.getElementById('offlineStatus').textContent=text;
       for(const id of ['offlineSong','offlineList'])document.getElementById(id).disabled=Boolean(info.active);
       document.getElementById('offlineCancel').hidden=!info.active;
+      if(autoOfflineAlbum){
+        if(info.active){
+          playlistStatus('"'+autoOfflineAlbum+'": guardando '+(info.done||0)+' de '+info.total+' para escuchar sin internet…');
+        }else if(Array.from(autoOfflineIds).every(id=>offlineReady.has(id))){
+          playlistStatus('✅ "'+autoOfflineAlbum+'" quedó lista y guardada completa para escuchar sin internet.');
+          autoOfflineAlbum=null;autoOfflineIds=null;
+        }else if(info.error){
+          playlistStatus('No se pudo guardar toda "'+autoOfflineAlbum+'" sin internet: '+info.error);
+          autoOfflineAlbum=null;autoOfflineIds=null;
+        }
+      }
       const meter=document.getElementById('offlineMeter');meter.hidden=!info.active;meter.max=Math.max(1,info.expected||1);meter.value=Math.max(0,info.bytes||0);
     }catch(error){console.error('Biblioteca sin conexión',error);}
   }

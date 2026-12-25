@@ -1867,6 +1867,43 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     renderQueue();
   });
 
+  /* Acciones que el asistente de IA puede ejecutar en automático y en segundo plano:
+     buscar una canción puntual y agregarla, o crear una lista y llenarla con varias búsquedas. */
+  window.JacobMusicActions = {
+    async searchAndAdd(query, albumName) {
+      const q = (query || "").trim();
+      if (!q) return { ok: false, error: "Falta qué canción buscar." };
+      const m = q.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
+      let id = m ? m[1] : (/^[A-Za-z0-9_-]{11}$/.test(q) ? q : null), title = null;
+      if (!id) {
+        const res = await ytSearch(q);
+        if (!res.length) return { ok: false, error: 'No encontré "' + q + '".' };
+        id = res[0].id; title = res[0].title;
+      }
+      const album = (albumName || "").trim() || (filterAlbum === "todos" ? (albumsList()[0] || "Mixtape") : filterAlbum);
+      if (!state.albums.includes(album)) state.albums.push(album);
+      state.tracks.push({ id: id, title: title || q, artist: "YouTube", album: album });
+      saveState(); renderAlbumSelect(); renderQueue();
+      return { ok: true, title: title || q, album: album };
+    },
+    async createPlaylist(name, queries) {
+      const n = (name || "").trim();
+      if (!n) return { ok: false, error: "Falta el nombre de la lista." };
+      if (!state.albums.includes(n)) state.albums.push(n);
+      filterAlbum = n;
+      let added = 0, failed = 0;
+      for (const q of (Array.isArray(queries) ? queries : []).slice(0, 10)) {
+        try {
+          const res = await ytSearch(q);
+          if (res.length) { state.tracks.push({ id: res[0].id, title: res[0].title, artist: "YouTube", album: n }); added++; }
+          else failed++;
+        } catch (e) { failed++; }
+      }
+      saveState(); renderAlbumSelect(); renderQueue();
+      return { ok: added > 0, album: n, added: added, failed: failed };
+    },
+  };
+
   el.albumSel.addEventListener("change", () => {
     filterAlbum = el.albumSel.value;
     renderQueue();
@@ -3027,7 +3064,8 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     document.getElementById("loadingTitle").textContent=active?(nativeState.recovering?"Recuperando conexión…":"Cargando música…"):"Cargando lista…";
     document.getElementById("loadingDetail").textContent=active?songName(state.tracks[current]||{}):importing?"Leyendo las canciones de tu playlist…":(preparationState.ready||0)+" de "+(preparationState.total||0)+" canciones preparadas. Puedes escuchar mientras tanto.";
     const ready=preparationState.ready||0,total=preparationState.total||0;
-    document.getElementById("cacheProgress").textContent=total?(preparationState.stopped?"Preparación detenida · ":"")+ready+" de "+total+" canciones preparadas"+(preparationState.failed?" · "+preparationState.failed+" no disponibles por ahora":""):"Las canciones se preparan por adelantado para reducir la espera.";
+    const prepPct=total?Math.min(100,Math.round(ready/total*100)):0;
+    document.getElementById("cacheProgress").textContent=!total?"Las canciones se preparan por adelantado para reducir la espera.":ready>=total?"✅ Tu música está preparada.":"Preparando tu música… "+prepPct+"%";
     const meter=document.getElementById("cacheMeter");meter.max=Math.max(1,total);meter.value=ready;
     document.getElementById("prepareStop").hidden=!background;
     document.querySelectorAll(".skin-state").forEach(node=>node.textContent=active?"CARGANDO…":nativeState.playing?"REPRODUCIENDO":"EN PAUSA");
@@ -3116,19 +3154,24 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       const keys=ready.map(item=>item.id).join(',');offlineReady=new Set(ready.map(item=>item.id));
       if(keys!==offlineLast){offlineLast=keys;let added=false;for(const item of ready)if(!state.tracks.some(track=>track.id===item.id)){state.tracks.push({id:item.id,title:item.title,artist:item.artist,album:'Guardadas'});added=true;}
         if(added){saveState();renderAlbumSelect();}renderQueue();}
-      const text=info.active?(info.cancelled?'Cancelando descarga…':'Guardando '+(info.done||0)+' de '+info.total+' · '+(info.current||'')):ready.length+' canciones completas guardadas'+(info.error?' · '+info.error:'');
+      const offPct=info.total?Math.min(100,Math.round((info.done||0)/info.total*100)):0;
+      const text=info.active?(info.cancelled?'Cancelando descarga…':'Guardando tu música… '+offPct+'%'):(ready.length?'✅ Tu música guardada está lista para escuchar sin internet.':'Las canciones guardadas aparecen aquí.')+(info.error?' · '+info.error:'');
       document.getElementById('offlineStatus').textContent=text;
       for(const id of ['offlineSong','offlineList'])document.getElementById(id).disabled=Boolean(info.active);
       document.getElementById('offlineCancel').hidden=!info.active;
       if(autoOfflineAlbum){
-        if(info.active){
-          playlistStatus('"'+autoOfflineAlbum+'": guardando '+(info.done||0)+' de '+info.total+' para escuchar sin internet…');
-        }else if(Array.from(autoOfflineIds).every(id=>offlineReady.has(id))){
-          playlistStatus('✅ "'+autoOfflineAlbum+'" quedó lista y guardada completa para escuchar sin internet.');
+        const prepTotal=preparationState.total||0,prepReady=preparationState.ready||0;
+        const prepPct2=prepTotal?Math.min(100,Math.round(prepReady/prepTotal*100)):100;
+        const offDone=Array.from(autoOfflineIds).every(id=>offlineReady.has(id));
+        const avgPct=Math.round((prepPct2+(offDone?100:offPct))/2);
+        if(offDone&&!info.active){
+          playlistStatus('✅ Tu playlist "'+autoOfflineAlbum+'" está lista para escuchar, incluso sin internet.');
           autoOfflineAlbum=null;autoOfflineIds=null;
         }else if(info.error){
-          playlistStatus('No se pudo guardar toda "'+autoOfflineAlbum+'" sin internet: '+info.error);
+          playlistStatus('No se pudo dejar lista toda "'+autoOfflineAlbum+'" sin internet.');
           autoOfflineAlbum=null;autoOfflineIds=null;
+        }else{
+          playlistStatus('Preparando tu música… '+avgPct+'%');
         }
       }
       const meter=document.getElementById('offlineMeter');meter.hidden=!info.active;meter.max=Math.max(1,info.expected||1);meter.value=Math.max(0,info.bytes||0);

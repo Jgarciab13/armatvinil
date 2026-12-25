@@ -15,11 +15,11 @@
  const dialog=document.createElement('dialog');
  dialog.id='assistantDialog';dialog.className='app-dialog assistant-dialog';
  dialog.innerHTML='<div class="assistant-head"><h2>Asistente Jacob_Vinilo</h2><button type="button" id="assistantVoiceToggle" aria-pressed="true" title="Silenciar voz">🔊</button><button type="button" id="assistantClose" aria-label="Cerrar">×</button></div>'
-  +'<p class="note">Te ayudo a agregar tus propias canciones: locales, de YouTube, o a armar tus playlists. Pregúntame lo que quieras.</p>'
+  +'<p class="note">Te ayudo con tu música: dime algo como "busca Vuelve de Don Omar y agrégala a mi lista" o "crea una lista con canciones románticas de los 90", y lo hago yo por ti.</p>'
   +'<div id="assistantChips" class="assistant-chips">'
+  +'<button type="button" class="btn-line" data-q="Busca la canción Vuelve de Don Omar y agrégala a mi lista">🔎 Buscar y agregar una canción</button>'
+  +'<button type="button" class="btn-line" data-q="Crea una lista llamada Románticas 90 y agrega canciones románticas de los 90">🎼 Crear una lista automática</button>'
   +'<button type="button" class="btn-line" data-q="¿Cómo agrego canciones guardadas en mi celular?">📱 Canciones de mi celular</button>'
-  +'<button type="button" class="btn-line" data-q="¿Cómo agrego música o una playlist de YouTube?">▶️ Música de YouTube</button>'
-  +'<button type="button" class="btn-line" data-q="¿Cómo armo y organizo mis álbumes o playlists?">🎼 Armar mis álbumes</button>'
   +'</div>'
   +'<ul id="assistantMessages" class="assistant-messages" role="log" aria-live="polite"></ul>'
   +'<form id="assistantForm" class="assistant-form"><textarea id="assistantInput" maxlength="500" placeholder="Escribe tu pregunta…" aria-label="Tu pregunta"></textarea><button type="submit" id="assistantSend" class="btn-line solid">Enviar</button></form>'
@@ -37,15 +37,45 @@
   const li=document.createElement('li');li.className='assistant-bubble '+(role==='user'?'from-user':'from-assistant');li.textContent=text;
   $('assistantMessages').append(li);$('assistantMessages').scrollTop=$('assistantMessages').scrollHeight;
  }
+ /* Ejecuta en segundo plano lo que el asistente decidió hacer (buscar y agregar una canción,
+    o crear una lista y llenarla), sin bloquear el chat; al terminar confirma en texto y voz. */
+ async function runActions(actions){
+  const tasks=window.JacobMusicActions;
+  for(const action of actions||[]){
+   if(!tasks)break;
+   try{
+    if(action.name==='buscar_y_agregar_cancion'){
+     const input=action.input||{};
+     $('assistantStatus').textContent='Buscando "'+(input.busqueda||'')+'"…';
+     const r=await tasks.searchAndAdd(input.busqueda,input.album);
+     const msg=r.ok?('✅ Agregué "'+r.title+'" a "'+r.album+'".'):('No pude: '+(r.error||'intenta con otro nombre.'));
+     addBubble('assistant',msg);history.push({role:'assistant',text:msg});speak(msg);
+    }else if(action.name==='crear_lista_con_canciones'){
+     const input=action.input||{};
+     $('assistantStatus').textContent='Armando la lista "'+(input.nombre||'')+'"…';
+     const r=await tasks.createPlaylist(input.nombre,input.busquedas);
+     const msg=r.ok?('✅ Creé "'+r.album+'" con '+r.added+' canciones.'+(r.failed?' ('+r.failed+' no las encontré.)':'')):('No pude armar la lista: '+(r.error||''));
+     addBubble('assistant',msg);history.push({role:'assistant',text:msg});speak(msg);
+    }
+   }catch(error){
+    const msg='No pude completar esa tarea. Intenta de nuevo.';
+    addBubble('assistant',msg);history.push({role:'assistant',text:msg});speak(msg);
+   }
+  }
+  $('assistantStatus').textContent='';
+ }
  async function ask(text){
   text=text.trim();if(!text)return;
   addBubble('user',text);history.push({role:'user',text});
   $('assistantInput').value='';$('assistantStatus').textContent='Pensando…';$('assistantSend').disabled=true;
   try{
    const {assistantAsk}=await import('./commerce-api.js');
-   const reply=await assistantAsk(text,history.slice(0,-1));
-   addBubble('assistant',reply);history.push({role:'assistant',text:reply});speak(reply);
+   const {reply,actions}=await assistantAsk(text,history.slice(0,-1));
+   if(reply){addBubble('assistant',reply);history.push({role:'assistant',text:reply});speak(reply);}
    $('assistantStatus').textContent='';
+   $('assistantSend').disabled=false;
+   if(Array.isArray(actions)&&actions.length)await runActions(actions);
+   return;
   }catch(error){$('assistantStatus').textContent=error.message||'No se pudo responder. Intenta de nuevo.';}
   finally{$('assistantSend').disabled=false;}
  }

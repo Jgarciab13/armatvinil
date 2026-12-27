@@ -364,7 +364,8 @@
   .multi-share-item span{overflow-wrap:anywhere}
   .multi-share-item button{flex:0 0 auto}
   .eq-help{margin:5px 0;font-size:11px;line-height:1.5;color:var(--muted,#c8b99f)}
-  .eq-open{width:100%}
+  .eq-open{width:100%; display:flex; align-items:center; justify-content:center; gap:7px}
+  .eq-open svg{width:14px; height:14px; flex:none}
   .eq-dialog .eq{padding:0}
   .eq-sliders{display:grid;gap:10px;margin-bottom:14px}
   .eq-band-row{display:grid;grid-template-columns:62px 1fr 48px;align-items:center;gap:10px;font-size:12px}
@@ -938,8 +939,8 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       <span>ver la dedicatoria</span>
     </button>
 
-    <button class="btn-line solid eq-open" id="eqOpenBtn" type="button">🎚️ Ecualizador</button>
-    <button class="btn-line solid eq-open" id="suggestOpenBtn" type="button">💽 Álbumes sugeridos</button>
+    <button class="btn-line solid eq-open" id="eqOpenBtn" type="button"><svg viewBox="0 0 24 24"><path d="M5 4v6M5 14v6M12 4v2M12 10v10M19 4v13M19 21v-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="8" r="2"/><circle cx="19" cy="19" r="2"/></svg><span>Ecualizador</span></button>
+    <button class="btn-line solid eq-open" id="suggestOpenBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3"/></svg><span>Álbumes sugeridos</span></button>
 
     <div class="queue">
       <div class="q-head">

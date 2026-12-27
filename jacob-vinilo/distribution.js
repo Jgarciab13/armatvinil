@@ -50,7 +50,10 @@
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&buyOrder&&!buyDone&&!buyPolling)buyRefresh();});
  $('websiteSave').onclick=()=>{try{const url=new URL($('websiteUrl').value.trim());if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash)throw 0;const value=url.href.replace(/\/+$/,'')+'/';if(native&&!ArmatNative.setWebsite(value))throw 0;site=value;if(!native)localStorage.setItem('jacobvinilo.website',site);paint();}catch{$('websiteStatus').textContent='Escribe la dirección HTTPS pública de tu web, sin parámetros.';}};
  $('installNativeUpdate').onclick=()=>ArmatNative.installUpdate();
- if(native&&ArmatNative.checkUpdates){
+ /* Solo para quien es Pro: compra, cortesía/semilla del dueño o el dueño. En la versión libre, la
+    sección "Actualizaciones" de Ajustes (ver index.html) ya explica que es un beneficio de Pro y
+    no debe tocarse aquí para no pisar ese mensaje. */
+ if(native&&ArmatNative.checkUpdates&&access.get().pro){
   $('checkUpd').textContent='Buscar actualización en la web';$('autoUpd').closest('label').style.display='';
   $('checkUpd').addEventListener('click',event=>{event.stopImmediatePropagation();ArmatNative.checkUpdates(true);},true);
   function poll(){try{const info=JSON.parse(ArmatNative.distributionStatus());$('installNativeUpdate').hidden=!info.ready;if(info.website&&info.website!==site){site=info.website;paint();if($('autoUpd').checked&&!window.JacobGiftApp.isMusicPlaying())ArmatNative.checkUpdates(false);}if(info.message)$('updStatus').textContent=info.message;}catch{}}

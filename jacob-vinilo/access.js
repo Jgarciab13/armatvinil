@@ -10,8 +10,9 @@
  if(!native)state.licenseId=state.cloudLicense;
  function persist(){if(!native){const {full,...saved}=state;localStorage.setItem(KEY,JSON.stringify(saved));}}
  if(!native&&!state.trialStart&&!state.legacy&&!state.cloudLicense){state.trialStart=Date.now();persist();}
- if(!native)state.full=state.legacy===true||Boolean(state.cloudLicense&&state.cloudDevice===state.device)||trialMsLeft()>0;
- function refresh(){if(native&&ArmatNative.accessStatus)try{state=JSON.parse(ArmatNative.accessStatus());}catch{}else if(!native)state.full=state.legacy===true||Boolean(state.cloudLicense&&state.cloudDevice===state.device)||trialMsLeft()>0;document.dispatchEvent(new Event('jacob-access-changed'));return state;}
+ // "pro" (comprado, cortesía/semilla o dueño) no ve publicidad ni se queda sin actualizador; el acceso por sola prueba o por invitación sí.
+ if(!native){state.pro=state.legacy===true||Boolean(state.cloudLicense&&state.cloudDevice===state.device);state.full=state.pro||trialMsLeft()>0;}
+ function refresh(){if(native&&ArmatNative.accessStatus)try{state=JSON.parse(ArmatNative.accessStatus());}catch{}else if(!native){state.pro=state.legacy===true||Boolean(state.cloudLicense&&state.cloudDevice===state.device);state.full=state.pro||trialMsLeft()>0;}document.dispatchEvent(new Event('jacob-access-changed'));return state;}
  async function check(code){
   try{if(!/^JV1\.[A-Za-z0-9_-]{100,1800}$/.test(code))return false;
    const key=await crypto.subtle.importKey('spki',await(await fetch('authorization-public.der')).arrayBuffer(),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);

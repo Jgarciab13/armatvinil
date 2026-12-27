@@ -526,6 +526,12 @@
   .btn-line.solid{background:linear-gradient(160deg,#d9bd83,#a9884b); border-color:#e2cc9c; color:#241a0d}
   .thumb-prev{width:100%; aspect-ratio:16/9; border-radius:6px; background:#0a0806 center/cover; border:1px solid rgba(195,161,99,.18)}
   .note{font-size:10.5px; line-height:1.55; color:#8d7c66}
+  #adBanner{position:sticky; left:0; right:0; bottom:0; z-index:40; display:none; align-items:center; gap:10px; padding:8px 12px; background:rgba(13,16,21,.92); border-top:1px solid rgba(195,161,99,.25); backdrop-filter:blur(6px)}
+  #adBanner.show{display:flex}
+  #adBanner img{width:48px; height:48px; object-fit:cover; border-radius:6px; flex:none}
+  #adBanner .ad-text{flex:1; min-width:0; font-size:10.5px; line-height:1.4; color:#cdbfa4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  #adBanner .ad-tag{font-size:8px; letter-spacing:.08em; color:#8d7c66; text-transform:uppercase; display:block}
+  #adBanner a{display:flex; align-items:center; gap:10px; text-decoration:none; flex:1; min-width:0}
   .note b{color:var(--brass); font-weight:600}
   .cpick{display:flex; flex-direction:column; align-items:center; gap:6px; flex:1; cursor:pointer}
   .cpick input[type=color]{width:100%; height:34px; padding:0; border:1px solid rgba(195,161,99,.3); border-radius:4px; background:none; cursor:pointer}
@@ -1129,11 +1135,13 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       <p class="note">Al abrir la app aparecerá un botón <b>«Para ti, nombre»</b>: al pulsarlo se escribe el mensaje y suena la canción elegida.</p>
     </div>
 
-    <div class="fld">
+    <div class="fld" id="updatesField">
       <label>Actualizaciones</label>
       <label class="chk"><input type="checkbox" id="autoUpd" checked /> Actualizar automáticamente</label>
       <button class="btn-line" id="checkUpd" type="button">Buscar actualización</button>
+      <button class="btn-line solid" id="installUpd" type="button" hidden>Instalar actualización</button>
       <p class="note" id="updStatus">La app revisa si hay una versión nueva al abrirse y al volver a ella.</p>
+      <p class="note" id="updProNote" hidden>Las actualizaciones automáticas son un beneficio de la versión Pro.</p>
     </div>
 
     <div class="fld" data-settings-section="gift">
@@ -1229,8 +1237,31 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   <div class="dialog-actions"><button class="btn-line" id="suggestDialogClose" type="button">Cerrar</button></div>
 </dialog>
 
+<div id="adBanner"><a id="adBannerLink" href="#" target="_blank" rel="noopener"><img id="adBannerImg" alt="" /><span class="ad-text"><span class="ad-tag">Publicidad</span><span id="adBannerCaption"></span></span></a></div>
 <script>
 (function () {
+  (async function initAdBanner(){
+    try{
+      const pro=()=>Boolean(window.JacobAccess&&JacobAccess.get().pro);
+      const banner=document.getElementById("adBanner");
+      async function sync(){
+        if(pro()){banner.classList.remove("show");return;}
+        try{
+          const {purchaseRpc}=await import("./commerce-api.js");
+          const ad=await purchaseRpc("jv_ad_current",{});
+          if(ad&&ad.active&&ad.imageUrl&&!pro()){
+            document.getElementById("adBannerImg").src=ad.imageUrl;
+            document.getElementById("adBannerCaption").textContent=ad.caption||"";
+            const link=document.getElementById("adBannerLink");
+            if(ad.linkUrl){link.href=ad.linkUrl;}else{link.removeAttribute("href");}
+            banner.classList.add("show");
+          }else banner.classList.remove("show");
+        }catch(e){banner.classList.remove("show");}
+      }
+      document.addEventListener("jacob-access-changed",sync);
+      sync();
+    }catch(e){}
+  })();
   "use strict";
   const $ = (s) => document.querySelector(s);
   const NATIVE = typeof window.ArmatNative !== "undefined";
@@ -2398,7 +2429,8 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   try { const saved = Number(localStorage.getItem("armatvinil.boost")); if (Number.isFinite(saved) && saved >= 1 && saved <= 3) volumeBoost = saved; } catch (e) {}
   function applyVolumeBoost() {
     if (actx && boostGain) boostGain.gain.setTargetAtTime(volumeBoost, actx.currentTime, 0.02);
-    if (NATIVE && ArmatNative.boost) ArmatNative.boost(volumeBoost);
+    // ArmatNative.boost espera un porcentaje (100-300), no el multiplicador (1-3) que usa el audio del navegador.
+    if (NATIVE && ArmatNative.boost) ArmatNative.boost(volumeBoost * 100);
   }
   const eqVolumeInput = $("#eqVolume"), eqVolumeVal = $("#eqVolumeVal");
   if (eqVolumeInput) {
@@ -3196,15 +3228,32 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   document.getElementById("updBtn").addEventListener("click", applyUpdate);
   document.getElementById("updX").addEventListener("click", hideUpdateBar);
 
+  function nativeUpdatePoll(){
+    if(!NATIVE||!ArmatNative.distributionStatus)return;
+    const st=document.getElementById("updStatus"),installBtn=document.getElementById("installUpd");
+    try{
+      const info=JSON.parse(ArmatNative.distributionStatus());
+      if(info.ready){st.textContent="Versión "+(info.version||"nueva")+" lista. Pulsa Instalar; Android pedirá tu confirmación.";installBtn.hidden=false;}
+      else if(info.busy){st.textContent=info.message||"Buscando actualización…";installBtn.hidden=true;}
+      else{st.textContent=info.message||"Estás en la última versión.";installBtn.hidden=true;}
+    }catch(e){}
+  }
   document.getElementById("checkUpd").addEventListener("click", async () => {
     const st = document.getElementById("updStatus");
-    if(NATIVE){st.textContent="Jacob_Vinilo 2.10 instalada. Puedes actualizar instalando una versión nueva del APK.";return;}
+    if(NATIVE){
+      if(!window.JacobAccess||!JacobAccess.get().pro){st.textContent="Las actualizaciones automáticas son un beneficio de la versión Pro.";return;}
+      if(ArmatNative.checkUpdates)ArmatNative.checkUpdates(true);
+      st.textContent="Buscando actualización…";
+      let tries=0;const poll=setInterval(()=>{nativeUpdatePoll();if(++tries>14)clearInterval(poll);},700);
+      return;
+    }
     if (!swReg) { st.textContent = "La app no está instalada por https, así que no puedo comprobarlo."; return; }
     try {
       await swReg.update();
       st.textContent = waitingWorker ? "Hay una versión nueva lista para instalar." : "Estás en la última versión.";
     } catch (e) { st.textContent = "No se pudo comprobar. Revisa la conexión."; }
   });
+  document.getElementById("installUpd").addEventListener("click", () => { if(NATIVE&&ArmatNative.installUpdate)ArmatNative.installUpdate(); });
 
   document.getElementById("autoUpd").addEventListener("change", (e) => {
     state.autoUpdate = e.target.checked;
@@ -3451,9 +3500,15 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollNative();});
     const transport=document.querySelector(".transport");
     if(transport)transport.style.display="none";
-    document.getElementById("updStatus").textContent="Versión Android 2.10. Las actualizaciones se instalan con un nuevo APK.";
-    document.getElementById("checkUpd").textContent="Ver versión instalada";
-    document.getElementById("autoUpd").closest("label").style.display="none";
+    const isPro=()=>Boolean(window.JacobAccess&&JacobAccess.get().pro);
+    function syncUpdatesUi(){
+      const pro=isPro(),autoLbl=document.getElementById("autoUpd").closest("label"),checkBtn=document.getElementById("checkUpd"),proNote=document.getElementById("updProNote");
+      autoLbl.style.display=pro?"":"none";checkBtn.hidden=!pro;document.getElementById("installUpd").hidden=!pro;proNote.hidden=pro;
+      if(pro){if(ArmatNative.checkUpdates&&document.getElementById("autoUpd").checked)ArmatNative.checkUpdates(false);nativeUpdatePoll();}
+      else document.getElementById("updStatus").hidden=true;
+    }
+    syncUpdatesUi();
+    document.addEventListener('jacob-access-changed',syncUpdatesUi);
   }
   document.addEventListener('jacob-access-changed',()=>{renderQueue();});
 })();

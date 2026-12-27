@@ -379,6 +379,13 @@
   .suggest-genres button{border:1px solid rgba(195,161,99,.4);border-radius:999px;background:transparent;color:var(--cream);padding:7px 14px;font-size:12px;cursor:pointer}
   .suggest-genres button:active{background:rgba(195,161,99,.18)}
   .suggest-genres button[disabled]{opacity:.5;cursor:default}
+  .suggest-songs{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;margin-top:4px}
+  .suggest-song-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1px solid rgba(195,161,99,.3);border-radius:6px;background:rgba(0,0,0,.18);color:var(--cream);padding:9px 12px;font-size:12.5px;cursor:pointer}
+  .suggest-song-row:active{background:rgba(195,161,99,.14)}
+  .suggest-song-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .suggest-song-add{flex:none;color:var(--brass);font-size:11px;letter-spacing:.03em;white-space:nowrap}
+  .suggest-song-row.added{opacity:.6}
+  .suggest-song-row.added .suggest-song-add{color:#7bc67e}
   .local-shortcut{border:1px solid rgba(195,161,99,.4);border-radius:4px;background:transparent;color:var(--cream);padding:7px 10px;cursor:pointer}
   body.local-audio .monitor{display:none}
   @media(max-width:400px){.eq-tag{flex-wrap:wrap}.eq-presets{flex-wrap:wrap}.eq-band input{width:23px}}
@@ -1214,6 +1221,11 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 
   <p id="suggestStatus" role="status" class="eq-help"></p>
 
+  <div id="suggestResultsWrap" hidden>
+    <h3 class="suggest-h3" id="suggestResultsTitle">Canciones</h3>
+    <div class="suggest-songs" id="suggestResults"></div>
+  </div>
+
   <div class="dialog-actions"><button class="btn-line" id="suggestDialogClose" type="button">Cerrar</button></div>
 </dialog>
 
@@ -1872,14 +1884,18 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     jvToastEl.style.display = "flex";
   }
 
-  async function ytSearch(q) {
+  async function ytSearch(q, opts) {
+    opts = opts || {};
+    const limit = opts.limit || 6;
+    // sp=CAI%3D ordena los resultados de YouTube por fecha de publicación (más nuevo primero).
+    const sortParam = opts.sort === "date" ? "&sp=CAI%3D" : "";
     try {
-      const r = await fetch("https://r.jina.ai/http://www.youtube.com/results?search_query=" + encodeURIComponent(q));
+      const r = await fetch("https://r.jina.ai/http://www.youtube.com/results?search_query=" + encodeURIComponent(q) + sortParam);
       const txt = await r.text();
       const out = [];
       const re = /\[([^\]]{3,140})\]\((https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}[^)]*)\)/g;
       let m;
-      while ((m = re.exec(txt)) && out.length < 6) {
+      while ((m = re.exec(txt)) && out.length < limit) {
         const id = m[2].match(/v=([A-Za-z0-9_-]{11})/)[1];
         if (!out.some(function (o) { return o.id === id; })) out.push({ id: id, title: m[1].trim() });
       }
@@ -2439,6 +2455,37 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       list.appendChild(b);
     });
   }
+  function renderSuggestResults(items, albumName, orderNote) {
+    const wrap = $("#suggestResultsWrap"), list = $("#suggestResults"), title = $("#suggestResultsTitle");
+    if (!items.length) { wrap.hidden = true; return; }
+    title.textContent = orderNote || ("Toca una canción para agregarla a “" + albumName + "”");
+    list.innerHTML = "";
+    items.forEach(item => {
+      const row = document.createElement("button");
+      row.type = "button"; row.className = "suggest-song-row";
+      const tEl = document.createElement("span"); tEl.className = "suggest-song-title"; tEl.textContent = item.title;
+      const aEl = document.createElement("span"); aEl.className = "suggest-song-add"; aEl.textContent = "+ Agregar";
+      row.appendChild(tEl); row.appendChild(aEl);
+      row.addEventListener("click", () => {
+        if (row.disabled) return;
+        if (!state.albums.includes(albumName)) state.albums.push(albumName);
+        state.tracks.push({ id: item.id, title: item.title, artist: "YouTube", album: albumName });
+        saveState(); renderAlbumSelect(); renderQueue();
+        row.disabled = true; aEl.textContent = "✓ Agregada"; row.classList.add("added");
+      });
+      list.appendChild(row);
+    });
+    wrap.hidden = false;
+  }
+  async function fetchSuggestions(queries, opts) {
+    const seen = new Set(), items = [];
+    for (const q of queries) {
+      const res = await ytSearch(q, opts);
+      for (const r of res) { if (!seen.has(r.id)) { seen.add(r.id); items.push(r); } }
+      if (items.length >= 18) break;
+    }
+    return items;
+  }
   function renderGenreButtons() {
     const list = $("#suggestGenreList");
     list.innerHTML = "";
@@ -2447,11 +2494,13 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       b.type = "button"; b.textContent = name;
       b.addEventListener("click", async () => {
         document.querySelectorAll("#suggestGenreList button, #suggestArtistGo").forEach(x => x.disabled = true);
-        $("#suggestStatus").textContent = "Armando el álbum “" + name + "”…";
+        $("#suggestResultsWrap").hidden = true;
+        $("#suggestStatus").textContent = "Buscando canciones de " + name + "…";
         try {
-          const res = await window.JacobMusicActions.createPlaylist(name, GENRES[name]);
-          $("#suggestStatus").textContent = res.ok ? "Listo: “" + name + "” con " + res.added + " canciones." : "No se pudo armar el álbum. Intenta de nuevo.";
-        } catch (e) { $("#suggestStatus").textContent = "No se pudo armar el álbum. Intenta de nuevo."; }
+          const items = await fetchSuggestions(GENRES[name], { limit: 8 });
+          renderSuggestResults(items, name);
+          $("#suggestStatus").textContent = items.length ? "" : "No encontré canciones para este género.";
+        } catch (e) { $("#suggestStatus").textContent = "No se pudo buscar. Intenta de nuevo."; }
         document.querySelectorAll("#suggestGenreList button, #suggestArtistGo").forEach(x => x.disabled = false);
       });
       list.appendChild(b);
@@ -2461,11 +2510,13 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     const name = ($("#suggestArtist").value || "").trim();
     if (!name) return;
     document.querySelectorAll("#suggestGenreList button, #suggestArtistGo").forEach(x => x.disabled = true);
-    $("#suggestStatus").textContent = "Armando el álbum de " + name + "…";
+    $("#suggestResultsWrap").hidden = true;
+    $("#suggestStatus").textContent = "Buscando canciones de " + name + "…";
     try {
-      const queries = [name + " grandes éxitos", name + " canciones populares", name + " mix", name + " en vivo", name + " lo mejor"];
-      const res = await window.JacobMusicActions.createPlaylist(name, queries);
-      $("#suggestStatus").textContent = res.ok ? "Listo: álbum de " + name + " con " + res.added + " canciones." : "No encontré canciones de " + name + ".";
+      const queries = [name + " canciones", name + " lo nuevo", name + " en vivo", name + " grandes éxitos"];
+      const items = await fetchSuggestions(queries, { limit: 8, sort: "date" });
+      renderSuggestResults(items, name, "De lo más reciente a lo más antiguo — toca para agregar a “" + name + "”");
+      $("#suggestStatus").textContent = items.length ? "" : "No encontré canciones de " + name + ".";
     } catch (e) { $("#suggestStatus").textContent = "No se pudo buscar ese artista. Intenta de nuevo."; }
     document.querySelectorAll("#suggestGenreList button, #suggestArtistGo").forEach(x => x.disabled = false);
   });
@@ -2473,6 +2524,8 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   $("#suggestOpenBtn")?.addEventListener("click", () => {
     renderForYou(); renderGenreButtons();
     $("#suggestStatus").textContent = "";
+    $("#suggestResultsWrap").hidden = true;
+    $("#suggestArtist").value = "";
     suggestDialog.showModal();
   });
   $("#suggestDialogClose")?.addEventListener("click", () => suggestDialog.close());

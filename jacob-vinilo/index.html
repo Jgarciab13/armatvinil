@@ -364,6 +364,21 @@
   .multi-share-item span{overflow-wrap:anywhere}
   .multi-share-item button{flex:0 0 auto}
   .eq-help{margin:5px 0;font-size:11px;line-height:1.5;color:var(--muted,#c8b99f)}
+  .eq-open{width:100%}
+  .eq-dialog .eq{padding:0}
+  .eq-sliders{display:grid;gap:10px;margin-bottom:14px}
+  .eq-band-row{display:grid;grid-template-columns:62px 1fr 48px;align-items:center;gap:10px;font-size:12px}
+  .eq-band-row label{color:var(--cream)}
+  .eq-band-row span{text-align:right;color:rgba(195,161,99,.8);font-size:11px}
+  .eq-band-row input[type="range"]{width:100%;accent-color:#c3a163}
+  .eq-volume-row{margin-top:10px;padding-top:10px;border-top:1px solid rgba(195,161,99,.25)}
+  .suggest-h3{margin:14px 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:rgba(195,161,99,.85)}
+  .suggest-search{display:flex;gap:8px;margin-bottom:6px}
+  .suggest-search input{flex:1;background:transparent;border:1px solid rgba(195,161,99,.4);border-radius:4px;color:var(--cream);padding:8px 10px;font-size:13px}
+  .suggest-genres{display:flex;flex-wrap:wrap;gap:8px}
+  .suggest-genres button{border:1px solid rgba(195,161,99,.4);border-radius:999px;background:transparent;color:var(--cream);padding:7px 14px;font-size:12px;cursor:pointer}
+  .suggest-genres button:active{background:rgba(195,161,99,.18)}
+  .suggest-genres button[disabled]{opacity:.5;cursor:default}
   .local-shortcut{border:1px solid rgba(195,161,99,.4);border-radius:4px;background:transparent;color:var(--cream);padding:7px 10px;cursor:pointer}
   body.local-audio .monitor{display:none}
   @media(max-width:400px){.eq-tag{flex-wrap:wrap}.eq-presets{flex-wrap:wrap}.eq-band input{width:23px}}
@@ -910,19 +925,8 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       <span>ver la dedicatoria</span>
     </button>
 
-    <div class="eq">
-      <div class="eq-tag">
-        <span>ecualizador <em>real</em></span>
-        <span class="eq-presets">
-          <button type="button" data-preset="normal">normal</button>
-          <button type="button" data-preset="warm">cálido</button>
-          <button type="button" data-preset="bright">brillo</button>
-          <button type="button" data-preset="bass">graves</button>
-        </span>
-      </div>
-      <div class="eq-bars" id="eqBars" role="group" aria-label="Curva del ecualizador"></div>
-
-    </div>
+    <button class="btn-line solid eq-open" id="eqOpenBtn" type="button">🎚️ Ecualizador</button>
+    <button class="btn-line solid eq-open" id="suggestOpenBtn" type="button">💽 Álbumes sugeridos</button>
 
     <div class="queue">
       <div class="q-head">
@@ -1162,6 +1166,55 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     <input id="playlistUrl" type="url" required autocomplete="off" placeholder="https://www.youtube.com/playlist?list=…" />
     <div class="dialog-actions"><button class="btn-line" id="playlistDialogCancel" type="button">Cancelar</button><button class="btn-line" type="submit">Importar</button></div>
   </form>
+</dialog>
+
+<dialog class="app-dialog eq-dialog" id="eqDialog">
+  <h2>🎚️ Ecualizador</h2>
+  <p class="eq-help" id="eqScopeNote"></p>
+
+  <div class="eq-sliders">
+    <div class="eq-band-row"><label for="eqBass">Bajos</label><input type="range" id="eqBass" min="-12" max="12" step="1" value="0"><span id="eqBassVal">0 dB</span></div>
+    <div class="eq-band-row"><label for="eqMid">Medios</label><input type="range" id="eqMid" min="-12" max="12" step="1" value="0"><span id="eqMidVal">0 dB</span></div>
+    <div class="eq-band-row"><label for="eqTreble">Agudos</label><input type="range" id="eqTreble" min="-12" max="12" step="1" value="0"><span id="eqTrebleVal">0 dB</span></div>
+  </div>
+
+  <div class="eq-tag">
+    <span>curva fina</span>
+    <span class="eq-presets">
+      <button type="button" data-preset="normal">normal</button>
+      <button type="button" data-preset="warm">cálido</button>
+      <button type="button" data-preset="bright">brillo</button>
+      <button type="button" data-preset="bass">graves</button>
+    </span>
+  </div>
+  <div class="eq-bars" id="eqBars" role="group" aria-label="Curva del ecualizador"></div>
+
+  <div class="eq-band-row eq-volume-row"><label for="eqVolume">Volumen extra</label><input type="range" id="eqVolume" min="100" max="300" step="10" value="100"><span id="eqVolumeVal">100%</span></div>
+  <p class="eq-help">Por encima de 100% el sonido se amplifica más de lo normal del teléfono; a partir de ~180% puede distorsionarse en parlantes pequeños.</p>
+
+  <div class="dialog-actions"><button class="btn-line" id="eqDialogClose" type="button">Cerrar</button></div>
+</dialog>
+
+<dialog class="app-dialog suggest-dialog" id="suggestDialog">
+  <h2>💽 Álbumes sugeridos</h2>
+  <p class="eq-help">Toca un género para armar un álbum al instante, o busca por artista.</p>
+
+  <div class="suggest-search">
+    <input type="text" id="suggestArtist" placeholder="Buscar por artista…" autocomplete="off">
+    <button class="btn-line" id="suggestArtistGo" type="button">Buscar</button>
+  </div>
+
+  <div id="suggestForYou" hidden>
+    <h3 class="suggest-h3">Para ti</h3>
+    <div class="suggest-genres" id="suggestForYouList"></div>
+  </div>
+
+  <h3 class="suggest-h3">Géneros</h3>
+  <div class="suggest-genres" id="suggestGenreList"></div>
+
+  <p id="suggestStatus" role="status" class="eq-help"></p>
+
+  <div class="dialog-actions"><button class="btn-line" id="suggestDialogClose" type="button">Cerrar</button></div>
 </dialog>
 
 <script>
@@ -1622,6 +1675,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     if (changed) moveArm(true);
 
     const t = state.tracks[current];
+    if (changed) logListen(t);
     if (NATIVE) {
       player = nativePlayer; ready = true;
       nativeState = { id: t.id, duration: 0, position: 0, loading: Boolean(autoplay), playing: false };
@@ -2298,6 +2352,131 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     requestAnimationFrame(eqLoop);
   })();
 
+  /* ══════════════ ventana del ecualizador: bajos/medios/agudos + volumen extra ══════════════ */
+  const EQ_GROUPS = { bass: [0, 13], mid: [14, 26], treble: [27, 39] };
+  const dbToEq = (db) => clampEq(0.42 + db / 26);
+  const eqGroupAvgDb = (group) => {
+    const [a, b] = EQ_GROUPS[group];
+    let sum = 0, n = 0;
+    for (let i = a; i <= b; i++) { sum += (eqUser[i] - 0.42) * 26; n++; }
+    return n ? sum / n : 0;
+  };
+  function setEqGroup(group, db) {
+    const [a, b] = EQ_GROUPS[group], v = dbToEq(db);
+    for (let i = a; i <= b; i++) eqSet(i, v);
+    eqLastIdx = -1; saveEq();
+  }
+  function syncEqSliders() {
+    const bass = $("#eqBass"), mid = $("#eqMid"), treble = $("#eqTreble");
+    if (bass) { bass.value = Math.round(eqGroupAvgDb("bass")); $("#eqBassVal").textContent = bass.value + " dB"; }
+    if (mid) { mid.value = Math.round(eqGroupAvgDb("mid")); $("#eqMidVal").textContent = mid.value + " dB"; }
+    if (treble) { treble.value = Math.round(eqGroupAvgDb("treble")); $("#eqTrebleVal").textContent = treble.value + " dB"; }
+  }
+  [["eqBass", "bass", "eqBassVal"], ["eqMid", "mid", "eqMidVal"], ["eqTreble", "treble", "eqTrebleVal"]].forEach(([id, group, valId]) => {
+    const input = $("#" + id);
+    if (!input) return;
+    input.addEventListener("input", () => { $("#" + valId).textContent = input.value + " dB"; setEqGroup(group, Number(input.value)); });
+  });
+
+  let volumeBoost = 1;
+  try { const saved = Number(localStorage.getItem("armatvinil.boost")); if (Number.isFinite(saved) && saved >= 1 && saved <= 3) volumeBoost = saved; } catch (e) {}
+  function applyVolumeBoost() {
+    if (actx && boostGain) boostGain.gain.setTargetAtTime(volumeBoost, actx.currentTime, 0.02);
+    if (NATIVE && ArmatNative.boost) ArmatNative.boost(volumeBoost);
+  }
+  const eqVolumeInput = $("#eqVolume"), eqVolumeVal = $("#eqVolumeVal");
+  if (eqVolumeInput) {
+    eqVolumeInput.value = Math.round(volumeBoost * 100);
+    eqVolumeVal.textContent = eqVolumeInput.value + "%";
+    eqVolumeInput.addEventListener("input", () => {
+      volumeBoost = Number(eqVolumeInput.value) / 100;
+      eqVolumeVal.textContent = eqVolumeInput.value + "%";
+      try { localStorage.setItem("armatvinil.boost", String(volumeBoost)); } catch (e) {}
+      applyVolumeBoost();
+    });
+  }
+
+  const eqDialog = $("#eqDialog");
+  $("#eqOpenBtn")?.addEventListener("click", () => { syncEqSliders(); updateEqStatus(); eqDialog.showModal(); });
+  $("#eqDialogClose")?.addEventListener("click", () => eqDialog.close());
+
+  /* ══════════════ ventana "Álbumes sugeridos": géneros + "Para ti" + búsqueda por artista ══════════════ */
+  const GENRES = {
+    "Clásicos": ["grandes éxitos de los 70 y 80 en español", "clásicos baladas inolvidables", "música clásica instrumental relajante"],
+    "90s": ["éxitos de los 90 en español", "90s pop hits", "baladas románticas de los 90"],
+    "Tendencia": ["canciones tendencia 2026", "top hits actuales", "viral tiktok canciones"],
+    "Baladas": ["baladas románticas clásicas", "baladas en español para dedicar", "power ballads 80s"],
+    "Rock": ["rock clásico grandes éxitos", "rock en español clásico", "rock alternativo 90s"],
+    "Pop": ["pop internacional éxitos", "pop en español hits", "pop latino"],
+    "Salsa": ["salsa clásica grandes éxitos", "salsa romántica"],
+    "Cumbia": ["cumbia peruana clásica", "cumbia sonidera"],
+  };
+  // Heurística honesta de "gustos": cuenta reproducciones por álbum en este mismo dispositivo
+  // (sin IA en la nube: aprende de lo que el usuario realmente escucha aquí).
+  let listenCounts = {};
+  try { listenCounts = JSON.parse(localStorage.getItem("armatvinil.listens") || "{}"); } catch (e) { listenCounts = {}; }
+  function logListen(track) {
+    if (!track) return;
+    const key = (track.album || "Mixtape").trim();
+    if (!key) return;
+    listenCounts[key] = (listenCounts[key] || 0) + 1;
+    try { localStorage.setItem("armatvinil.listens", JSON.stringify(listenCounts)); } catch (e) {}
+  }
+  function renderForYou() {
+    const box = $("#suggestForYou"), list = $("#suggestForYouList");
+    const top = Object.entries(listenCounts).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([album]) => album);
+    if (!top.length) { box.hidden = true; return; }
+    box.hidden = false;
+    list.innerHTML = "";
+    top.forEach(album => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = album;
+      b.addEventListener("click", () => {
+        filterAlbum = album; renderQueue();
+        suggestDialog.close();
+        openDrawer(); settingsSection("music");
+      });
+      list.appendChild(b);
+    });
+  }
+  function renderGenreButtons() {
+    const list = $("#suggestGenreList");
+    list.innerHTML = "";
+    Object.keys(GENRES).forEach(name => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = name;
+      b.addEventListener("click", async () => {
+        document.querySelectorAll("#suggestGenreList button, #suggestArtistGo").forEach(x => x.disabled = true);
+        $("#suggestStatus").textContent = "Armando el álbum “" + name + "”…";
+        try {
+          const res = await window.JacobMusicActions.createPlaylist(name, GENRES[name]);
+          $("#suggestStatus").textContent = res.ok ? "Listo: “" + name + "” con " + res.added + " canciones." : "No se pudo armar el álbum. Intenta de nuevo.";
+        } catch (e) { $("#suggestStatus").textContent = "No se pudo armar el álbum. Intenta de nuevo."; }
+        document.querySelectorAll("#suggestGenreList button, #suggestArtistGo").forEach(x => x.disabled = false);
+      });
+      list.appendChild(b);
+    });
+  }
+  $("#suggestArtistGo")?.addEventListener("click", async () => {
+    const name = ($("#suggestArtist").value || "").trim();
+    if (!name) return;
+    document.querySelectorAll("#suggestGenreList button, #suggestArtistGo").forEach(x => x.disabled = true);
+    $("#suggestStatus").textContent = "Armando el álbum de " + name + "…";
+    try {
+      const queries = [name + " grandes éxitos", name + " canciones populares", name + " mix", name + " en vivo", name + " lo mejor"];
+      const res = await window.JacobMusicActions.createPlaylist(name, queries);
+      $("#suggestStatus").textContent = res.ok ? "Listo: álbum de " + name + " con " + res.added + " canciones." : "No encontré canciones de " + name + ".";
+    } catch (e) { $("#suggestStatus").textContent = "No se pudo buscar ese artista. Intenta de nuevo."; }
+    document.querySelectorAll("#suggestGenreList button, #suggestArtistGo").forEach(x => x.disabled = false);
+  });
+  const suggestDialog = $("#suggestDialog");
+  $("#suggestOpenBtn")?.addEventListener("click", () => {
+    renderForYou(); renderGenreButtons();
+    $("#suggestStatus").textContent = "";
+    suggestDialog.showModal();
+  });
+  $("#suggestDialogClose")?.addEventListener("click", () => suggestDialog.close());
+
   /* ══════════════ música local (MP3 del teléfono) ══════════════ */
   const audio = document.getElementById("audio");
   const urls = {};
@@ -2330,7 +2509,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     }));
   }
 
-  let actx = null, srcNode = null, filters = [], preamp = null, limiter = null;
+  let actx = null, srcNode = null, filters = [], preamp = null, limiter = null, boostGain = null;
   let selectionToken = 0;
   try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
 
@@ -2356,7 +2535,11 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
         node.connect(band); node = band;
         return band;
       });
-      node.connect(limiter); limiter.connect(actx.destination);
+      boostGain = actx.createGain();
+      boostGain.gain.value = volumeBoost;
+      // El refuerzo de volumen va ANTES del limitador, para que el compresor
+      // siga protegiendo de recortes digitales incluso con el volumen extra.
+      node.connect(boostGain); boostGain.connect(limiter); limiter.connect(actx.destination);
       // Una sola fuente por elemento: el audio sigue en el elemento multimedia.
       srcNode = actx.createMediaElementSource(audio);
       srcNode.connect(preamp);
@@ -2380,12 +2563,15 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   }
 
   function updateEqStatus() {
+    const note = document.getElementById("eqScopeNote");
     if (NATIVE) {
       const tag = document.querySelector(".eq-tag em"), help = document.getElementById("diagnosticStatus");
       if (tag) tag.textContent = nativeState.equalizer ? "real" : "real";
-      if (help) help.textContent = nativeState.id && !nativeState.loading && !nativeState.equalizer
+      const txt = nativeState.id && !nativeState.loading && !nativeState.equalizer
         ? "El efecto de audio no está disponible para esta salida del teléfono."
-        : "Dibuja la curva para ajustar el sonido. La música sigue con la pantalla bloqueada.";
+        : "Ajusta bajos, medios y agudos, o dibuja la curva fina. La música sigue con la pantalla bloqueada.";
+      if (help) help.textContent = txt;
+      if (note) note.textContent = txt;
       return;
     }
     const t = state.tracks[current];
@@ -2393,9 +2579,11 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     document.body.classList.toggle("local-audio", Boolean(local));
     const tag = document.querySelector(".eq-tag em"), help = document.getElementById("diagnosticStatus");
     if (tag) tag.textContent = local ? (filters.length ? "activo" : "sin activar") : "archivos de audio";
-    if (help) help.textContent = local
+    const txt = local
       ? (filters.length ? "Ajusta cada banda de −12 a +12 dB. La música local continúa con la pantalla bloqueada en navegadores compatibles." : "Pulsa reproducir para activar el ecualizador. Si tu navegador no admite efectos, se reproducirá el archivo original.")
-      : "YouTube no permite ecualizar su audio y puede detenerse al bloquear la pantalla. Usa Música del teléfono para ambas funciones.";
+      : "YouTube no permite ecualizar su audio en el navegador y puede detenerse al bloquear la pantalla. Usa Música del teléfono para ambas funciones.";
+    if (help) help.textContent = txt;
+    if (note) note.textContent = txt;
   }
 
   async function startLocalAudio() {

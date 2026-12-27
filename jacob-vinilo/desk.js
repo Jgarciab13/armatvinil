@@ -57,8 +57,11 @@
  }
  function wake(){if(!raf)raf=requestAnimationFrame(stepPhysics);}
  let tiltAccel={x:0,y:0},lastTilt=0;
+ const portraitQuery=matchMedia('(orientation: portrait)');
  function tilt(x,y){if(!area)return;x=Number(x);y=Number(y);if(!Number.isFinite(x)||!Number.isFinite(y))return;
   x=Math.abs(x)<.04?0:clamp(x,-1,1);y=Math.abs(y)<.06?0:clamp(y,-1,1);
+  /* Con el celular en vertical, las fotos solo se mueven de lado a lado (no de arriba a abajo). */
+  if(portraitQuery.matches)y=0;
   tiltAccel={x:x*GRAVITY,y:y*GRAVITY};if(!motion)return;lastTilt=performance.now();wake();
  }
  function syncMotion(){const enabled=latest.motion!==false&&cards.length>0&&!reduced.matches;if(motion===Boolean(enabled))return;motion=Boolean(enabled);if(!motion)tiltAccel={x:0,y:0};else wake();if(window.ArmatNative?.deskMotion)ArmatNative.deskMotion(motion);}

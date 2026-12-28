@@ -322,14 +322,14 @@
   .dedi[hidden]{display:none}
 
   .upd{
-    position:fixed; left:50%; bottom:22px; transform:translate(-50%, 140%);
+    position:fixed; left:50%; top:10px; bottom:auto; width:min(92vw,620px); box-sizing:border-box; visibility:hidden; transform:translate(-50%, -180%);
     display:flex; align-items:center; gap:12px; padding:11px 16px; border-radius:8px;
     background:#1d130d; border:1px solid rgba(255,179,92,.45);
     box-shadow:0 18px 40px -12px rgba(0,0,0,.8); z-index:75;
     font-size:11px; color:var(--cream); letter-spacing:.04em;
     transition:transform .35s cubic-bezier(.4,0,.2,1);
   }
-  .upd.on{transform:translate(-50%, 0)}
+  .upd.on{visibility:visible;transform:translate(-50%, 0)}
   .upd b{color:var(--amber); font-weight:600}
   .upd button{
     background:none; border:1px solid rgba(195,161,99,.4); color:var(--brass);
@@ -444,11 +444,11 @@
   .poster-cap{position:absolute; left:0; right:0; bottom:10px; text-align:center; font-size:8.5px; letter-spacing:.24em; text-transform:uppercase; color:rgba(242,233,216,.66)}
   .mon-tag{display:flex; justify-content:space-between; margin-top:6px; font-size:8px; letter-spacing:.26em; text-transform:uppercase; color:#6b5c48}
 
-  .err{position:absolute; inset:0; display:none; place-items:center; text-align:center; padding:14px; background:rgba(8,6,5,.95); z-index:6; font-size:11.5px; color:var(--muted); line-height:1.55}
+  .err{position:relative; inset:auto; border:1px solid #9d8050;border-radius:10px; display:none; place-items:center; text-align:center; padding:14px; background:rgba(20,22,27,.97); z-index:6; font-size:11.5px; color:var(--muted); line-height:1.55}
   .err.on{display:grid}
   .err b{display:block; color:var(--cream); font-weight:500; margin-bottom:5px; font-size:12.5px}
   .err span{display:block; max-width:330px; margin:0 auto}
-  .err-actions{display:flex; gap:8px; justify-content:center; margin-top:11px}
+  .err-actions a{color:#ffe4a3;border:1px solid #b39b67;border-radius:4px;padding:6px 12px;text-decoration:none}.err-actions{flex-wrap:wrap;display:flex; gap:8px; justify-content:center; margin-top:11px}
   .err-actions button{background:none; border:1px solid rgba(195,161,99,.32); color:var(--brass); font:inherit; font-size:9.5px; letter-spacing:.16em; text-transform:uppercase; padding:6px 12px; border-radius:3px; cursor:pointer; transition:.18s}
   .err-actions button:hover{background:rgba(195,161,99,.14); border-color:var(--brass); color:var(--cream)}
   .err-code{margin-top:9px; font-size:9px; letter-spacing:.08em; color:#6b5c48; word-break:break-all; font-variant-numeric:tabular-nums}
@@ -539,7 +539,7 @@
   .note{font-size:10.5px; line-height:1.55; color:#8d7c66}
   #adBanner{position:fixed; left:0; right:0; bottom:0; z-index:40; display:none; align-items:center; gap:10px; padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px)); background:rgba(13,16,21,.96); border-top:1px solid rgba(195,161,99,.25); backdrop-filter:blur(6px)}
   #adBanner.show{display:flex}
-  #adBanner img{width:48px; height:48px; object-fit:cover; border-radius:6px; flex:none}
+  #adBanner img.wide{width:min(68vw,760px);height:64px;object-fit:contain;flex-shrink:1}#adBanner img{width:48px; height:48px; object-fit:cover; border-radius:6px; flex:none}
   #adBanner .ad-text{flex:1; min-width:0; font-size:10.5px; line-height:1.4; color:#cdbfa4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   #adBanner .ad-tag{font-size:8px; letter-spacing:.08em; color:#8d7c66; text-transform:uppercase; display:block}
   #adBanner a{display:flex; align-items:center; gap:10px; text-decoration:none; flex:1; min-width:0}
@@ -977,6 +977,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
             <div class="err-actions">
               <button id="retryBtn" type="button">reintentar</button>
               <button id="skipBtn" type="button">siguiente</button>
+              <a id="externalSong" target="_blank" rel="noopener" hidden>Abrir en YouTube</a>
             </div>
             <div class="err-code" id="errCode"></div>
           </div>
@@ -1261,7 +1262,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
         const {purchaseRpc}=await import("./commerce-api.js");const ad=await purchaseRpc("jv_ad_current",{});
         if(!ad?.active||!/^https:\/\//.test(ad.imageUrl||"")||pro()){hide();return;}
         const img=document.getElementById("adBannerImg");img.hidden=false;img.src=ad.imageUrl;
-        img.onerror=()=>{img.hidden=true;resize();};img.onload=resize;
+        img.onerror=()=>{img.hidden=true;resize();};img.onload=()=>{img.classList.toggle("wide",img.naturalWidth>=2*img.naturalHeight);resize();};
         document.getElementById("adBannerCaption").textContent=ad.caption||"Publicidad";
         const link=document.getElementById("adBannerLink");
         if(/^https:\/\//.test(ad.linkUrl||""))link.href=ad.linkUrl;else link.removeAttribute("href");
@@ -1690,6 +1691,9 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     const c = document.getElementById("errCode");
     if (m && msg) m.textContent = msg;
     if (c) c.textContent = code || originLabel();
+    const external=document.getElementById("externalSong"),track=state.tracks[current];
+    external.hidden=NATIVE||!track||track.kind==='local';
+    if(!external.hidden)external.href='https://www.youtube.com/watch?v='+track.id;
     el.err.classList.add("on");
   }
   function originLabel() { return location.protocol === "file:" ? "origen file://" : "origen " + location.host; }
@@ -1813,7 +1817,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     const embeddedPlayer = new YT.Player(host, {
       width: "100%", height: "100%",
       host: "https://www.youtube-nocookie.com",
-      videoId: state.tracks[current].kind === "local"||window.JacobAccess&&!window.JacobAccess.allows(state.tracks[current]) ? undefined : state.tracks[current].id,
+      videoId: undefined,
       playerVars: { autoplay: autoPlay ? 1 : 0, controls: 1, modestbranding: 1, rel: 0, playsinline: 1, enablejsapi: 1, origin: origin },
       events: {
         onReady: function (e) {
@@ -1823,7 +1827,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
           if (state.tracks[current] && state.tracks[current].kind !== "local"&&(!window.JacobAccess||window.JacobAccess.allows(state.tracks[current]))) {
             ready = true;
             player = yt;
-            if(pendingYoutube?.id===state.tracks[current].id){pendingYoutube=null;yt.loadVideoById(state.tracks[current].id);}else if(autoPlay)yt.loadVideoById({videoId:state.tracks[current].id,startSeconds:startAt||0});else yt.cueVideoById({videoId:state.tracks[current].id,startSeconds:startAt||0});
+            if(pendingYoutube?.id===state.tracks[current].id){pendingYoutube=null;yt.loadVideoById(state.tracks[current].id);}else if(autoPlay)yt.loadVideoById({videoId:state.tracks[current].id,startSeconds:startAt||0});else if(startAt>0)yt.cueVideoById({videoId:state.tracks[current].id,startSeconds:startAt||0});
             paint(current);
           } else e.target.pauseVideo();
           startTicker();
@@ -1837,9 +1841,10 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
         },
         onError: function (e) {
           if (state.tracks[current].kind === "local") return;
+          setPlaying(false);pendingYoutube=null;document.getElementById("loadingBanner").hidden=true;
           const code = e.data;
           let msg;
-          if (code === 150 || code === 101) msg = "El video bloquea el embed, o el navegador está bloqueando al reproductor.";
+          if (code === 150 || code === 101) msg = "Este video no permite reproducirse dentro de otra web. Puedes abrirlo en YouTube o elegir la siguiente canción.";
           else if (code === 153 || code === 152) msg = "YouTube rechazó el origen de esta página.";
           else if (code === 100) msg = "El video no existe o es privado.";
           else msg = "YouTube no pudo reproducir este tema.";
@@ -3235,6 +3240,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   function hideUpdateBar() { if (updBar) updBar.classList.remove("on"); }
 
   function applyUpdate() {
+    if(NATIVE){window.JacobNativeUpdates?.act();return;}
     if (document.body.classList.contains("playing") || document.hidden) {
       document.getElementById("updStatus").textContent = "La actualización se aplicará cuando pauses la música y vuelvas a la app.";
       showUpdateBar();
@@ -3265,7 +3271,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   document.getElementById("checkUpd").addEventListener("click", async () => {
     const st = document.getElementById("updStatus");
     if(NATIVE){
-      if(!window.JacobAccess||!JacobAccess.get().pro){st.textContent="Las actualizaciones automáticas son un beneficio de la versión Pro.";return;}
+      // All editions receive update notices.
       if(ArmatNative.checkUpdates)ArmatNative.checkUpdates(true);
       st.textContent="Buscando actualización…";
       let tries=0;const poll=setInterval(()=>{nativeUpdatePoll();if(++tries>14)clearInterval(poll);},700);
@@ -3524,15 +3530,9 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollNative();});
     const transport=document.querySelector(".transport");
     if(transport)transport.style.display="none";
-    const isPro=()=>Boolean(window.JacobAccess&&JacobAccess.get().pro);
-    function syncUpdatesUi(){
-      const pro=isPro(),autoLbl=document.getElementById("autoUpd").closest("label"),checkBtn=document.getElementById("checkUpd"),proNote=document.getElementById("updProNote");
-      autoLbl.style.display=pro?"":"none";checkBtn.hidden=!pro;document.getElementById("installUpd").hidden=!pro;proNote.hidden=pro;
-      if(pro){if(ArmatNative.checkUpdates&&document.getElementById("autoUpd").checked)ArmatNative.checkUpdates(false);nativeUpdatePoll();}
-      else document.getElementById("updStatus").hidden=true;
-    }
-    syncUpdatesUi();
-    document.addEventListener('jacob-access-changed',syncUpdatesUi);
+    document.getElementById("updProNote").hidden=true;
+    document.getElementById("updStatus").hidden=false;
+
   }
   document.addEventListener('jacob-access-changed',()=>{renderQueue();});
 })();
@@ -3540,7 +3540,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 <script src="festive.js"></script>
 <script src="desk.js"></script>
 <script src="gift.js"></script><script type="module" src="chat.js"></script>
-<script src="distribution.js"></script>
+<script src="distribution.js"></script><script src="updates-ui.js"></script>
 <script src="assistant.js"></script>
 <script type="module" src="trial.js"></script>
 <script type="module" src="usage.js"></script>

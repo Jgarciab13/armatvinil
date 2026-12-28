@@ -1,7 +1,9 @@
 {
-  "versionCode": 31,
-  "versionName": "2.29",
-  "apk": "Jacob_Vinilo-2.29.apk",
-  "sha256": "9215d549aa76935c7f62460bc1c2b6da6c9007e3b33b13bdbdddee39325ae7b0",
-  "bytes": 16522238
+  "versionCode": 33,
+  "versionName": "2.31",
+  "apk": "Jacob_Vinilo-2.31.apk",
+  "sha256": "4dd98eaf0507242561b8573b9c686434f8272a406f350d4e216c0d47f73147c0",
+  "bytes": 16330000,
+  "signerSha256": "30477642029ceaee7b9184d6818b6f503b83c43c87b0b40a9fc38fbd9c9f8b31",
+  "notes": "Banner con subida de imagen; aviso de actualizaci\u00f3n para todos; mejoras de dedicatorias y errores web."
 }

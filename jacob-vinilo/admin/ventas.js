@@ -1,3 +1,4 @@
+import {prepareBanner,uploadBanner} from './banner-upload.js';
 import {renderInsights,clearInsights} from './analytics.js';import {countryName} from './countries.js';
 import {createClient} from './vendor/supabase.js';import {CONFIG} from './config.js';
 const $=id=>document.getElementById(id),client=createClient(CONFIG.supabaseUrl,CONFIG.publishableKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});let rows=[],signedIn=false,busy=false,loading=false,saveAction=null,lastActivity=Date.now(),generation=0;
@@ -12,9 +13,32 @@ async function rpc(name,args={}){
 }
 async function refresh(){if(!signedIn||loading)return;loading=true;const request=generation;try{const data=await rpc('jv_purchases_admin');if(!signedIn||request!==generation)return;rows=data;if(!Array.isArray(rows))throw new Error('Respuesta no compatible');render();try{const stats=await rpc('jv_business_stats');if(!signedIn||request!==generation)return;renderInsights(stats);}catch{$('businessStatus').textContent='Para activar las estadísticas, instala supabase/05-mejoras.sql.';}try{const a=await rpc('jv_ad_admin');if(!signedIn||request!==generation)return;renderAd(a);}catch{$('adStatus').textContent='Instala supabase/09-publicidad.sql para activar la publicidad.';}notice('Actualizado · '+new Date().toLocaleTimeString('es-PE'));}catch(error){if(signedIn&&request===generation)notice(error.message);}finally{loading=false;}}
 function renderAd(a){if(a&&a.active&&a.imageUrl){$('adStatus').textContent='Activo · '+(a.caption||'sin texto')+(a.linkUrl?' · '+a.linkUrl:' · sin enlace');$('adPreviewImg').src=a.imageUrl;$('adPreviewImg').hidden=false;}else{$('adStatus').textContent=a&&a.imageUrl?'Guardado pero desactivado: no se muestra en la app.':'Todavía no hay un anuncio configurado.';$('adPreviewImg').hidden=true;}}
-$('adOpen').onclick=async()=>{let current={active:false,imageUrl:'',linkUrl:'',caption:''};try{current=await rpc('jv_ad_admin');}catch(error){notice(error.message);}
+$('adOpen').onclick=async()=>{
+ let current={active:false,imageUrl:'',linkUrl:'',caption:''};try{current=await rpc('jv_ad_admin');}catch(error){notice(error.message);}
+ const upload=document.createElement('div'),label=text('label','Subir imagen desde mi dispositivo'),picker=document.createElement('input');
+ picker.type='file';picker.accept='image/jpeg,image/png,image/webp';picker.id='adImageFile';label.htmlFor=picker.id;
+ const hint=text('p','JPG, PNG o WebP. Recomendado: banner horizontal de 1200 × 240. Se adapta antes de subir.','hint'),preview=document.createElement('img');
+ preview.className='ad-upload-preview';preview.alt='Vista previa del banner elegido';preview.hidden=true;upload.append(label,picker,hint,preview);
+ const urlField=field('O pega una URL de imagen HTTPS','imageUrl',current.imageUrl||'',{max:2000,optional:true}),urlInput=urlField.querySelector('input');
+ let blob=null,processing=null,localUrl='',uploadedUrl='';
+ picker.onchange=()=>{
+  const file=picker.files?.[0];if(!file)return;uploadedUrl='';blob=null;$('salesEditorError').textContent='';$('salesEditorSave').disabled=true;
+  processing=prepareBanner(file).then(value=>{blob=value;urlInput.value='';if(localUrl)URL.revokeObjectURL(localUrl);localUrl=URL.createObjectURL(value);preview.src=localUrl;preview.hidden=false;}).catch(error=>{$('salesEditorError').textContent=error.message;picker.value='';}).finally(()=>{$('salesEditorSave').disabled=false;});
+ };
+ urlInput.addEventListener('input',()=>{blob=null;uploadedUrl='';picker.value='';preview.hidden=true;});
  const activeLabel=text('label',''),activeCheck=document.createElement('input');activeCheck.type='checkbox';activeCheck.name='active';activeCheck.checked=Boolean(current.active);activeLabel.className='check-label';activeLabel.append(activeCheck,text('span','Mostrar este anuncio en la versión libre'));
- editor('Publicidad de la versión libre',[text('p','Se ve solo en quienes usan la app sin comprarla ni recibir cortesía del dueño; la versión Pro nunca la ve.'),field('URL de la imagen (https://)','imageUrl',current.imageUrl||'',{max:2000}),field('Enlace al tocarla (https://, opcional)','linkUrl',current.linkUrl||'',{max:2000,optional:true}),field('Texto breve (opcional)','caption',current.caption||'',{max:300,optional:true}),activeLabel],async input=>{if(input.active&&!input.imageUrl.trim())throw new Error('Agrega una imagen HTTPS antes de activar la cinta.');if(input.imageUrl&&!/^https:\/\//.test(input.imageUrl.trim()))throw new Error('La imagen debe ser una URL https://');if(input.linkUrl&&!/^https:\/\//.test(input.linkUrl.trim()))throw new Error('El enlace debe empezar con https://');const result=await rpc('jv_ad_set',{p_image_url:input.imageUrl.trim(),p_link_url:input.linkUrl.trim(),p_caption:input.caption.trim(),p_active:Boolean(input.active)});renderAd(result);notice('Publicidad guardada. La cinta se actualizará en la app al volver a ella o en un minuto.');},'Guardar publicidad');};
+ editor('Banner de publicidad',[text('p','Elige una imagen, revisa su vista previa y guarda. Solo tus administradores pueden subirla. Los usuarios gratuitos ven la cinta; Pro no ve publicidad.'),upload,urlField,field('Enlace al tocarla (https://, opcional)','linkUrl',current.linkUrl||'',{max:2000,optional:true}),field('Texto breve (opcional)','caption',current.caption||'',{max:300,optional:true}),activeLabel],async input=>{
+  if(processing)await processing;
+  let imageUrl=urlInput.value.trim();const linkUrl=input.linkUrl.trim();
+  if(linkUrl&&!/^https:\/\//.test(linkUrl))throw new Error('El enlace debe empezar con https://');
+  if(blob){$('salesEditorSave').textContent='Subiendo banner…';uploadedUrl=uploadedUrl||await uploadBanner(client,blob);imageUrl=uploadedUrl;urlInput.value=imageUrl;}
+  if(input.active&&!imageUrl)throw new Error('Elige una imagen antes de activar la cinta.');
+  if(imageUrl&&!/^https:\/\//.test(imageUrl))throw new Error('La imagen debe tener una dirección HTTPS.');
+  const result=await rpc('jv_ad_set',{p_image_url:imageUrl,p_link_url:linkUrl,p_caption:input.caption.trim(),p_active:Boolean(input.active)});
+  renderAd(result);notice('Banner guardado. Aparecerá al volver a la app o en un minuto.');
+ },'Guardar banner');
+ $('salesEditor').addEventListener('close',()=>{if(localUrl)URL.revokeObjectURL(localUrl);},{once:true});
+};
 function action(label,run,className){const b=text('button',label,className);b.type='button';b.onclick=()=>run();return b;}
 function regenerateCode(row){editor('Generar nuevo código',[text('p','Esto crea un código único nuevo para '+row.buyer_name+' y desvincula el código y el teléfono anteriores: el código viejo deja de funcionar.'),text('p','Úsalo si cambió de teléfono o perdió acceso. No cobra ni registra un nuevo pago.','hint')],async()=>{await rpc('jv_purchase_regenerate_code',{p_id:row.id});await refresh();notice('Código nuevo generado para '+row.buyer_name+'.');},'Generar código nuevo');}
 function deleteRow(row){editor('Eliminar registro',[text('p','Se eliminará para siempre el registro de '+row.buyer_name+' (+'+row.phone+'), su código y su historial de pago.'),text('p','Si ya instaló la app con este código, la app sigue funcionando sin conexión en su teléfono: esto no la bloquea a distancia.','hint')],async()=>{await rpc('jv_purchase_delete',{p_id:row.id});await refresh();notice('Registro de '+row.buyer_name+' eliminado.');},'Eliminar para siempre');}

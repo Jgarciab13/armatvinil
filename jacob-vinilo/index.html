@@ -537,7 +537,7 @@
   .btn-line.solid{background:linear-gradient(160deg,#d9bd83,#a9884b); border-color:#e2cc9c; color:#241a0d}
   .thumb-prev{width:100%; aspect-ratio:16/9; border-radius:6px; background:#0a0806 center/cover; border:1px solid rgba(195,161,99,.18)}
   .note{font-size:10.5px; line-height:1.55; color:#8d7c66}
-  #adBanner{position:sticky; left:0; right:0; bottom:0; z-index:40; display:none; align-items:center; gap:10px; padding:8px 12px; background:rgba(13,16,21,.92); border-top:1px solid rgba(195,161,99,.25); backdrop-filter:blur(6px)}
+  #adBanner{position:fixed; left:0; right:0; bottom:0; z-index:40; display:none; align-items:center; gap:10px; padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px)); background:rgba(13,16,21,.96); border-top:1px solid rgba(195,161,99,.25); backdrop-filter:blur(6px)}
   #adBanner.show{display:flex}
   #adBanner img{width:48px; height:48px; object-fit:cover; border-radius:6px; flex:none}
   #adBanner .ad-text{flex:1; min-width:0; font-size:10.5px; line-height:1.4; color:#cdbfa4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
@@ -1251,26 +1251,27 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 <script>
 (function () {
   (async function initAdBanner(){
-    try{
-      const pro=()=>Boolean(window.JacobAccess&&JacobAccess.get().pro);
-      const banner=document.getElementById("adBanner");
-      async function sync(){
-        if(pro()){banner.classList.remove("show");return;}
-        try{
-          const {purchaseRpc}=await import("./commerce-api.js");
-          const ad=await purchaseRpc("jv_ad_current",{});
-          if(ad&&ad.active&&ad.imageUrl&&!pro()){
-            document.getElementById("adBannerImg").src=ad.imageUrl;
-            document.getElementById("adBannerCaption").textContent=ad.caption||"";
-            const link=document.getElementById("adBannerLink");
-            if(ad.linkUrl){link.href=ad.linkUrl;}else{link.removeAttribute("href");}
-            banner.classList.add("show");
-          }else banner.classList.remove("show");
-        }catch(e){banner.classList.remove("show");}
-      }
-      document.addEventListener("jacob-access-changed",sync);
-      sync();
-    }catch(e){}
+    const banner=document.getElementById("adBanner");let busy=false;
+    const pro=()=>Boolean(window.JacobAccess&&JacobAccess.get().pro);
+    const resize=()=>document.body.style.paddingBottom=banner.classList.contains("show")?(banner.offsetHeight+12)+"px":"";
+    const hide=()=>{banner.classList.remove("show");resize();};
+    async function sync(){
+      if(pro()){hide();return;}if(busy||document.hidden)return;busy=true;
+      try{
+        const {purchaseRpc}=await import("./commerce-api.js");const ad=await purchaseRpc("jv_ad_current",{});
+        if(!ad?.active||!/^https:\/\//.test(ad.imageUrl||"")||pro()){hide();return;}
+        const img=document.getElementById("adBannerImg");img.hidden=false;img.src=ad.imageUrl;
+        img.onerror=()=>{img.hidden=true;resize();};img.onload=resize;
+        document.getElementById("adBannerCaption").textContent=ad.caption||"Publicidad";
+        const link=document.getElementById("adBannerLink");
+        if(/^https:\/\//.test(ad.linkUrl||""))link.href=ad.linkUrl;else link.removeAttribute("href");
+        banner.classList.add("show");resize();
+      }catch{hide();}finally{busy=false;}
+    }
+    new ResizeObserver(resize).observe(banner);
+    document.addEventListener("jacob-access-changed",sync);
+    document.addEventListener("visibilitychange",sync);window.addEventListener("online",sync);
+    setInterval(sync,60000);sync();
   })();
   "use strict";
   const $ = (s) => document.querySelector(s);
@@ -2237,7 +2238,9 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   }
   confirmGiftWarning.last=0;
   window.onNativeInvitationStatus=text=>{$("#shareStatus").textContent=text;};
+  let invitationBusy=false;
   window.onNativeInvitation=async encoded=>{
+    if(invitationBusy)return;invitationBusy=true;
     try{
       let payload;
       const slugMatch=/^slug:([A-Za-z0-9_-]{22})$/.exec(encoded);
@@ -2245,28 +2248,29 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
         // Traspaso diferido: el regalo llegó por el portapapeles (instalación recién hecha desde invitacion.html),
         // así que aquí no tenemos el JSON, solo la referencia corta guardada en el servidor.
         const data=await(await import('./share-links.js')).readDedication(slugMatch[1]);
-        payload={d:data.d,g:data.g||{},t:data.t,w:''};
+        payload={...data,d:data.d,g:data.g||{},t:data.t,w:''};
       }else{
         const normalized=encoded.replace(/-/g,"+").replace(/_/g,"/");
         payload=JSON.parse(decodeURIComponent(escape(atob(normalized))));
       }
       if(!Array.isArray(payload.d)||payload.d.length<3||payload.d.some(value=>typeof value!=="string"))throw new Error("Formato incorrecto");
-      if(!confirm("¿Abrir la dedicatoria"+(payload.d[0]?" para "+payload.d[0].slice(0,200):"")+"? Tus listas se conservarán."))return;
+      if(!confirm("¿Abrir la dedicatoria"+(payload.d[0]?" para "+payload.d[0].slice(0,200):"")+"? Tus listas se conservarán.")){ArmatNative.invitationHandled?.(encoded);return;}
       state.dedication={name:payload.d[0].slice(0,200),message:payload.d[1].slice(0,5000),trackId:payload.d[2]};
       window.JacobAccess?.receive(state.dedication.trackId,payload.w||'');
       if(payload.chat){if(window.JacobChat)window.JacobChat.receive(payload.chat);else window.__giftChat=payload.chat;}
       if(window.JacobGift)window.JacobGift.applyPresentation(payload.g||{sender:''});
       const id=state.dedication.trackId;
       if(/^[a-zA-Z0-9_-]{11}$/.test(id)&&!state.tracks.some(track=>track.id===id)){
-        state.tracks.push({id,title:"Canción de tu invitación",artist:"",album:"Invitaciones"});
+        state.tracks.push({id,title:String(payload.s?.title||"Canción de tu invitación").slice(0,300),artist:String(payload.s?.artist||"").slice(0,200),album:"Invitaciones"});
         if(!state.albums.includes("Invitaciones"))state.albums.push("Invitaciones");
       }
       if(["vinyl","radio","mp3","discman","cassette"].includes(payload.t))state.theme=payload.t;
       if(["dark","light","system","classic"].includes(payload.m))state.uiMode=payload.m;
       applyTheme();applyLayout();fillDedicationForm();renderAlbumSelect();renderQueue();syncGiftQuick();saveState();
-      if(window.JacobAccess&&!window.JacobAccess.get().full){filterAlbum='todos';renderAlbumSelect();select(state.tracks.findIndex(t=>t.id===id),true);}
+      filterAlbum='todos';renderAlbumSelect();select(state.tracks.findIndex(t=>t.id===id),true);
+      ArmatNative.invitationHandled?.(encoded);
       sessionStorage.removeItem("gift-done");
-    }catch(error){$("#shareStatus").textContent="No se pudo leer esta invitación.";}
+    }catch(error){$("#shareStatus").textContent="No se pudo leer esta invitación. Revisa internet y vuelve a abrir su enlace, o usa Abrir una dedicatoria en Ajustes.";}finally{invitationBusy=false;}
   };
 
   $("#shareLink").addEventListener("click", async () => {
@@ -2366,7 +2370,13 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     try { localStorage.setItem("armatvinil.eq", JSON.stringify(eqUser)); } catch(e) {}
     syncCurve();
   }
+  function beginEqUse(){
+    if(!NATIVE)return true;
+    if(ArmatNative.canOpenEq&&!ArmatNative.canOpenEq()){jvToast("Terminaste tus 3 usos gratis del ecualizador de hoy. Vuelve mañana o elige Pro.");return false;}
+    ArmatNative.registerEqOpen?.();window.JacobAccess?.refresh?.();return true;
+  }
   function applyPreset(name) {
+    if(!beginEqUse())return;
     const f=PRESETS[name]; if(!f) return;
     for(let i=0;i<EQ_N;i++) eqUser[i]=eqVal[i]=eqTgt[i]=clampEq(f(i));
     saveEq();
@@ -2385,6 +2395,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     eqLastIdx=i; syncCurve();
   }
   eqWrap.addEventListener("pointerdown",ev=>{
+    if(!beginEqUse())return;
     eqPaint=true;eqLastIdx=-1;
     try {eqWrap.setPointerCapture(ev.pointerId);}catch(e){}
     eqPaintTo(eqIndexAt(ev.clientX),eqValueAt(ev.clientY));ev.preventDefault();
@@ -2456,12 +2467,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 
   const eqDialog = $("#eqDialog");
   $("#eqOpenBtn")?.addEventListener("click", () => {
-    // Plan gratis (con publicidad): tope diario de aperturas del ecualizador. Pro no tiene tope.
-    if (NATIVE && ArmatNative.canOpenEq && !ArmatNative.canOpenEq()) {
-      jvToast("Ya usaste el ecualizador tus veces gratis de hoy. Hazte Pro para usarlo sin límite.");
-      return;
-    }
-    if (NATIVE && ArmatNative.registerEqOpen) ArmatNative.registerEqOpen();
+    if(!beginEqUse())return;
     syncEqSliders(); updateEqStatus(); eqDialog.showModal();
   });
   $("#eqDialogClose")?.addEventListener("click", () => eqDialog.close());

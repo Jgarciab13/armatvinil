@@ -10,9 +10,8 @@
  if(!native)state.licenseId=state.cloudLicense;
  function persist(){if(!native){const {full,...saved}=state;localStorage.setItem(KEY,JSON.stringify(saved));}}
  if(!native&&!state.trialStart&&!state.legacy&&!state.cloudLicense){state.trialStart=Date.now();persist();}
- // "pro" (comprado, cortesía/semilla o dueño) no ve publicidad ni se queda sin actualizador; el acceso por sola prueba o por invitación sí.
- if(!native){state.pro=state.legacy===true||Boolean(state.cloudLicense&&state.cloudDevice===state.device);state.full=state.pro||trialMsLeft()>0;}
- function refresh(){if(native&&ArmatNative.accessStatus)try{state=JSON.parse(ArmatNative.accessStatus());}catch{}else if(!native){state.pro=state.legacy===true||Boolean(state.cloudLicense&&state.cloudDevice===state.device);state.full=state.pro||trialMsLeft()>0;}document.dispatchEvent(new Event('jacob-access-changed'));return state;}
+ if(!native)state.full=state.legacy===true||Boolean(state.cloudLicense&&state.cloudDevice===state.device)||trialMsLeft()>0;
+ function refresh(){if(native&&ArmatNative.accessStatus)try{state=JSON.parse(ArmatNative.accessStatus());}catch{}else if(!native)state.full=state.legacy===true||Boolean(state.cloudLicense&&state.cloudDevice===state.device)||trialMsLeft()>0;document.dispatchEvent(new Event('jacob-access-changed'));return state;}
  async function check(code){
   try{if(!/^JV1\.[A-Za-z0-9_-]{100,1800}$/.test(code))return false;
    const key=await crypto.subtle.importKey('spki',await(await fetch('authorization-public.der')).arrayBuffer(),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
@@ -21,7 +20,7 @@
   }catch{return false;}
  }
  const api=window.JacobAccess={
-  get:()=>({...state}),allows:track=>Boolean(state.full||track&&track.kind!=='local'&&track.id===state.giftId&&state.giftId),
+  refresh, get:()=>({...state}),allows:track=>Boolean(native||state.full||track&&track.kind!=='local'&&track.id===state.giftId&&state.giftId),
   explain:()=>document.dispatchEvent(new Event('jacob-access-needed')),
   receive(id,website=''){if(!/^[A-Za-z0-9_-]{11}$/.test(id||''))return;if(native&&ArmatNative.receiveGift)ArmatNative.receiveGift(id,website);state.giftId=id;state.onboarding=true;persist();refresh();},
   dismissOnboarding(){state.onboarding=false;if(native&&ArmatNative.dismissOnboarding)ArmatNative.dismissOnboarding();persist();refresh();},
@@ -32,7 +31,7 @@
  if(!native&&state.license)check(state.license).then(valid=>{state.full=state.full||valid;refresh();});
  if(!native)setInterval(refresh,20000);
  document.addEventListener('click',event=>{
-  if(state.full)return;
+  if(native||state.full)return;
   const restricted=event.target.closest('#localPick,#localQuick,#addBtn,#ytAdd,#ytPlaylist,#ytPlaylistRefresh,#shareLink,#shareWa,#shareCard,#giftExport,#addAlbum,#dedSave');
   if(restricted){event.preventDefault();event.stopImmediatePropagation();api.explain();}
  },true);

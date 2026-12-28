@@ -7,6 +7,10 @@
   if(!Array.isArray(card.d)||!card.d.every(v=>typeof v==='string')||!/^[A-Za-z0-9_-]{11}$/.test(card.d[2]||'')||card.d[0].length>200||card.d[1].length>5000)throw 0;
   $('recipient').textContent='Para ti, '+(card.d[0]||'alguien especial');$('letter').textContent=card.d[1];$('sender').textContent=card.g?.sender?'Con cariño, '+String(card.g.sender).slice(0,120):'Con cariño';$('songName').textContent=typeof card.s?.title==='string'?card.s.title.slice(0,300):'Una canción dedicada a ti';
   if(card.g?.sender){$('dedicationChat').href='descargar.html';$('dedicationChat').textContent='Instala la app para escribirle en tu chat privado';$('dedicationChat').hidden=false;}
+  const hash=slug?'#s='+slug:'#c='+encoded;
+  const handoff=await import('./gift-handoff.js');handoff.rememberGift(hash);
+  const open=document.createElement('a');open.id='openGiftApp';open.className='purchase-link';open.textContent='Ya tengo la app · Abrir mi dedicatoria';open.href=handoff.appGiftLink(hash,new URL('descargar.html'+hash,location.href).href);$('playSong').after(open);
+  if(!$('dedicationChat').hidden)$('dedicationChat').href='descargar.html'+hash;
   $('onlySong').hidden=false;$('songFallback').href='https://www.youtube.com/watch?v='+card.d[2];
   for(const src of (Array.isArray(card.photos)?card.photos:[]).slice(0,6)){
    if(typeof src!=='string'||src.length>1600000||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src))continue;
@@ -27,7 +31,7 @@
  $('playSong').addEventListener('click',event=>{
   event.preventDefault();
   $('playStatus').textContent='Instalando Jacob_Vinilo…';
-  const go=()=>{location.href='descargar.html';};
+  const go=()=>{location.href='descargar.html'+(slug?'#s='+slug:encoded?'#c='+encoded:'');};
   (async()=>{
    try{
     if(slug)await navigator.clipboard.writeText('JVGIFT1:'+slug);

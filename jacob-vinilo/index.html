@@ -793,6 +793,14 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 .drawer .seg button.on{background:#3677c9;color:white}
 .skin-host[data-device=radio] .skin-song,.skin-host[data-device=cassette] .skin-song{display:block;white-space:nowrap;text-overflow:ellipsis}
 .skin-host[data-device=mp3] .skin-display{height:20%;top:34%}
+
+/* Readable controls and progress notices. */
+#shareStatus:empty,.share-result:empty,#playlistStatus:empty{display:none!important}
+#eqOpenBtn,#suggestOpenBtn,.eq-presets button,#ytPlaylist,#ytPlaylistRefresh,#ytAdd,#addAlbum,#addBtn,#shareWa,[data-settings="music"]{color:#fff0ca!important;background:#40301d!important;border-color:#ba965c!important;font-size:16px!important;font-weight:650!important;letter-spacing:.03em!important;text-shadow:none!important;opacity:1!important}
+#loadingTitle{font-size:21px!important;color:#fff4d6!important;line-height:1.35!important}#loadingDetail{font-size:16px!important;color:#f3e3bf!important;line-height:1.5!important}#loadingBanner{background:#302418!important;border:1px solid #bf9f64!important;padding:15px!important}
+#shareStatus,.share-result,#playlistStatus{font-size:18px!important;line-height:1.55!important;color:#fff0c9!important;background:#30251b!important;border:1px solid #bc9e68!important;padding:12px!important;border-radius:8px!important;min-height:24px}
+body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #playlistStatus{color:#241a0d!important;background:#fff0d0!important;border-color:#866033!important}
+
 </style>
 <link rel="stylesheet" href="appearance.css" /><link rel="stylesheet" href="web.css" />
 <link rel="stylesheet" href="gift.css" />
@@ -2229,7 +2237,11 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     return base;
   }
 
-  async function buildLink() {return (await import('./share-links.js')).createDedicationLink(packShare());}
+  async function buildLink() {
+    const payload=packShare();Object.assign(payload,await window.JacobGift.shareMedia());
+    if(window.JacobChat){const chat=await window.JacobChat.prepareForGift();if(chat)payload.chat=chat;}
+    return (await import('./share-links.js')).createDedicationLink(payload);
+  }
   function prepareInvitation(mode) {
     if(!/^[A-Za-z0-9_-]{11}$/.test($("#dedTrack").value||'')){$("#shareStatus").textContent='Para compartir en la miniweb, elige una canción con enlace de YouTube. El audio del teléfono no se adjunta.';return true;}
     state.dedication={name:$("#dedName").value.trim(),message:$("#dedMsg").value.trim(),trackId:$("#dedTrack").value};saveState();syncGiftQuick();
@@ -2237,7 +2249,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   }
   function confirmGiftWarning(){
     if(Date.now()-confirmGiftWarning.last<1500)return true;
-    const ok=confirm("Antes de enviar tu dedicatoria:\n\n• Quien la reciba deberá instalar la app Jacob_Vinilo para escucharla sin cortes.\n• Es una app gratuita y segura.\n• Ya instalada, también podrá buscar y escuchar música de YouTube sin publicidad.\n\n¿Continuar y enviar?");
+    const ok=confirm("Antes de enviar tu dedicatoria:\n\n• Quien la reciba deberá instalar la app Jacob_Vinilo para escucharla sin cortes.\n• Es una app gratuita y segura.\n• Incluye tus fotos y el plan gratis de la app con sus límites diarios.\n\n¿Continuar y enviar?");
     if(ok)confirmGiftWarning.last=Date.now();
     return ok;
   }
@@ -2248,11 +2260,11 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
     if(invitationBusy)return;invitationBusy=true;
     try{
       let payload;
-      const slugMatch=/^slug:([A-Za-z0-9_-]{22})$/.exec(encoded);
+      const slugMatch=/^slug:([A-Za-z0-9_-]{22})(?::([A-Za-z0-9_-]{43}))?$/.exec(encoded);
       if(slugMatch){
         // Traspaso diferido: el regalo llegó por el portapapeles (instalación recién hecha desde invitacion.html),
         // así que aquí no tenemos el JSON, solo la referencia corta guardada en el servidor.
-        const data=await(await import('./share-links.js')).readDedication(slugMatch[1]);
+        const data=await(await import('./share-links.js')).readDedication(slugMatch[1],slugMatch[2]||'');
         payload={...data,d:data.d,g:data.g||{},t:data.t,w:''};
       }else{
         const normalized=encoded.replace(/-/g,"+").replace(/_/g,"/");
@@ -2273,6 +2285,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
       if(["dark","light","system","classic"].includes(payload.m))state.uiMode=payload.m;
       applyTheme();applyLayout();fillDedicationForm();renderAlbumSelect();renderQueue();syncGiftQuick();saveState();
       filterAlbum='todos';renderAlbumSelect();select(state.tracks.findIndex(t=>t.id===id),true);
+      if(payload.photos?.length)await window.JacobGift.receivePhotos(payload.photos,payload.photoCaptions||[],slugMatch?.[1]||encoded.slice(0,300));
       ArmatNative.invitationHandled?.(encoded);
       sessionStorage.removeItem("gift-done");
     }catch(error){$("#shareStatus").textContent="No se pudo leer esta invitación. Revisa internet y vuelve a abrir su enlace, o usa Abrir una dedicatoria en Ajustes.";}finally{invitationBusy=false;}
@@ -3540,7 +3553,7 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
 <script src="festive.js"></script>
 <script src="desk.js"></script>
 <script src="gift.js"></script><script type="module" src="chat.js"></script>
-<script src="distribution.js"></script><script src="updates-ui.js"></script>
+<script src="distribution.js"></script><script src="updates-ui.js"></script><script src="song-video.js"></script>
 <script src="assistant.js"></script>
 <script type="module" src="trial.js"></script>
 <script type="module" src="usage.js"></script>

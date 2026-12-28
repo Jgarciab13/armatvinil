@@ -2455,7 +2455,15 @@ body.theme-discman .deck-ctrls .btn.play{width:25px}.theme-discman .deck-ctrls .
   }
 
   const eqDialog = $("#eqDialog");
-  $("#eqOpenBtn")?.addEventListener("click", () => { syncEqSliders(); updateEqStatus(); eqDialog.showModal(); });
+  $("#eqOpenBtn")?.addEventListener("click", () => {
+    // Plan gratis (con publicidad): tope diario de aperturas del ecualizador. Pro no tiene tope.
+    if (NATIVE && ArmatNative.canOpenEq && !ArmatNative.canOpenEq()) {
+      jvToast("Ya usaste el ecualizador tus veces gratis de hoy. Hazte Pro para usarlo sin límite.");
+      return;
+    }
+    if (NATIVE && ArmatNative.registerEqOpen) ArmatNative.registerEqOpen();
+    syncEqSliders(); updateEqStatus(); eqDialog.showModal();
+  });
   $("#eqDialogClose")?.addEventListener("click", () => eqDialog.close());
 
   /* ══════════════ ventana "Álbumes sugeridos": géneros + "Para ti" + búsqueda por artista ══════════════ */

@@ -1,7 +1,7 @@
-(async()=>{'use strict';const $=id=>document.getElementById(id);let card,focus,slug;
+(async()=>{'use strict';const $=id=>document.getElementById(id);let card,focus,slug,encoded;
  try{
   slug=location.hash.match(/^#s=([A-Za-z0-9_-]{22})$/)?.[1];
-  const encoded=window.__invitationEncoded||location.hash.match(/^#c=([A-Za-z0-9_-]+)$/)?.[1];if(!slug&&(!encoded||encoded.length>12000000))throw 0;
+  encoded=window.__invitationEncoded||location.hash.match(/^#c=([A-Za-z0-9_-]+)$/)?.[1];if(!slug&&(!encoded||encoded.length>12000000))throw 0;
   const data=slug?await(await import('./share-links.js')).readDedication(slug):JSON.parse(decodeURIComponent(escape(atob(encoded.replace(/-/g,'+').replace(/_/g,'/')))));
   card=data.format==='jacob-vinilo-gift'?{d:[data.dedication.name,data.dedication.message,data.dedication.trackId],g:data.presentation,photos:data.photos}:data;
   if(!Array.isArray(card.d)||!card.d.every(v=>typeof v==='string')||!/^[A-Za-z0-9_-]{11}$/.test(card.d[2]||'')||card.d[0].length>200||card.d[1].length>5000)throw 0;
@@ -16,10 +16,23 @@
  function close(){ $('invPhoto').hidden=true;$('invPhoto').querySelector('img').removeAttribute('src');focus?.focus();}
  $('closePhoto').onclick=close;$('invPhoto').onclick=e=>{if(e.target===$('invPhoto'))close();};document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
  /* Para escuchar sin cortes primero hay que instalar la app; "Instalar y escuchar" lleva a descargar.html.
-    Antes de irse, deja en el portapapeles una referencia corta del regalo: si la app recién instalada la
-    encuentra en su primer arranque, el que recibe el regalo escucha su canción sin tener que buscar nada. */
- $('playSong').addEventListener('click',async()=>{
+    Antes de irse, deja en el portapapeles una referencia del regalo (el enlace corto si lo hay, o si no
+    la invitación completa): si la app recién instalada la encuentra en su primer arranque, el que recibe
+    el regalo escucha su canción sin tener que buscar nada.
+    OJO: #playSong es un <a href="descargar.html">, así que el navegador ya empieza a navegar en cuanto se
+    toca, en paralelo al "click". Antes esto corría la escritura del portapapeles contra esa navegación y
+    muchas veces perdía la carrera (la app llegaba a instalarse con el portapapeles vacío, sin la canción).
+    Por eso ahora se frena la navegación, se espera a que el portapapeles termine de escribirse, y recién
+    ahí se continúa a descargar.html a mano. */
+ $('playSong').addEventListener('click',event=>{
+  event.preventDefault();
   $('playStatus').textContent='Instalando Jacob_Vinilo…';
-  if(slug)try{await navigator.clipboard.writeText('JVGIFT1:'+slug);}catch{}
+  const go=()=>{location.href='descargar.html';};
+  (async()=>{
+   try{
+    if(slug)await navigator.clipboard.writeText('JVGIFT1:'+slug);
+    else if(encoded&&encoded.length<=10000)await navigator.clipboard.writeText('JVGIFT2:'+encoded);
+   }catch{/* sin portapapeles (navegador sin permiso, http, etc.): se sigue igual a instalar */}
+  })().finally(go);
  });
 })();

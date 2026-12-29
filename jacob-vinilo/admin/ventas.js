@@ -1,3 +1,4 @@
+import {adDestination} from './ad-destination.js?v=publicidad-235';
 import {prepareBanner,uploadBanner} from './banner-upload.js?v=20261228-2';
 import {renderInsights,clearInsights} from './analytics.js';import {countryName} from './countries.js';
 import {createClient} from './vendor/supabase.js';import {CONFIG} from './config.js';
@@ -26,12 +27,13 @@ $('adOpen').onclick=async()=>{
   processing=prepareBanner(file).then(value=>{if(request!==selection)return;blob=value;urlInput.value='';if(localUrl)URL.revokeObjectURL(localUrl);localUrl=URL.createObjectURL(value);preview.src=localUrl;preview.hidden=false;}).catch(error=>{if(request!==selection)return;imageError=error.message;$('salesEditorError').textContent=imageError;picker.value='';}).finally(()=>{if(request===selection&&!busy){$('salesEditorSave').disabled=false;$('salesEditorSave').textContent='Guardar banner';}});
  };
  urlInput.addEventListener('input',()=>{selection++;processing=null;imageError='';blob=null;uploadedUrl='';picker.value='';preview.hidden=true;$('salesEditorSave').disabled=false;$('salesEditorSave').textContent='Guardar banner';});
+ const destinationField=field('Al tocar la publicidad, abrir este enlace (WhatsApp o página web)','linkUrl',current.linkUrl||'',{max:2000,optional:true}),destinationInput=destinationField.querySelector('input');destinationInput.placeholder='https://wa.me/519… o https://tuweb.com';destinationInput.inputMode='url';destinationInput.autocapitalize='off';
+ const destinationHelp=text('p','Pega el enlace completo. También puedes usar wa.me/… o www.tuweb.com. Déjalo vacío para mostrar el anuncio sin enlace.','hint');
  const activeLabel=text('label',''),activeCheck=document.createElement('input');activeCheck.type='checkbox';activeCheck.name='active';activeCheck.checked=current.imageUrl?Boolean(current.active):true;activeLabel.className='check-label';activeLabel.append(activeCheck,text('span','Mostrar este anuncio en la versión libre'));
- editor('Banner de publicidad',[text('p','Elige una imagen, revisa su vista previa y guarda. Solo tus administradores pueden subirla. Los usuarios gratuitos ven la cinta; Pro no ve publicidad.'),upload,urlField,field('Enlace al tocarla (https://, opcional)','linkUrl',current.linkUrl||'',{max:2000,optional:true}),field('Texto breve (opcional)','caption',current.caption||'',{max:300,optional:true}),activeLabel],async input=>{
+ editor('Banner de publicidad',[text('p','Elige una imagen, revisa su vista previa y guarda. Solo tus administradores pueden subirla. Los usuarios gratuitos ven la cinta; Pro no ve publicidad.'),upload,urlField,destinationField,destinationHelp,field('Texto breve (opcional)','caption',current.caption||'',{max:300,optional:true}),activeLabel],async input=>{
   if(processing)await processing;
   if(imageError)throw new Error(imageError);
-  let imageUrl=urlInput.value.trim();const linkUrl=input.linkUrl.trim();
-  if(linkUrl&&!/^https:\/\//.test(linkUrl))throw new Error('El enlace debe empezar con https://');
+  let imageUrl=urlInput.value.trim();const linkUrl=adDestination(input.linkUrl);
   if(blob){$('salesEditorSave').textContent='Subiendo banner…';uploadedUrl=uploadedUrl||await uploadBanner(client,blob);imageUrl=uploadedUrl;urlInput.value=imageUrl;}
   if(input.active&&!imageUrl)throw new Error('Elige una imagen antes de activar la cinta.');
   if(imageUrl&&!/^https:\/\//.test(imageUrl))throw new Error('La imagen debe tener una dirección HTTPS.');

@@ -1,4 +1,4 @@
-const CACHE="jacob-vinilo-web-2.34";
+const CACHE="jacob-vinilo-web-2.35";
 const SHELL=["dedication-media.js", "updates-ui.js", "gift-handoff.js", "gift-install.js", "countries.js", "share-links.js", "usage.js", "trial.js", "commerce-api.js", "checkout.js", "mini-player.css", "chat.html", "chat-portal.js", "chat.js", "chat.css", "chat-crypto.js", "cloud-config.js", "supabase-client.js", "manual.html", "./", "index.html", "appearance.css", "gift.css", "gift.js", "festive.css", "festive.js", "desk.css", "desk.js", "access.js", "distribution.js", "authorization-public.der", "invitation.css", "invitation.js", "invitacion.html", "mesa-calida.jpg", "madera-clasica.jpg", "web.css", "manifest.json", "icon-maskable.svg", "marca.jpg", "madera.jpg", "foto.jpg", "skin-radio.svg", "skin-mp3.svg", "skin-discman.svg", "skin-walkman.svg"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL))));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("jacob-vinilo-web-")&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));

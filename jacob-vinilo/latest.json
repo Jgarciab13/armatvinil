@@ -1,9 +1,9 @@
 {
-  "versionCode": 36,
-  "versionName": "2.34",
-  "apk": "Jacob_Vinilo-2.34.apk",
-  "sha256": "5b8fe67ca20c2db00c1cd390f7270aa4a0ca11246242b77fcc6cbdf17797f93b",
-  "bytes": 16338337,
+  "versionCode": 37,
+  "versionName": "2.35",
+  "apk": "Jacob_Vinilo-2.35.apk",
+  "sha256": "6c6d111dad73df3a03d3c53c16614320a24afc45830e51b83875e20a3174b47d",
+  "bytes": 16338338,
   "signerSha256": "30477642029ceaee7b9184d6818b6f503b83c43c87b0b40a9fc38fbd9c9f8b31",
-  "notes": "Corrige presets y sesiones del ecualizador; aviso temporal; destinatarios sin reenvío; LP con reflejos y sombras, sin franja blanca; madera predeterminada."
+  "notes": "Publicidad más alta y a todo el ancho; enlace a WhatsApp o página configurable en el administrador."
 }

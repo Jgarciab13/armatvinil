@@ -543,6 +543,13 @@
   #adBanner .ad-text{flex:1; min-width:0; font-size:10.5px; line-height:1.4; color:#cdbfa4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   #adBanner .ad-tag{font-size:8px; letter-spacing:.08em; color:#8d7c66; text-transform:uppercase; display:block}
   #adBanner a{display:flex; align-items:center; gap:10px; text-decoration:none; flex:1; min-width:0}
+  #adBanner.wide-ad{padding:0 0 env(safe-area-inset-bottom,0px)}
+  #adBanner.wide-ad #adBannerLink{flex-direction:column;align-items:stretch;gap:0;min-height:100px;justify-content:space-between}
+  #adBanner.wide-ad img.wide{display:block;width:100%;height:auto;max-height:160px;object-fit:contain;object-position:top center;flex:none;border-radius:0}
+  #adBanner.wide-ad .ad-text{display:flex;align-items:center;gap:8px;flex:none;padding:5px 12px 6px}
+  #adBanner.wide-ad .ad-tag{flex:none}#adBannerCaption{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  @media(orientation:landscape){#adBanner.wide-ad #adBannerLink{min-height:76px}#adBanner.wide-ad img.wide{max-height:100px}}
+
   .note b{color:var(--brass); font-weight:600}
   .cpick{display:flex; flex-direction:column; align-items:center; gap:6px; flex:1; cursor:pointer}
   .cpick input[type=color]{width:100%; height:34px; padding:0; border:1px solid rgba(195,161,99,.3); border-radius:4px; background:none; cursor:pointer}
@@ -1272,13 +1279,17 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
         const {purchaseRpc}=await import("./commerce-api.js");const ad=await purchaseRpc("jv_ad_current",{});
         if(!ad?.active||!/^https:\/\//.test(ad.imageUrl||"")||pro()){hide();return;}
         const img=document.getElementById("adBannerImg");img.hidden=false;img.src=ad.imageUrl;
-        img.onerror=()=>{img.hidden=true;resize();};img.onload=()=>{img.classList.toggle("wide",img.naturalWidth>=2*img.naturalHeight);resize();};
+        img.onerror=()=>{img.hidden=true;banner.classList.remove("wide-ad");resize();};img.onload=()=>{const wide=img.naturalWidth>=2*img.naturalHeight;img.classList.toggle("wide",wide);banner.classList.toggle("wide-ad",wide);resize();};
         document.getElementById("adBannerCaption").textContent=ad.caption||"Publicidad";
         const link=document.getElementById("adBannerLink");
         if(/^https:\/\//.test(ad.linkUrl||""))link.href=ad.linkUrl;else link.removeAttribute("href");
         banner.classList.add("show");resize();
       }catch{hide();}finally{busy=false;}
     }
+    document.getElementById('adBannerLink').addEventListener('click',event=>{
+      const link=event.currentTarget;if(!link.hasAttribute('href')||!/^https:\/\//i.test(link.href)){event.preventDefault();return;}
+      if(window.ArmatNative&&typeof ArmatNative.openAdvertisement==='function'){event.preventDefault();ArmatNative.openAdvertisement(link.href);}
+    });
     new ResizeObserver(resize).observe(banner);
     document.addEventListener("jacob-access-changed",sync);
     document.addEventListener("visibilitychange",sync);window.addEventListener("online",sync);

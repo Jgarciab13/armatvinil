@@ -25,7 +25,7 @@
   }catch{return false;}
  }
  const api=window.JacobAccess={
-  refresh, get:()=>({...state}),allows:track=>Boolean(native||state.full||track&&track.kind!=='local'&&track.id===state.giftId&&state.giftId),
+  refresh, canDedicate:()=>native?Boolean(state.owner||state.pro):webPro(), get:()=>({...state}),allows:track=>Boolean(native||state.full||track&&track.kind!=='local'&&track.id===state.giftId&&state.giftId),
   explain:()=>document.dispatchEvent(new Event('jacob-access-needed')),
   receive(id,website=''){if(!/^[A-Za-z0-9_-]{11}$/.test(id||''))return;if(native&&ArmatNative.receiveGift)ArmatNative.receiveGift(id,website);state.giftId=id;state.onboarding=true;persist();refresh();},
   dismissOnboarding(){state.onboarding=false;if(native&&ArmatNative.dismissOnboarding)ArmatNative.dismissOnboarding();persist();refresh();},
@@ -36,6 +36,8 @@
  if(!native&&state.license)check(state.license).then(valid=>{verifiedLicense=valid;refresh();});
  if(!native)setInterval(refresh,20000);
  document.addEventListener('click',event=>{
+  const share=event.target.closest('#dedicateSong,#shareLink,#shareWa,#shareCard,#giftExport');
+  if(share&&!api.canDedicate()){event.preventDefault();event.stopImmediatePropagation();api.explain();return;}
   if(native||state.full)return;
   const restricted=event.target.closest('#localPick,#localQuick,#addBtn,#ytAdd,#ytPlaylist,#ytPlaylistRefresh,#shareLink,#shareWa,#shareCard,#giftExport,#addAlbum,#dedSave');
   if(restricted){event.preventDefault();event.stopImmediatePropagation();api.explain();}

@@ -15,7 +15,7 @@
  quickRow.className='quick-row';quickRow.append(entry);
  if(eqBtn&&suggestBtn){const stack=document.createElement('div');stack.className='eq-stack';stack.append(eqBtn,suggestBtn);quickRow.append(stack);}
  document.querySelector('.plinth-wrap').prepend(quickRow);
- entry.onclick=()=>{if(!access.get().full){openAccess();return;}if(!document.querySelector('#drawer').classList.contains('open'))document.querySelector('#gearBtn').click();document.querySelector('[data-settings="gift"]').click();document.getElementById('dedName').focus();};
+ entry.onclick=()=>{if(!access.canDedicate()){openAccess();return;}if(!document.querySelector('#drawer').classList.contains('open'))document.querySelector('#gearBtn').click();document.querySelector('[data-settings="gift"]').click();document.getElementById('dedName').focus();};
  const web=document.createElement('section');web.className='fld';web.dataset.settingsSection='advanced';web.innerHTML='<label>Web de descarga y actualizaciones</label><div id="siteEditor"><label for="websiteUrl">Dirección pública HTTPS</label><input id="websiteUrl" type="url" placeholder="https://tu-web/" /><button class="btn-line" id="websiteSave" type="button">Guardar dirección web</button></div><p class="note" id="websiteStatus" role="status"></p><button class="btn-line" id="installNativeUpdate" type="button" hidden>Instalar actualización descargada</button><p class="note">La web se actualiza al pausar la música. En Android, se comprueban y descargan las actualizaciones desde esta web; el sistema solicita confirmar la instalación.</p>';
  document.querySelector('.drawer-body').append(web);
  const credits=document.createElement('section');credits.className='fld';credits.dataset.settingsSection='advanced';credits.innerHTML='<label>Créditos y derechos</label><p class="app-credits">Hecho por Jorge Eduardo Garcia Bayona, con IA.</p><p class="app-credits">© 2026 Jorge Eduardo Garcia Bayona. Jacob_Vinilo. Los derechos de autor de las canciones pertenecen a sus respectivos compositores y artistas.</p><p class="app-credits">Código distribuido bajo GPL-3.0 o posterior; se conservan los derechos y licencias de las bibliotecas y recursos de sus respectivos titulares. El acceso de la aplicación no vende derechos sobre las canciones.</p>';
@@ -24,6 +24,7 @@
  const upgrade=document.createElement('button');upgrade.type='button';upgrade.className='btn-line';upgrade.textContent='Quitar límites · Pro por S/ 30';upgrade.onclick=openAccess;section.append(upgrade);
  function paint(){
   const info=access.get();upgrade.hidden=Boolean(info.pro);
+  document.body.classList.toggle('cannot-dedicate',!access.canDedicate());document.body.classList.toggle('gift-recipient',Boolean(info.giftId)&&!access.canDedicate());
   $('accessState').textContent=info.pro?(info.owner?'Edición de dueño · uso completo':'Reproductor activado (Pro)')
    :'Plan gratis (con publicidad): '+(info.songsToday ?? 0)+'/'+(info.songsLimit ?? 5)+' canciones hoy · '+(info.eqToday ?? 0)+'/'+(info.eqLimit ?? 3)+' usos del ecualizador';
   $('siteEditor').hidden=!info.full;$('websiteUrl').value=site||'';$('websiteStatus').textContent=site?'Web de Jacob_Vinilo: '+site:'Configura tu web pública para compartir dedicatorias.';
@@ -66,7 +67,7 @@
  $('websiteSave').onclick=()=>{try{const url=new URL($('websiteUrl').value.trim());if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash)throw 0;const value=url.href.replace(/\/+$/,'')+'/';if(native&&!ArmatNative.setWebsite(value))throw 0;site=value;if(!native)localStorage.setItem('jacobvinilo.website',site);paint();}catch{$('websiteStatus').textContent='Escribe la dirección HTTPS pública de tu web, sin parámetros.';}};
  $('installNativeUpdate').onclick=()=>ArmatNative.installUpdate();
  const showSections=()=>{const selected=document.querySelector('[data-settings][aria-selected="true"]')?.dataset.settings;for(const box of [section,web,credits])box.hidden=selected!=='advanced';};
- $('shareCard')?.addEventListener('click',event=>{event.stopImmediatePropagation();if(!access.get().full){openAccess();return;}$('shareWa').click();},true);
+ $('shareCard')?.addEventListener('click',event=>{event.stopImmediatePropagation();if(!access.canDedicate()){openAccess();return;}$('shareWa').click();},true);
  document.querySelectorAll('[data-settings]').forEach(button=>button.addEventListener('click',showSections));showSections();paint();
  // Ya no se abre el diálogo de compra solo. El plan gratis (con tope diario y publicidad) se usa
  // directo; quien quiera comprar lo hace desde "Dedicar una canción" o el aviso al llegar al tope.

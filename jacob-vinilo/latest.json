@@ -1,9 +1,9 @@
 {
-  "versionCode": 35,
-  "versionName": "2.33",
-  "apk": "Jacob_Vinilo-2.33.apk",
-  "sha256": "da031a16917916a02bf82d064ca66a0e65afe923cb5c0354ef44e188b4b87b54",
-  "bytes": 16334244,
+  "versionCode": 36,
+  "versionName": "2.34",
+  "apk": "Jacob_Vinilo-2.34.apk",
+  "sha256": "5b8fe67ca20c2db00c1cd390f7270aa4a0ca11246242b77fcc6cbdf17797f93b",
+  "bytes": 16338337,
   "signerSha256": "30477642029ceaee7b9184d6818b6f503b83c43c87b0b40a9fc38fbd9c9f8b31",
-  "notes": "Retira el reproductor de video y reduce un 20 % los textos ampliados, manteniendo contraste, audio, caché, fotos y chat."
+  "notes": "Corrige presets y sesiones del ecualizador; aviso temporal; destinatarios sin reenvío; LP con reflejos y sombras, sin franja blanca; madera predeterminada."
 }

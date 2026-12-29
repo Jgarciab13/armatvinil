@@ -163,6 +163,7 @@
  };
  $('giftVoiceClear').onclick=()=>{gift.voice=null;save();renderAssets().catch(showError);notice('Grabación quitada.');};
  async function createBundle(){
+  if(!window.JacobAccess?.canDedicate())throw new Error("La dedicatoria recibida no permite enviar regalos.");
   captureForm();const d=app.getDedication();if(!d.name||!d.message)throw new Error('Escribe para quién es y guarda una dedicatoria antes de compartir.');
   const photos=[],photoCaptions=[];for(const item of gift.photos){const blob=await get(item.id);if(blob){photos.push(await dataUrl(blob));photoCaptions.push(item.caption||'Un recuerdo para sonreír');}}
   const voice=gift.voice&&await get(gift.voice.id);

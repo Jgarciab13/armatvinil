@@ -1308,7 +1308,7 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
   ];
 
   let state = {
-    uiMode: "dark",
+    uiMode: "classic",
     orientationMode: "auto",
     theme: "vinyl",
     videoOnDisc: false,
@@ -1335,6 +1335,7 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
         if (p && p.tracks && p.tracks.length) state = Object.assign(state, p);
       }
     } catch (e) {}
+    if(!localStorage.getItem("jacobvinilo.wood-default.v234")){state.uiMode="classic";localStorage.setItem("jacobvinilo.wood-default.v234","1");}
     // enlace personalizado
     const m = location.hash.match(/^#c=(.+)$/);
     if (m) {
@@ -2065,7 +2066,7 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
 
   const displayPreference = window.matchMedia("(prefers-color-scheme: dark)");
   function applyDisplayMode() {
-    const mode = ["dark","light","system","classic"].includes(state.uiMode) ? state.uiMode : "dark";
+    const mode = ["dark","light","system","classic"].includes(state.uiMode) ? state.uiMode : "classic";
     const dark = mode === "dark" || (mode === "system" && displayPreference.matches);
     document.body.classList.toggle("mode-dark",dark);
     document.body.classList.toggle("mode-classic",mode==="classic");
@@ -2240,6 +2241,7 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
   }
 
   async function buildLink() {
+    if(!window.JacobAccess?.canDedicate())throw new Error("Tu dedicatoria recibida no permite enviar regalos. Activa Pro para dedicar tus canciones.");
     const payload=packShare();Object.assign(payload,await window.JacobGift.shareMedia());
     if(window.JacobChat){const chat=await window.JacobChat.prepareForGift();if(chat)payload.chat=chat;}
     return (await import('./share-links.js')).createDedicationLink(payload);
@@ -2390,16 +2392,25 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
     try { localStorage.setItem("armatvinil.eq", JSON.stringify(eqUser)); } catch(e) {}
     syncCurve();
   }
+  let eqNoticeTimer;
+  function showEqLimit(){
+    let notice=document.getElementById('eqLimitNotice');
+    if(!notice){notice=document.createElement('div');notice.id='eqLimitNotice';notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');document.body.append(notice);}
+    clearTimeout(eqNoticeTimer);notice.textContent='Terminaste tus 3 usos gratis del ecualizador de hoy. Vuelve mañana o elige Pro.';notice.hidden=false;
+    eqNoticeTimer=setTimeout(()=>{notice.hidden=true;notice.textContent='';},4000);
+  }
   function beginEqUse(){
+    if(document.getElementById('eqDialog').open)return true;
     if(!NATIVE)return true;
-    if(ArmatNative.canOpenEq&&!ArmatNative.canOpenEq()){jvToast("Terminaste tus 3 usos gratis del ecualizador de hoy. Vuelve mañana o elige Pro.");return false;}
+    if(ArmatNative.canOpenEq&&!ArmatNative.canOpenEq()){showEqLimit();return false;}
     ArmatNative.registerEqOpen?.();window.JacobAccess?.refresh?.();return true;
   }
   function applyPreset(name) {
     if(!beginEqUse())return;
     const f=PRESETS[name]; if(!f) return;
-    for(let i=0;i<EQ_N;i++) eqUser[i]=eqVal[i]=eqTgt[i]=clampEq(f(i));
-    saveEq();
+    for(let i=0;i<EQ_N;i++) eqSet(i,clampEq(f(i)));
+    saveEq();syncEqSliders();
+    document.querySelectorAll('.eq-presets button').forEach(button=>{const selected=button.dataset.preset===name;button.classList.toggle('on',selected);button.setAttribute('aria-pressed',String(selected));});
   }
   document.querySelectorAll(".eq-presets button").forEach(b => b.addEventListener("click", () => applyPreset(b.dataset.preset)));
   const eqIndexAt = x => { const r=eqWrap.getBoundingClientRect(); return Math.max(0,Math.min(EQ_N-1,Math.floor((x-r.left)/r.width*EQ_N))); };

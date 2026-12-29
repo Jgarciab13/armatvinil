@@ -2,6 +2,7 @@ import {purchaseRpc} from './commerce-api.js';
 import {sealDedication,openDedication} from './dedication-media.js';
 const SITE='https://jgarciab13.github.io/armatvinil/jacob-vinilo/';
 export async function createDedicationLink(payload){
+ if(!window.JacobAccess?.canDedicate())throw new Error("La dedicatoria recibida no permite enviar regalos.");
  if(!navigator.onLine)throw new Error('Conecta internet para enviar la canción y las fotos.');
  const device=window.JacobAccess?.get().device;if(!/^[a-f0-9]{32}$/.test(device||''))throw new Error('Vuelve a abrir la app para compartir.');
  const serialized=JSON.stringify(payload),digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(serialized))),v=>v.toString(16).padStart(2,'0')).join('');

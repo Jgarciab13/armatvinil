@@ -23,3 +23,15 @@ body .q-item{background:#faf9f3;border:1px solid #b9c2b6;margin:8px 0;padding:12
 body.mode-dark .q-item{background:#242e29;border-color:#64776b}body.mode-dark .q-item .q-name{color:#fff9e9!important}body.mode-dark .q-item .q-art{color:#dedfcf!important}body.mode-dark .q-item.active{background:#354c3d}
 body.mode-classic .q-item{background:#291e15ee;border-color:#ab8b58}body.mode-classic .q-item .q-name{color:#fff5da!important}body.mode-classic .q-item .q-art{color:#e6d5b9!important}body.mode-classic .q-item.active{background:#503b24}
 @media(prefers-reduced-motion:reduce){.memory-photo{transition:none}}
+
+/* LP: borde oscuro, surcos finos, reflejos y sombra sobre la mesa. */
+body .vinyl{border:0;box-shadow:inset 0 0 0 1px #080908,inset 0 0 8px 2px #0009}
+body .gloss{background:radial-gradient(ellipse at 28% 18%,#fff3 0%,#fff0 43%),conic-gradient(from 205deg,#fff0 0deg,#ffffff29 19deg,#fff0 48deg,#fff0 177deg,#ffffff20 197deg,#fff0 222deg);mix-blend-mode:screen}
+body .vinyl:after{content:'';position:absolute;inset:1%;border-radius:50%;pointer-events:none;background:repeating-radial-gradient(circle,#ffffff06 0 .45px,#0000 .7px 2.1px);box-shadow:inset 0 1px 2px #fff1}
+.cannot-dedicate :is(#shareLink,#shareWa,#shareCard,#giftExport),.gift-recipient #dedicateSong{display:none!important}
+.gift-recipient .quick-row .eq-stack{flex-basis:100%}
+#eqLimitNotice{position:fixed;z-index:12000;left:50%;top:24%;transform:translateX(-50%);width:min(90vw,380px);padding:14px 18px;border:1px solid #b89b65;border-radius:12px;background:#30251bf5;color:#fff0d1;font:14px/1.55 system-ui;box-shadow:0 8px 28px #0009;pointer-events:none}
+#eqLimitNotice[hidden]{display:none!important}
+body .eq-presets button.on{background:#f3d8a4!important;color:#241a0d!important;box-shadow:inset 0 0 0 1px #c5a66e}
+
+body .deck:before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:9px 17px 13px -7px #000c,19px 29px 28px -9px #0009;pointer-events:none}

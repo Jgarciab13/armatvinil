@@ -296,6 +296,36 @@
   body.pal-img .plinth{background:linear-gradient(160deg,var(--panel,#3a2a1c),var(--bg,#1a1210))}
   body.pal-img .plinth::before{opacity:.12}
   body.pal-img .transport{background:linear-gradient(0deg,var(--panel,#221712),transparent)}
+
+  /* Skin opcional R Accesorios: acero cepillado, fibra de carbono y brillo azul. */
+  body.theme-r-accesorios{
+    --ink:#07101a; --brass:#dce7f0; --cream:#eef5fb; --muted:#b7c6d3;
+    background:#08131e url("skin-r-accesorios-bg.png") center/cover fixed no-repeat;
+    color:var(--cream);
+  }
+  body.theme-r-accesorios::after{background:radial-gradient(125% 95% at 50% 40%,rgba(0,13,26,0) 25%,rgba(0,5,12,.62) 100%)}
+  body.theme-r-accesorios .bar{background:linear-gradient(180deg,rgba(5,13,22,.96),rgba(8,22,34,.82));border-bottom-color:#56718a;box-shadow:0 1px 0 #83d8ff55}
+  body.theme-r-accesorios .brand::after{content:"";display:block;width:90px;height:25px;background:url("skin-r-accesorios-badge.png") center/contain no-repeat;filter:drop-shadow(0 2px 3px #000)}
+  body.theme-r-accesorios .mark{color:#f5f8fb;text-shadow:0 1px 2px #000}
+  body.theme-r-accesorios .mark em{color:#d8e5ef}
+  body.theme-r-accesorios .tag{color:#b9cde0}
+  body.theme-r-accesorios .plinth{
+    background:linear-gradient(135deg,#1b2b38aa,#07131eee),url("skin-r-accesorios-carbon.png") center/cover;
+    border:2px solid #aebdca;box-shadow:inset 0 0 0 2px #314a5c,inset 0 0 26px #000b,0 0 0 1px #e5f5ff66,0 20px 50px #000c,0 0 28px #43c7ff33;
+  }
+  body.theme-r-accesorios .plinth::before{background:url("skin-r-accesorios-carbon.png") center/cover;opacity:.28;mix-blend-mode:screen}
+  body.theme-r-accesorios .plinth::after{border-color:#c4d0d955;box-shadow:inset 0 0 0 1px #f5fbff55,inset 0 0 24px #0008}
+  body.theme-r-accesorios .vinyl{box-shadow:0 18px 40px #000c,inset 0 0 0 1px #eef8ff66,inset 0 0 60px #000f,0 0 0 5px #aebbc5,0 0 0 8px #23394a}
+  body.theme-r-accesorios .gloss{background:radial-gradient(circle at 28% 20%,#fff5 0,#fff0 28%),conic-gradient(from 205deg,#fff0 0deg,#7ddcff45 18deg,#fff0 44deg,#fff0 168deg,#d9f3ff35 193deg,#fff0 220deg)}
+  body.theme-r-accesorios .plate{color:#e8f2fa;text-shadow:0 1px 2px #000}
+  body.theme-r-accesorios .side{background:linear-gradient(180deg,#172735e8,#07111ceF);box-shadow:inset 0 0 0 1px #91b1c633,0 26px 54px -26px #000f}
+  body.theme-r-accesorios .btn-line.solid,.theme-r-accesorios .q-row{border-color:#aab9c5;background:linear-gradient(180deg,#e4e8eb,#8f9aa2);color:#101923;text-shadow:0 1px #fff8;box-shadow:inset 0 0 0 2px #3a4d5b,0 0 12px #55cfff30}
+  body.theme-r-accesorios .btn-line.solid:hover{background:linear-gradient(180deg,#f4f7f8,#aebbc4);box-shadow:0 0 18px #55cfff88}
+  body.theme-r-accesorios .memory-desk{background:linear-gradient(135deg,#152632e8,#07121de8),url("skin-r-accesorios-carbon.png") center/cover;border-color:#aabac5;box-shadow:inset 0 0 0 2px #354b5b,0 15px 34px #000b,0 0 18px #55cfff22}
+  body.theme-r-accesorios .desk-tools button{background:linear-gradient(#f0f3f5,#919ca4);color:#17222c;border-color:#2c3f4d;text-shadow:0 1px #fff8}
+  body.theme-r-accesorios .desk-tools span{color:#eaf3fa}
+  body.theme-r-accesorios .install-btn,.theme-r-accesorios .gear{border-color:#a9bfd1;color:#eef7ff;background:#6c9bb622}
+  body.theme-r-accesorios .install-btn:hover,.theme-r-accesorios .gear:hover{background:#7edcff44;border-color:#d8f4ff}
   /* ───── panel derecho ───── */
   .side{
     display:flex; flex-direction:column; min-height:0; gap:12px;
@@ -1110,6 +1140,7 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
         <button type="button" data-theme="mp3"><img src="skin-mp3.svg" alt="" />MP3</button>
         <button type="button" data-theme="discman"><img src="skin-discman.svg" alt="" />Discman</button>
         <button type="button" data-theme="cassette"><img src="skin-walkman.svg" alt="" />Walkman</button>
+        <button type="button" data-theme="r-accesorios"><img src="skin-r-accesorios-preview.png" alt="" />R Accesorios</button>
       </div>
     </div>
 
@@ -1819,7 +1850,7 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
 
   function applyLayout() {
     document.body.classList.remove("video-on-disc");
-    for(const name of ["cassette","radio","mp3","discman"])document.body.classList.toggle("theme-"+name,state.theme===name);
+    for(const name of ["cassette","radio","mp3","discman","r-accesorios"])document.body.classList.toggle("theme-"+name,state.theme===name);
     el.monitor.classList.remove("is-empty");
     const slot = videoSlot();
     const host = slot.querySelector(".yt-host");
@@ -2068,7 +2099,7 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
   /* ══════════════ personalización ══════════════ */
   function applyTheme() {
     applyDisplayMode();
-    for(const name of ["cassette","radio","mp3","discman"])document.body.classList.toggle("theme-"+name,state.theme===name);
+    for(const name of ["cassette","radio","mp3","discman","r-accesorios"])document.body.classList.toggle("theme-"+name,state.theme===name);
     document.querySelectorAll("#themeSeg button").forEach((b) => {
       b.classList.toggle("on", b.dataset.theme === state.theme);
       b.setAttribute("aria-pressed",String(b.dataset.theme===state.theme));
@@ -2296,7 +2327,7 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
         state.tracks.push({id,title:String(payload.s?.title||"Canción de tu invitación").slice(0,300),artist:String(payload.s?.artist||"").slice(0,200),album:"Invitaciones"});
         if(!state.albums.includes("Invitaciones"))state.albums.push("Invitaciones");
       }
-      if(["vinyl","radio","mp3","discman","cassette"].includes(payload.t))state.theme=payload.t;
+      if(["vinyl","radio","mp3","discman","cassette","r-accesorios"].includes(payload.t))state.theme=payload.t;
       if(["dark","light","system","classic"].includes(payload.m))state.uiMode=payload.m;
       applyTheme();applyLayout();fillDedicationForm();renderAlbumSelect();renderQueue();syncGiftQuick();saveState();
       filterAlbum='todos';renderAlbumSelect();select(state.tracks.findIndex(t=>t.id===id),true);

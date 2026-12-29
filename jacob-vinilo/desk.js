@@ -14,20 +14,16 @@
  function changed(){if(performance.now()-lastSaved>1000)remember();else{clearTimeout(saveTimer);saveTimer=setTimeout(remember,450);}}
  function layout(){const gap=14,fw=Math.max(...cards.map(c=>footprint(c).w)),fh=Math.max(...cards.map(c=>footprint(c).h)),cols=Math.max(1,Math.min(cards.length,Math.floor((area.clientWidth-16+gap)/(fw+gap)))),rows=Math.ceil(cards.length/cols);return {cols,rows,fw,fh,gap};}
  /* La mesa tiene un tamaño fijo (ver CSS); las fotos pueden montarse entre sí dentro de ese espacio.
-    Ordenar (automático al llegar una foto nueva, o manual con el botón) no las teletransporta: cada
-    foto recibe un destino y cae/se desliza hasta su lugar con la misma física de gravedad y fricción
-    que usa el resto de la mesa (ver stepPhysics), incluso mientras se está "montando". */
+    Las fotos solo cambian de lugar cuando el usuario las arrastra con el dedo o pulsa «Ordenar fotos».
+    No hay deslizamiento automático ni movimiento por inclinación del teléfono. */
  function arrange(){
   if(!area||!cards.length)return;const {cols,fw,fh,gap}=layout();
   cards.forEach((card,i)=>{const id=card.dataset.photo,l=limits(card),row=Math.floor(i/cols),col=i%cols,inRow=Math.min(cols,cards.length-row*cols);
    const target={x:clamp((col-(inRow-1)/2)*(fw+gap)/2/l.x,-1,1),y:clamp((row-.5)*(fh+gap)/2/l.y,-1,1),angle:[-6,5,-3,7,-5,3][i%6]};
-   if(!positions[id]){
-    positions[id]={x:clamp(target.x+(Math.random()*.5-.25),-1,1),y:-1,angle:Math.random()*360-180};
-    velocities[id]={x:(Math.random()*2-1)*30,y:40};
-   }else if(!velocities[id])velocities[id]={x:0,y:0};
-   targets[id]=target;bring(card);paint(card);
+   positions[id]={x:target.x,y:target.y,angle:target.angle};
+   velocities[id]={x:0,y:0};delete targets[id];bring(card);paint(card);
   });
-  wake();
+  remember();
  }
  function stepPhysics(now){
   raf=0;if(!cards.length){return;}
@@ -64,7 +60,11 @@
   if(portraitQuery.matches)y=0;
   tiltAccel={x:x*GRAVITY,y:y*GRAVITY};if(!motion)return;lastTilt=performance.now();wake();
  }
- function syncMotion(){const enabled=latest.motion!==false&&cards.length>0&&!reduced.matches;if(motion===Boolean(enabled))return;motion=Boolean(enabled);if(!motion)tiltAccel={x:0,y:0};else wake();if(window.ArmatNative?.deskMotion)ArmatNative.deskMotion(motion);}
+ function syncMotion(){
+  /* El movimiento automático queda desactivado: la interacción es únicamente táctil. */
+  if(motion){motion=false;tiltAccel={x:0,y:0};}
+  if(window.ArmatNative?.deskMotion)ArmatNative.deskMotion(false);
+ }
  async function requestMotion(){if(window.ArmatNative?.deskMotion)return true;try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')return await DeviceOrientationEvent.requestPermission()==='granted';return true;}catch{return false;}}
  window.addEventListener('deviceorientation',e=>{if(!window.ArmatNative?.deskMotion&&e.gamma!==null&&e.beta!==null)tilt(e.gamma/30,(e.beta-70)/75);});reduced.addEventListener('change',syncMotion);document.addEventListener('visibilitychange',()=>{if(document.hidden)remember();});window.addEventListener('pagehide',remember);
  function dismiss(){viewer.hidden=true;image.removeAttribute('src');caption.textContent='';focus?.focus();}
@@ -81,17 +81,14 @@
      positions[photo.id]={...drag.start,x:clamp(drag.start.x+dx/l.x,-1,1),y:clamp(drag.start.y+dy/l.y,-1,1)};paint(card);
      const now=performance.now(),dt=Math.max(.001,(now-last.t)/1000);velocities[photo.id]={x:(e.clientX-last.x)/dt*2.2,y:(e.clientY-last.y)/dt*2.2};last={x:e.clientX,y:e.clientY,t:now};
     };
-    card.onpointerup=()=>{if(moved){changed();wake();}drag=null;dragId=null;};card.onpointercancel=()=>{drag=null;dragId=null;};
+    card.onpointerup=()=>{if(moved){velocities[photo.id]={x:0,y:0};changed();}drag=null;dragId=null;};card.onpointercancel=()=>{velocities[photo.id]={x:0,y:0};drag=null;dragId=null;};
     card.onclick=()=>{if(moved){moved=false;return;}showPhoto(photo.src,card,photo.caption);};
    });
   }
   const d=info.dedication||{};if(info.show!==false&&d.message){const letter=document.createElement('article');letter.className='desk-letter';const title=document.createElement('strong');title.textContent=d.name?'Para ti, '+d.name:'Para ti';const text=document.createElement('p');text.textContent=d.message;const signature=document.createElement('footer');signature.textContent=info.sender?'Con cariño, '+info.sender:'Con cariño';const hide=document.createElement('button');hide.type='button';hide.className='desk-hide';hide.textContent='×';hide.setAttribute('aria-label','Quitar dedicatoria de la mesa');hide.onclick=()=>window.JacobGift?.setDeskDedication(false);letter.append(title,text,signature,hide);desk.append(letter);}
   desk.hidden=!desk.children.length;
-  /* Las fotos nuevas (sin posición guardada) siempre caen/se deslizan a su sitio con física real.
-     Las que ya tenías colocadas a mano se respetan (no se "reordenan" solas en cada apertura),
-     pero el motor de física arranca igual (ver syncMotion más abajo), así que responden al
-     inclinar el celular y al arrastrarlas desde el primer instante. */
-  if(cards.length){if(cards.some(c=>!positions[c.dataset.photo]))arrange();else cards.forEach(paint);}
+  /* Las fotos nuevas aparecen desordenadas y quietas; solo «Ordenar fotos» las acomoda. */
+  if(cards.length){cards.forEach(card=>{const id=card.dataset.photo;if(!positions[id])positions[id]={x:clamp(Math.random()*1.6-.8,-1,1),y:clamp(Math.random()*1.6-.8,-1,1),angle:Math.random()*36-18};velocities[id]={x:0,y:0};paint(card);});}
   syncMotion();
  }
  window.addEventListener('resize',()=>{if(area)cards.forEach(paint);});

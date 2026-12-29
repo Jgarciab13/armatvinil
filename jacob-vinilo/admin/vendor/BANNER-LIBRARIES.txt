@@ -1,0 +1,18 @@
+BANNER IMAGE CONVERSION
+
+heic-to 1.6.7 (CSP build), hoppergee/heic-to
+https://github.com/hoppergee/heic-to/tree/v1.6.7
+https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/csp/heic-to.js
+LGPL-3.0; see heic-to-LICENSE.txt. Includes libheif decoder built without unsafe-eval. Corresponding source and build instructions: https://github.com/hoppergee/heic-to
+
+UTIF 3.1.0, Photopea
+https://github.com/photopea/UTIF.js
+https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js
+MIT; see UTIF-LICENSE.txt.
+
+pako 1.0.11
+https://github.com/nodeca/pako/tree/1.0.11
+https://cdn.jsdelivr.net/npm/pako@1.0.11/dist/pako.min.js
+MIT/Zlib; see pako-LICENSE.txt.
+
+Libraries are hosted with the administrator. Selecting a file converts it locally; only saving uploads the converted JPEG.

@@ -136,34 +136,40 @@ body.theme-gcr-corredores .stage {
 }
 
 body.theme-gcr-corredores .quick-row {
-  gap: 10px !important;
-  margin: 0 0 10px !important;
+  gap: 7px !important;
+  margin: 0 0 8px !important;
 }
 
 body.theme-gcr-corredores #dedicateSong,
 body.theme-gcr-corredores .quick-row .dedication-entry {
+  min-height: 64px !important;
+  padding: 8px 10px !important;
+  font-size: 12px !important;
   background: linear-gradient(145deg, rgba(12, 56, 106, 0.92), rgba(5, 29, 59, 0.96)) !important;
   color: #ffffff !important;
   border: 2px solid #e6b635 !important;
-  border-radius: 14px !important;
+  border-radius: 12px !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 0 16px rgba(230, 182, 53, 0.28),
-    0 6px 16px rgba(0, 0, 0, 0.55) !important;
+    0 0 14px rgba(230, 182, 53, 0.28),
+    0 5px 12px rgba(0, 0, 0, 0.55) !important;
   font-weight: 700 !important;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75) !important;
 }
 
 body.theme-gcr-corredores #eqOpenBtn,
 body.theme-gcr-corredores #suggestOpenBtn {
+  min-height: 29px !important;
+  padding: 5px 10px !important;
+  font-size: 11.5px !important;
   background: linear-gradient(90deg, rgba(10, 51, 96, 0.94), rgba(19, 77, 134, 0.92), rgba(8, 42, 82, 0.95)) !important;
   color: #ffffff !important;
   border: 1.5px solid #e6b635 !important;
-  border-radius: 11px !important;
+  border-radius: 10px !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 0 12px rgba(87, 199, 255, 0.22),
-    0 4px 12px rgba(0, 0, 0, 0.5) !important;
+    0 0 10px rgba(87, 199, 255, 0.22),
+    0 4px 10px rgba(0, 0, 0, 0.5) !important;
   font-weight: 700 !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
@@ -503,6 +509,37 @@ body.theme-gcr-corredores #themeSeg.skin-gallery button {
   color: #ffffff !important;
   border: 1.5px solid rgba(230, 182, 53, 0.55) !important;
   font-weight: 600 !important;
+}
+
+body.theme-gcr-corredores .suggest-album-picker {
+  background: rgba(4, 24, 50, 0.85) !important;
+  border: 1.5px solid #e6b635 !important;
+}
+
+body.theme-gcr-corredores .suggest-album-btn {
+  background: #041933 !important;
+  color: #ffffff !important;
+  border: 1.5px solid #e6b635 !important;
+}
+
+body.theme-gcr-corredores .suggest-album-menu {
+  background: linear-gradient(180deg, #0a3260, #041933) !important;
+  border: 2px solid #f0c446 !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.82), 0 0 16px rgba(240, 196, 70, 0.3) !important;
+}
+
+body.theme-gcr-corredores .suggest-album-opt {
+  color: #ffffff !important;
+}
+
+body.theme-gcr-corredores .suggest-album-opt.on {
+  background: linear-gradient(90deg, rgba(230, 182, 53, 0.28), rgba(21, 79, 138, 0.9)) !important;
+  border-color: #f0c446 !important;
+  color: #ffe07d !important;
+}
+
+body.theme-gcr-corredores .suggest-album-opt.on i {
+  color: #f0c446 !important;
 }
 
 body.theme-gcr-corredores .drawer .seg button.on,

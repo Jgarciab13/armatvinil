@@ -151,6 +151,10 @@ ${cls} .app-dialog p,${cls} .app-dialog label,${cls} .app-dialog .eq-help,${cls}
 ${cls} .app-dialog input,${cls} .app-dialog select,${cls} .drawer input[type="text"],${cls} .drawer textarea,${cls} .drawer select{background:${bg}!important;color:${text}!important;border:1.5px solid ${accent}!important}
 ${cls} .app-dialog .btn-line,${cls} .drawer .btn-line,${cls} .drawer .local-shortcut,${cls} .settings-tabs button[aria-selected="true"]{background:${btnBg}!important;color:${btnText}!important;border:1.5px solid ${accent}!important;font-weight:700!important}
 ${cls} .app-dialog .suggest-genres button,${cls} .app-dialog .suggest-song-row,${cls} #themeSeg.skin-gallery button{background:${panel}!important;color:${text}!important;border:1.5px solid ${accent}88!important}
+${cls} .suggest-album-picker,${cls} .suggest-album-btn{background:${bg}!important;color:${text}!important;border:1.5px solid ${accent}!important}
+${cls} .suggest-album-menu{background:linear-gradient(180deg,${panel},${bg})!important;border:2px solid ${accent}!important}
+${cls} .suggest-album-opt{color:${text}!important}
+${cls} .suggest-album-opt.on{background:${panel}!important;border-color:${accent}!important;color:${accent}!important}
 ${cls} #adBanner{background:${bg}f5!important;border-top:1.5px solid ${accent}!important}
 ${cls} #adBanner .ad-text,${cls} #adBannerCaption{color:${text}!important}
 ${cls} #adBanner .ad-tag{color:${accent}!important}

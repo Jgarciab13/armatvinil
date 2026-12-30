@@ -372,10 +372,10 @@
   .eq-help{margin:5px 0;font-size:11px;line-height:1.5;color:var(--muted,#c8b99f)}
   .eq-open{width:100%; display:flex; align-items:center; justify-content:center; gap:7px}
   .eq-open svg{width:14px; height:14px; flex:none}
-  .quick-row{display:flex; gap:12px; align-items:stretch; margin:0 0 14px}
-  .quick-row .dedication-entry{flex:1 1 38%; width:auto; margin:0; display:flex; align-items:center; justify-content:center; text-align:center}
-  .quick-row .eq-stack{flex:1 1 58%; display:flex; flex-direction:column; gap:8px; min-width:0}
-  .quick-row .eq-stack .eq-open{margin:0}
+  .quick-row{display:flex; gap:8px; align-items:stretch; margin:0 0 9px}
+  .quick-row .dedication-entry{flex:1 1 38%; width:auto; margin:0; padding:8px 10px; min-height:62px; display:flex; align-items:center; justify-content:center; text-align:center}
+  .quick-row .eq-stack{flex:1 1 58%; display:flex; flex-direction:column; gap:5px; min-width:0}
+  .quick-row .eq-stack .eq-open{margin:0; padding:6px 10px; min-height:28px}
   .eq-dialog .eq{padding:0}
   .eq-sliders{display:grid;gap:10px;margin-bottom:14px}
   .eq-band-row{display:grid;grid-template-columns:62px 1fr 48px;align-items:center;gap:10px;font-size:12px}
@@ -397,6 +397,20 @@
   .suggest-song-add{flex:none;color:var(--brass);font-size:11px;letter-spacing:.03em;white-space:nowrap}
   .suggest-song-row.added{opacity:.6}
   .suggest-song-row.added .suggest-song-add{color:#7bc67e}
+  #suggestStatus{font-size:18px !important;line-height:1.35 !important;font-weight:700 !important;margin:10px 0 !important}
+  #suggestResultsTitle{font-size:17.5px !important;line-height:1.3 !important;font-weight:700 !important;margin:10px 0 8px !important}
+  .suggest-album-picker{position:relative;display:grid;gap:8px;margin:8px 0 10px;padding:10px;border:1px solid rgba(195,161,99,.42);border-radius:10px;background:rgba(0,0,0,.24);box-sizing:border-box;width:100%}
+  .suggest-album-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;width:100%}
+  .suggest-album-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid rgba(195,161,99,.48);background:rgba(0,0,0,.32);color:var(--cream);font:600 13.5px/1.2 system-ui,sans-serif;text-align:left;cursor:pointer}
+  .suggest-album-btn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .suggest-album-picker .btn-line{white-space:nowrap;flex:none;padding:9px 10px !important;font-size:11.5px !important}
+  .suggest-album-menu{display:flex;flex-direction:column;gap:4px;max-height:210px;overflow-y:auto;padding:8px;border-radius:10px;border:1.5px solid var(--brass);background:rgba(16,12,9,.98);box-shadow:0 14px 32px rgba(0,0,0,.78);margin-top:2px}
+  .suggest-album-menu[hidden]{display:none !important}
+  .suggest-album-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 12px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--cream);font:600 14px/1.25 system-ui,sans-serif;text-align:left;cursor:pointer}
+  .suggest-album-opt:hover{background:rgba(255,255,255,.08)}
+  .suggest-album-opt.on{background:rgba(195,161,99,.22);border-color:var(--brass)}
+  .suggest-album-opt i{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;flex:none;display:grid;place-items:center;font-style:normal}
+  .suggest-album-opt.on i::after{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
   .local-shortcut{border:1px solid rgba(195,161,99,.4);border-radius:4px;background:transparent;color:var(--cream);padding:7px 10px;cursor:pointer}
   body.local-audio .monitor{display:none}
   @media(max-width:400px){.eq-tag{flex-wrap:wrap}.eq-presets{flex-wrap:wrap}.eq-band input{width:23px}}
@@ -955,13 +969,15 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
           </g>
         </g>
         <g class="r-acc-arm-g" fill="none" stroke-linecap="round">
-          <path d="M82 11 L57.5 55.2 C54.2 60.8 50.8 63.6 45.2 65.1" stroke="#2b353e" stroke-width="1.95"/>
-          <path d="M82 11 L57.5 55.2 C54.2 60.8 50.8 63.6 45.2 65.1" stroke="url(#rAccChrome)" stroke-width="1.42"/>
-          <path d="M81.5 11.4 L57.0 54.9 C53.8 60.4 50.5 63.1 45.3 64.6" stroke="#ffffff" stroke-width="0.38" opacity=".9"/>
-          <g transform="translate(45.2 65.1) rotate(-14)">
-            <rect x="-6.4" y="-2.25" width="6.9" height="4.5" rx="0.65" fill="url(#rAccHead)" stroke="#5f6b75" stroke-width="0.24"/>
-            <rect x="-5.4" y="-1.5" width="2.2" height="3.0" rx="0.25" fill="#161a1e" stroke="none"/>
-            <path d="M-2.2 2.25 L-0.4 4.1" stroke="#c8d3dc" stroke-width="0.45"/>
+          <path d="M86 6.5 L86 63.5 C86 72 83.2 77.2 76.4 80.2" stroke="#24303a" stroke-width="2.1"/>
+          <path d="M86 6.5 L86 63.5 C86 72 83.2 77.2 76.4 80.2" stroke="url(#rAccChrome)" stroke-width="1.5"/>
+          <path d="M85.45 8 L85.45 63.5 C85.45 71.5 82.6 76.7 76.1 79.6" stroke="#ffffff" stroke-width="0.42" opacity=".92"/>
+          <g transform="translate(76.4 80.2) rotate(-24)">
+            <rect x="-3.4" y="-2.1" width="7.9" height="4.2" rx="0.7" fill="url(#rAccHead)" stroke="#9eb0be" stroke-width="0.26"/>
+            <rect x="1.5" y="-1.4" width="1.5" height="2.8" rx="0.3" fill="#2c3742" stroke="none"/>
+            <circle cx="4.2" cy="-0.6" r="0.34" fill="#38b6ff" stroke="none"/>
+            <circle cx="4.2" cy="0.7" r="0.34" fill="#d8e6f0" stroke="none"/>
+            <path d="M4.8 1.1 L5.9 2.5" stroke="#eef6fc" stroke-width="0.38"/>
           </g>
         </g>
       </svg>
@@ -1289,13 +1305,16 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
   <p id="suggestStatus" role="status" class="eq-help"></p>
 
   <div id="suggestResultsWrap" hidden>
-    <div class="suggest-album-picker" style="display:grid;gap:6px;margin:8px 0 10px;padding:10px;border:1px solid rgba(195,161,99,.38);border-radius:8px;background:rgba(0,0,0,.22)">
-      <label for="suggestAlbumTarget" style="font-size:12px;font-weight:700">Guardar en el álbum:</label>
-      <div style="display:flex;gap:8px;align-items:center">
-        <select id="suggestAlbumTarget" aria-label="Elegir álbum donde guardar" style="flex:1;min-width:0;padding:8px 10px;border-radius:6px;font-size:13px"></select>
+    <div class="suggest-album-picker">
+      <label for="suggestAlbumBtn" style="font-size:12px;font-weight:700">Guardar en el álbum:</label>
+      <div class="suggest-album-row">
+        <button type="button" id="suggestAlbumBtn" class="suggest-album-btn" aria-haspopup="listbox" aria-expanded="false">
+          <span id="suggestAlbumLabel">Mixtape</span><b>▾</b>
+        </button>
         <button type="button" class="btn-line" id="suggestNewAlbumToggle">+ Crear álbum</button>
       </div>
-      <input type="text" id="suggestNewAlbumName" placeholder="Escribe el nombre del nuevo álbum…" maxlength="80" autocomplete="off" hidden style="padding:8px 10px;border-radius:6px;font-size:13px" />
+      <div id="suggestAlbumMenu" class="suggest-album-menu" role="listbox" aria-label="Elegir álbum" hidden></div>
+      <input type="text" id="suggestNewAlbumName" placeholder="Nombre del nuevo álbum…" maxlength="80" autocomplete="off" hidden />
     </div>
     <h3 class="suggest-h3" id="suggestResultsTitle">Canciones</h3>
     <div class="suggest-songs" id="suggestResults"></div>
@@ -1549,14 +1568,18 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
   }
   const armProgress = (d) => (d - ARM_MIN) / (ARM_MAX - ARM_MIN);
 
-  let lastArmDeg = 0, lastArmTime = 0;
+  let lastArmDeg = 0, lastArmTime = 0, armStartDeg = 0, armPeakVel = 0, armLastVel = 0;
+  const NON_VINYL_SKINS = ["radio", "cassette", "mp3", "discman"];
 
   el.plinth.addEventListener("pointerdown", (ev) => {
-    if (state.theme !== "vinyl") return;
+    if (NON_VINYL_SKINS.includes(state.theme)) return;
     if (ev.target.closest && ev.target.closest("button, input, select, a, .err")) return;
     if (ev.button !== undefined && ev.button !== 0) return;
     initAudio();
     armDrag = true; armMoved = false;
+    const deg = armAngleAt(ev);
+    armStartDeg = deg; lastArmDeg = deg; lastArmTime = performance.now();
+    armPeakVel = 0; armLastVel = 0;
     el.plinth.classList.add("dragging");
     try { el.plinth.setPointerCapture(ev.pointerId); } catch (e) {}
     ev.preventDefault();
@@ -1567,7 +1590,10 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
     const deg = armAngleAt(ev);
     const now = performance.now();
     const dt = Math.max(8, now - lastArmTime);
-    const speed = Math.abs(deg - lastArmDeg) / dt;      // grados por ms
+    const signedVel = (deg - lastArmDeg) / dt;          // + hacia adentro, - hacia afuera (grados/ms)
+    const speed = Math.abs(signedVel);
+    if (speed > Math.abs(armPeakVel)) armPeakVel = signedVel;
+    armLastVel = signedVel;
     lastArmDeg = deg; lastArmTime = now;
 
     // veloz → rayado; lento → silencio
@@ -1588,8 +1614,18 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
     armDrag = false;
     el.plinth.classList.remove("dragging");
     try { el.plinth.releasePointerCapture(ev.pointerId); } catch (e) {}
-    if (!armMoved || !duration) return;
-    const p = armProgress(armAngleAt(ev));
+    if (!armMoved) return;
+    const finalDeg = armAngleAt(ev);
+    const deltaDeg = finalDeg - armStartDeg;
+    // Movimiento fuerte con la aguja: hacia adentro → siguiente canción; hacia afuera → canción anterior
+    const strongFlick = (Math.abs(armPeakVel) > 0.155 && Math.abs(deltaDeg) >= 7) || (Math.abs(armLastVel) > 0.135 && Math.abs(deltaDeg) >= 5);
+    if (strongFlick) {
+      scratch(1);
+      stepTrack(deltaDeg > 0 ? 1 : -1);
+      return;
+    }
+    if (!duration) return;
+    const p = armProgress(finalDeg);
     if (ready) player.seekTo(p * duration, true);
     el.seek.value = Math.round(p * 1000);
     el.seek.style.setProperty("--pct", (p * 100).toFixed(2) + "%");
@@ -2006,23 +2042,38 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
     jvToastEl.style.display = "flex";
   }
 
+  const ytSearchCache = new Map();
+  const ytSearchInFlight = new Map();
   async function ytSearch(q, opts) {
     opts = opts || {};
     const limit = opts.limit || 6;
     // sp=CAI%3D ordena los resultados de YouTube por fecha de publicación (más nuevo primero).
     const sortParam = opts.sort === "date" ? "&sp=CAI%3D" : "";
-    try {
-      const r = await fetch("https://r.jina.ai/http://www.youtube.com/results?search_query=" + encodeURIComponent(q) + sortParam);
-      const txt = await r.text();
-      const out = [];
-      const re = /\[([^\]]{3,140})\]\((https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}[^)]*)\)/g;
-      let m;
-      while ((m = re.exec(txt)) && out.length < limit) {
-        const id = m[2].match(/v=([A-Za-z0-9_-]{11})/)[1];
-        if (!out.some(function (o) { return o.id === id; })) out.push({ id: id, title: m[1].trim() });
-      }
-      return out;
-    } catch (e) { return []; }
+    const cacheKey = q.toLowerCase().trim() + "|" + sortParam + "|" + limit;
+    const hit = ytSearchCache.get(cacheKey);
+    if (hit && Date.now() - hit.at < 5 * 60 * 1000) return hit.items;
+    if (ytSearchInFlight.has(cacheKey)) return ytSearchInFlight.get(cacheKey);
+    const task = (async () => {
+      try {
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 9000) : null;
+        const r = await fetch("https://r.jina.ai/http://www.youtube.com/results?search_query=" + encodeURIComponent(q) + sortParam, ctrl ? { signal: ctrl.signal } : undefined);
+        if (timer) clearTimeout(timer);
+        const txt = await r.text();
+        const out = [];
+        const re = /\[([^\]]{3,140})\]\((https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}[^)]*)\)/g;
+        let m;
+        while ((m = re.exec(txt)) && out.length < limit) {
+          const id = m[2].match(/v=([A-Za-z0-9_-]{11})/)[1];
+          if (!out.some(function (o) { return o.id === id; })) out.push({ id: id, title: m[1].trim() });
+        }
+        if (out.length) ytSearchCache.set(cacheKey, { items: out, at: Date.now() });
+        return out;
+      } catch (e) { return []; }
+      finally { ytSearchInFlight.delete(cacheKey); }
+    })();
+    ytSearchInFlight.set(cacheKey, task);
+    return task;
   }
 
   el.add.addEventListener("click", async () => {
@@ -2612,46 +2663,61 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
       list.appendChild(b);
     });
   }
-  function populateSuggestAlbums(suggestedName) {
-    const sel = $("#suggestAlbumTarget"), newInput = $("#suggestNewAlbumName");
-    if (!sel) return;
-    const prev = sel.value;
-    sel.innerHTML = "";
-    const list = Array.from(new Set([...(state.albums || []), ...(suggestedName ? [suggestedName] : [])].filter(Boolean)));
-    list.forEach(a => {
-      const opt = document.createElement("option");
-      opt.value = a;
-      opt.textContent = state.albums.includes(a) ? a : ("Crear álbum: " + a);
-      sel.appendChild(opt);
-    });
-    const newOpt = document.createElement("option");
-    newOpt.value = "__NEW__";
-    newOpt.textContent = "+ Crear nuevo álbum…";
-    sel.appendChild(newOpt);
-    if (suggestedName && list.includes(suggestedName)) sel.value = suggestedName;
-    else if (prev && prev !== "__NEW__" && list.includes(prev)) sel.value = prev;
-    if (newInput) { newInput.hidden = sel.value !== "__NEW__"; if (sel.value !== "__NEW__") newInput.value = ""; }
+  let suggestSelectedAlbum = "";
+  function setSuggestAlbumValue(val) {
+    suggestSelectedAlbum = val;
+    const lbl = $("#suggestAlbumLabel"), menu = $("#suggestAlbumMenu"), btn = $("#suggestAlbumBtn"), newInput = $("#suggestNewAlbumName");
+    if (lbl) lbl.textContent = val === "__NEW__" ? "+ Crear nuevo álbum…" : (val || "Mixtape");
+    if (menu) {
+      menu.querySelectorAll(".suggest-album-opt").forEach(o => {
+        const on = o.dataset.album === val;
+        o.classList.toggle("on", on);
+        o.setAttribute("aria-selected", String(on));
+      });
+      menu.hidden = true;
+    }
+    if (btn) btn.setAttribute("aria-expanded", "false");
+    if (newInput) {
+      const isNew = val === "__NEW__";
+      newInput.hidden = !isNew;
+      if (isNew) newInput.focus();
+      else newInput.value = "";
+    }
   }
-  $("#suggestAlbumTarget")?.addEventListener("change", () => {
-    const sel = $("#suggestAlbumTarget"), newInput = $("#suggestNewAlbumName");
-    if (!sel || !newInput) return;
-    const isNew = sel.value === "__NEW__";
-    newInput.hidden = !isNew;
-    if (isNew) newInput.focus();
+  function populateSuggestAlbums(suggestedName) {
+    const menu = $("#suggestAlbumMenu");
+    if (!menu) return;
+    const list = Array.from(new Set([...(state.albums || []), ...(suggestedName ? [suggestedName] : [])].filter(Boolean)));
+    menu.innerHTML = "";
+    const addOpt = (val, text) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "suggest-album-opt"; b.dataset.album = val; b.setAttribute("role", "option");
+      const s = document.createElement("span"); s.textContent = text;
+      const dot = document.createElement("i"); dot.setAttribute("aria-hidden", "true");
+      b.append(s, dot);
+      b.addEventListener("click", () => setSuggestAlbumValue(val));
+      menu.appendChild(b);
+    };
+    list.forEach(a => addOpt(a, state.albums.includes(a) ? a : ("Crear álbum: " + a)));
+    addOpt("__NEW__", "+ Crear nuevo álbum…");
+    if (suggestedName && list.includes(suggestedName)) setSuggestAlbumValue(suggestedName);
+    else if (suggestSelectedAlbum && suggestSelectedAlbum !== "__NEW__" && list.includes(suggestSelectedAlbum)) setSuggestAlbumValue(suggestSelectedAlbum);
+    else setSuggestAlbumValue(list[0] || "Mixtape");
+  }
+  $("#suggestAlbumBtn")?.addEventListener("click", () => {
+    const menu = $("#suggestAlbumMenu"), btn = $("#suggestAlbumBtn");
+    if (!menu || !btn) return;
+    const open = menu.hidden;
+    menu.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
   });
-  $("#suggestNewAlbumToggle")?.addEventListener("click", () => {
-    const sel = $("#suggestAlbumTarget"), newInput = $("#suggestNewAlbumName");
-    if (!sel || !newInput) return;
-    sel.value = "__NEW__";
-    newInput.hidden = false;
-    newInput.focus();
-  });
+  $("#suggestNewAlbumToggle")?.addEventListener("click", () => setSuggestAlbumValue("__NEW__"));
   $("#suggestArtist")?.addEventListener("keydown", (e) => {
     if (e.key === "Enter") { e.preventDefault(); $("#suggestArtistGo")?.click(); }
   });
   function resolveSuggestAlbum(fallbackName) {
-    const sel = $("#suggestAlbumTarget"), newInput = $("#suggestNewAlbumName");
-    if (sel && sel.value === "__NEW__") {
+    const newInput = $("#suggestNewAlbumName");
+    if (suggestSelectedAlbum === "__NEW__") {
       const custom = (newInput?.value || "").trim().slice(0, 80);
       if (!custom) {
         $("#suggestStatus").textContent = "Escribe el nombre del nuevo álbum antes de guardar la canción.";
@@ -2660,7 +2726,7 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
       }
       return custom;
     }
-    return (sel?.value || fallbackName || "Mixtape").trim();
+    return (suggestSelectedAlbum || fallbackName || "Mixtape").trim();
   }
   function renderSuggestResults(items, albumName, orderNote) {
     const wrap = $("#suggestResultsWrap"), list = $("#suggestResults"), title = $("#suggestResultsTitle");
@@ -2682,20 +2748,38 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
         state.tracks.push({ id: item.id, title: item.title, artist: "YouTube", album: targetAlbum });
         saveState(); renderAlbumSelect(); renderQueue();
         populateSuggestAlbums(targetAlbum);
-        $("#suggestStatus").textContent = "Guardada en «" + targetAlbum + "».";
+        $("#suggestStatus").textContent = "✓ Guardada en «" + targetAlbum + "».";
         row.disabled = true; aEl.textContent = "✓ En «" + targetAlbum + "»"; row.classList.add("added");
       });
       list.appendChild(row);
     });
     wrap.hidden = false;
   }
-  async function fetchSuggestions(queries, opts) {
+  async function fetchSuggestions(queries, opts, onProgress) {
     const seen = new Set(), items = [];
-    for (const q of queries) {
+    const results = new Array(queries.length);
+    const flush = () => {
+      const merged = [];
+      const localSeen = new Set();
+      for (const batch of results) {
+        if (!Array.isArray(batch)) continue;
+        for (const r of batch) {
+          if (!localSeen.has(r.id)) { localSeen.add(r.id); merged.push(r); }
+          if (merged.length >= 18) break;
+        }
+        if (merged.length >= 18) break;
+      }
+      if (merged.length > items.length) {
+        items.length = 0; items.push(...merged);
+        if (typeof onProgress === "function") onProgress(items.slice());
+      }
+    };
+    await Promise.allSettled(queries.map(async (q, idx) => {
       const res = await ytSearch(q, opts);
-      for (const r of res) { if (!seen.has(r.id)) { seen.add(r.id); items.push(r); } }
-      if (items.length >= 18) break;
-    }
+      results[idx] = res;
+      for (const r of res) seen.add(r.id);
+      flush();
+    }));
     return items;
   }
   function renderGenreButtons() {
@@ -2709,7 +2793,9 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
         $("#suggestResultsWrap").hidden = true;
         $("#suggestStatus").textContent = "Buscando canciones de " + name + "…";
         try {
-          const items = await fetchSuggestions(GENRES[name], { limit: 8 });
+          const items = await fetchSuggestions(GENRES[name], { limit: 8 }, (partial) => {
+            renderSuggestResults(partial, name);
+          });
           renderSuggestResults(items, name);
           $("#suggestStatus").textContent = items.length ? "" : "No encontré canciones para este género.";
         } catch (e) { $("#suggestStatus").textContent = "No se pudo buscar. Intenta de nuevo."; }
@@ -2723,13 +2809,16 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
     if (!name) return;
     document.querySelectorAll("#suggestGenreList button, #suggestArtistGo").forEach(x => x.disabled = true);
     $("#suggestResultsWrap").hidden = true;
-    $("#suggestStatus").textContent = "Buscando canciones de " + name + "…";
+    $("#suggestStatus").textContent = "Buscando «" + name + "»…";
     try {
-      const queries = [name + " canciones", name + " lo nuevo", name + " en vivo", name + " grandes éxitos"];
-      const items = await fetchSuggestions(queries, { limit: 8, sort: "date" });
-      renderSuggestResults(items, name, "De lo más reciente a lo más antiguo — toca para agregar a “" + name + "”");
-      $("#suggestStatus").textContent = items.length ? "" : "No encontré canciones de " + name + ".";
-    } catch (e) { $("#suggestStatus").textContent = "No se pudo buscar ese artista. Intenta de nuevo."; }
+      const queries = [name, name + " canciones"];
+      const note = "Toca una canción para guardarla en tu álbum";
+      const items = await fetchSuggestions(queries, { limit: 10 }, (partial) => {
+        renderSuggestResults(partial, name, note);
+      });
+      renderSuggestResults(items, name, note);
+      $("#suggestStatus").textContent = items.length ? "" : "No encontré canciones de «" + name + "».";
+    } catch (e) { $("#suggestStatus").textContent = "No se pudo buscar. Intenta de nuevo."; }
     document.querySelectorAll("#suggestGenreList button, #suggestArtistGo").forEach(x => x.disabled = false);
   });
   const suggestDialog = $("#suggestDialog");

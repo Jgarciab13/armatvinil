@@ -1,9 +1,9 @@
 {
-  "versionCode": 44,
-  "versionName": "2.42",
-  "apk": "Jacob_Vinilo-2.42.apk",
-  "sha256": "c1d563167ff7a0d605f9041b34d94c390a217ae46e0d049f474c895fa86ac8c3",
-  "bytes": 20690278,
+  "versionCode": 45,
+  "versionName": "2.43",
+  "apk": "Jacob_Vinilo-2.43.apk",
+  "sha256": "1739c59644bc7165a5461895707e4cac25ac3a268fa08685691fb1534c0ab301",
+  "bytes": 20682086,
   "signerSha256": "30477642029ceaee7b9184d6818b6f503b83c43c87b0b40a9fc38fbd9c9f8b31",
-  "notes": "Nueva skin GCR Corredores de Seguros (Vertical, Horizontal y Web), botón Agrega tu música con selector y creador de álbumes, sincronización de skins dinámicas y precio configurable desde administración; motor de búsqueda y reproducción intactos."
+  "notes": "Aguja interactiva de afuera hacia adentro en todos los skins (adelanta/retrocede y cambia de canción al deslizar con fuerza), aro Abraham García, botones superiores compactos (-25%), mesa Momentos, selector flotante de álbumes al estilo de la skin y búsqueda más rápida con mensajes ampliados."
 }

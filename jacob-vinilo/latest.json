@@ -1,9 +1,10 @@
 {
-  "versionCode": 38,
-  "versionName": "2.36",
-  "apk": "Jacob_Vinilo-2.36.apk",
-  "sha256": "6c1a617c422080824cf2efff7147bf638eb770421ef9a304570d01f2db34161b",
-  "bytes": 19979174,
+  "versionCode": 39,
+  "versionName": "2.37",
+  "apk": "Jacob_Vinilo-2.37.apk",
+  "sha256": "544793105d312b052cfef2118f4d06d323a8c5010476dad3c5972aa774479900",
+  "bytes": 19983270,
   "signerSha256": "30477642029ceaee7b9184d6818b6f503b83c43c87b0b40a9fc38fbd9c9f8b31",
-  "notes": "Skin R Accesorios aplicable; fotos manuales; publicidad 30% más alta con resplandor periódico; conserva reproducción y caché."
+  "notes": "R Accesorios aplica a toda la interfaz; botones, cola, tornamesa y mesa con acabado acero/fibra de carbono; conserva reproducción y caché."
 }
+

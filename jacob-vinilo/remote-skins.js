@@ -5,11 +5,20 @@
 
   const CONFIG_KEY = 'jacobvinilo.remoteConfig.v1';
   const SKINS_KEY = 'jacobvinilo.remoteSkins.v1';
+  const DELIVERY_KEY = 'jacobvinilo.userDelivery.v1';
+  const SEEN_REV_KEY = 'jacobvinilo.userDeliverySeenRev';
+  const APPLIED_REV_KEY = 'jacobvinilo.userDeliveryAppliedRev';
   const BUILTIN = new Set(['vinyl', 'radio', 'mp3', 'discman', 'cassette', 'r-accesorios', 'gcr-corredores']);
   const DEFAULT_CFG = { priceCents: 3000, currencySymbol: 'S/' };
 
   let cfg = { ...DEFAULT_CFG };
   let skins = [];
+  let userDelivery = null;
+
+  try {
+    const savedDelivery = JSON.parse(localStorage.getItem(DELIVERY_KEY) || 'null');
+    if (savedDelivery && savedDelivery.found) userDelivery = savedDelivery;
+  } catch {}
 
   try {
     const savedCfg = JSON.parse(localStorage.getItem(CONFIG_KEY) || 'null');
@@ -165,8 +174,15 @@ ${cls} #adBanner .ad-tag{color:${accent}!important}
     window.__dynamicSkinSlugs = window.__dynamicSkinSlugs || [];
     const seg = document.getElementById('themeSeg');
     const activeSlugs = [];
+    const combinedSkins = [...skins];
+    if (userDelivery?.customSkin && userDelivery.customSkin.slug) {
+      const uSlug = safeSlug(userDelivery.customSkin.slug);
+      if (uSlug && !combinedSkins.some((s) => safeSlug(s.slug) === uSlug)) {
+        combinedSkins.push({ ...userDelivery.customSkin, active: true });
+      }
+    }
 
-    for (const skin of skins) {
+    for (const skin of combinedSkins) {
       if (!skin || skin.active === false) continue;
       const slug = safeSlug(skin.slug);
       if (!slug || BUILTIN.has(slug)) continue;
@@ -215,6 +231,84 @@ ${cls} #adBanner .ad-tag{color:${accent}!important}
     if (typeof window.__refreshSkinState === 'function') window.__refreshSkinState();
   }
 
+  function showUserMessageModal(del) {
+    if (!del || (!del.messageTitle && !del.messageBody)) return;
+    let dlg = document.getElementById('adminUserMessageDialog');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'adminUserMessageDialog';
+      dlg.className = 'app-dialog';
+      dlg.style.cssText = 'width:min(92vw,440px);border-radius:18px;padding:22px 20px;box-shadow:0 24px 64px rgba(0,0,0,.78)';
+      document.body.appendChild(dlg);
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    }
+    const revStr = String(del.revision || 1);
+    const hasSkin = Boolean(del.skinSlug);
+    dlg.innerHTML = '';
+    const eyebrow = document.createElement('p');
+    eyebrow.style.cssText = 'margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.82';
+    eyebrow.textContent = 'Mensaje especial · Jacob_Vinilo';
+
+    const heading = document.createElement('h2');
+    heading.style.cssText = 'margin:0 0 12px;font-size:21px;line-height:1.25';
+    heading.textContent = del.messageTitle || ('Para ti' + (del.buyerName ? ', ' + del.buyerName : ''));
+
+    const body = document.createElement('p');
+    body.style.cssText = 'margin:0 0 16px;font-size:15px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere';
+    body.textContent = del.messageBody || '';
+
+    const actions = document.createElement('div');
+    actions.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+
+    if (hasSkin) {
+      const applyBtn = document.createElement('button');
+      applyBtn.type = 'button';
+      applyBtn.className = 'btn-line solid';
+      applyBtn.style.cssText = 'width:100%;padding:12px;font-size:13.5px;font-weight:700';
+      applyBtn.textContent = '🎨 Aplicar mi skin personalizada';
+      applyBtn.onclick = () => {
+        if (typeof window.__selectSkinTheme === 'function') window.__selectSkinTheme(del.skinSlug);
+        try { localStorage.setItem(APPLIED_REV_KEY, revStr); localStorage.setItem(SEEN_REV_KEY, revStr); } catch {}
+        dlg.close();
+      };
+      actions.appendChild(applyBtn);
+    }
+
+    const okBtn = document.createElement('button');
+    okBtn.type = 'button';
+    okBtn.className = hasSkin ? 'btn-line' : 'btn-line solid';
+    okBtn.style.cssText = 'width:100%;padding:11px;font-size:13.5px;font-weight:700';
+    okBtn.textContent = 'Entendido';
+    okBtn.onclick = () => {
+      try { localStorage.setItem(SEEN_REV_KEY, revStr); } catch {}
+      dlg.close();
+    };
+    actions.appendChild(okBtn);
+
+    dlg.append(eyebrow, heading);
+    if (del.messageBody) dlg.appendChild(body);
+    dlg.appendChild(actions);
+    if (!dlg.open) dlg.showModal();
+  }
+
+  function applyUserDeliveryToApp(del) {
+    if (!del || !del.found) return;
+    const revStr = String(del.revision || 1);
+    const seenRev = (() => { try { return localStorage.getItem(SEEN_REV_KEY) || ''; } catch { return ''; } })();
+    const appliedRev = (() => { try { return localStorage.getItem(APPLIED_REV_KEY) || ''; } catch { return ''; } })();
+
+    if (del.skinSlug && del.applySkin !== false && appliedRev !== revStr) {
+      if (typeof window.__selectSkinTheme === 'function') {
+        window.__selectSkinTheme(del.skinSlug);
+        try { localStorage.setItem(APPLIED_REV_KEY, revStr); } catch {}
+      }
+    }
+
+    if ((del.messageTitle || del.messageBody) && seenRev !== revStr) {
+      setTimeout(() => showUserMessageModal(del), 450);
+    }
+  }
+
   function remoteBase() {
     try {
       const site = window.JacobDistribution?.website?.();
@@ -250,6 +344,18 @@ ${cls} #adBanner .ad-tag{color:${accent}!important}
             gotSkins = true;
           }
         } catch {}
+        try {
+          const acc = window.JacobAccess?.get?.() || {};
+          const dev = acc.device || localStorage.getItem('jacob-purchase-device') || '';
+          const lic = acc.licenseId && /^[0-9a-f-]{36}$/i.test(acc.licenseId) ? acc.licenseId : null;
+          if (/^[a-f0-9]{32}$/.test(dev) || lic) {
+            const del = await purchaseRpc('jv_user_delivery_fetch', { p_device: /^[a-f0-9]{32}$/.test(dev) ? dev : null, p_license_id: lic });
+            if (del && del.found) {
+              userDelivery = del;
+              localStorage.setItem(DELIVERY_KEY, JSON.stringify(del));
+            }
+          }
+        } catch {}
       } catch {}
 
       // 2. Fallback: GitHub Pages remote-config.json (works out of the box even before SQL migration)
@@ -272,7 +378,8 @@ ${cls} #adBanner .ad-tag{color:${accent}!important}
 
       applyPriceToDom();
       applySkinsToDom();
-      document.dispatchEvent(new CustomEvent('jacob-remote-updated', { detail: { config: cfg, skins } }));
+      if (userDelivery?.found) applyUserDeliveryToApp(userDelivery);
+      document.dispatchEvent(new CustomEvent('jacob-remote-updated', { detail: { config: cfg, skins, userDelivery } }));
     } finally {
       syncing = false;
     }
@@ -285,6 +392,8 @@ ${cls} #adBanner .ad-tag{color:${accent}!important}
   };
   window.JacobRemoteSkins = {
     list: () => [...skins],
+    userDelivery: () => (userDelivery ? { ...userDelivery } : null),
+    showUserMessage: () => showUserMessageModal(userDelivery),
     sync: syncRemote,
   };
 
@@ -293,6 +402,7 @@ ${cls} #adBanner .ad-tag{color:${accent}!important}
   } else {
     applyPriceToDom(); applySkinsToDom(); syncRemote();
   }
+  document.addEventListener('jacob-access-changed', () => { syncRemote(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) syncRemote(); });
   window.addEventListener('online', syncRemote);
   setInterval(syncRemote, 60000);

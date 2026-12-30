@@ -254,15 +254,39 @@ export async function generateAiSkinFromPhoto(file, overridePalette = null) {
   }
 }
 
-export async function uploadSkinAsset(client, blob, suffix) {
+export async function prepareDirectSkinImage(file, maxW = 1440, maxH = 1440, keepAlpha = false) {
+  if (!file || !file.size) throw new Error('Elige una imagen válida.');
+  const img = await decodeImageFile(file);
+  try {
+    const scale = Math.min(1, maxW / img.width, maxH / img.height);
+    const w = Math.max(1, Math.round(img.width * scale));
+    const h = Math.max(1, Math.round(img.height * scale));
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0, w, h);
+    const mime = keepAlpha ? 'image/png' : 'image/jpeg';
+    const blob = await new Promise((resolve, reject) => {
+      c.toBlob((b) => (b ? resolve(b) : reject(new Error('No se pudo procesar la imagen.'))), mime, keepAlpha ? undefined : 0.88);
+    });
+    const palette = extractAiPalette(img);
+    return { blob, url: URL.createObjectURL(blob), palette };
+  } finally {
+    img.close?.();
+  }
+}
+
+export async function uploadSkinAsset(client, blob, suffix, ext = 'jpg') {
   const { data: user, error: authError } = await client.auth.getUser();
   if (authError || !user?.user?.id) throw new Error('Vuelve a entrar como administrador.');
-  const path = `${user.user.id}/skin-${crypto.randomUUID()}-${suffix}.jpg`;
+  const isPng = ext === 'png' || blob.type === 'image/png';
+  const path = `${user.user.id}/skin-${crypto.randomUUID()}-${suffix}.${isPng ? 'png' : 'jpg'}`;
 
   let lastErr = null;
   for (const bucket of SKIN_BUCKETS) {
     const { error } = await client.storage.from(bucket).upload(path, blob, {
-      contentType: 'image/jpeg',
+      contentType: isPng ? 'image/png' : 'image/jpeg',
       cacheControl: '3600',
       upsert: false,
     });

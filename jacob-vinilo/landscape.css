@@ -1,0 +1,451 @@
+/* Modo Horizontal (Landscape) unificado y proporcionado para TODAS las skins:
+   Vinilo clásico, R Accesorios, GCR Corredores, Radio, MP3, Discman, Walkman y Skins IA/personalizadas. */
+
+@media (orientation: landscape) {
+  /* Barra superior de una sola fila limpia en horizontal */
+  .bar,
+  body.theme-r-accesorios .bar,
+  body.theme-gcr-corredores .bar {
+    display: flex !important;
+    flex-direction: row !important;
+    width: 100% !important;
+    max-width: min(100%, 1140px) !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    overflow: hidden !important;
+  }
+
+  .bar > .status,
+  body.theme-r-accesorios .bar > .status,
+  body.theme-gcr-corredores .bar > .status {
+    flex: 0 1 auto !important;
+    width: auto !important;
+    flex-basis: auto !important;
+    order: 2 !important;
+    margin: 0 auto 0 10px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .bar > .brand {
+    order: 1 !important;
+    flex: 0 0 auto !important;
+  }
+
+  .bar > .bar-right {
+    order: 3 !important;
+    flex: 0 0 auto !important;
+  }
+
+  /* Escenario de 2 columnas balanceadas: tornamesa/equipo a la izquierda, cola y controles a la derecha */
+  .stage,
+  body.theme-r-accesorios .stage,
+  body.theme-gcr-corredores .stage {
+    display: grid !important;
+    grid-template-columns: minmax(250px, 44%) minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    max-width: min(100%, 1140px) !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    gap: 14px !important;
+    padding: 8px 16px 10px !important;
+    overflow: hidden !important;
+  }
+
+  /* Columna izquierda (botones rápidos + equipo + Momentos) */
+  .plinth-wrap,
+  body.theme-r-accesorios .plinth-wrap,
+  body.theme-gcr-corredores .plinth-wrap {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    gap: 7px !important;
+    padding: 0 2px 6px !important;
+  }
+
+  .quick-row,
+  body.theme-r-accesorios .quick-row,
+  body.theme-gcr-corredores .quick-row {
+    width: 100% !important;
+    flex: none !important;
+    margin: 0 !important;
+  }
+
+  /* Tornamesas acotadas al alto útil: 100% visibles de arriba a abajo sin recortes */
+  .plinth,
+  body.mode-classic .plinth,
+  body.mode-dark .plinth,
+  body.theme-r-accesorios .plinth,
+  body.theme-gcr-corredores .plinth {
+    width: min(100%, calc(100dvh - 175px), 440px) !important;
+    max-width: 100% !important;
+    flex: none !important;
+    margin: 0 auto !important;
+  }
+
+  body:has(.trial-banner) .plinth,
+  body.theme-r-accesorios:has(.trial-banner) .plinth,
+  body.theme-gcr-corredores:has(.trial-banner) .plinth {
+    width: min(100%, calc(100dvh - 210px), 420px) !important;
+  }
+
+  /* Equipos retro sin caja cuadrada oscura alrededor: flotan limpios sobre el fondo */
+  body:is(.theme-radio, .theme-cassette, .theme-mp3, .theme-discman) .plinth {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  body.theme-radio .plinth {
+    aspect-ratio: 960 / 590 !important;
+    width: min(100%, calc((100dvh - 165px) * 1.62), 460px) !important;
+  }
+  body.theme-radio:has(.trial-banner) .plinth {
+    width: min(100%, calc((100dvh - 200px) * 1.62), 440px) !important;
+  }
+  body.theme-radio .skin-host[data-device="radio"] {
+    left: 1% !important;
+    top: 3% !important;
+    width: 98% !important;
+    height: auto !important;
+  }
+  body.theme-radio .deck-ctrls {
+    bottom: 2% !important;
+  }
+
+  body.theme-cassette .plinth {
+    aspect-ratio: 640 / 455 !important;
+    width: min(100%, calc((100dvh - 165px) * 1.40), 430px) !important;
+  }
+  body.theme-cassette:has(.trial-banner) .plinth {
+    width: min(100%, calc((100dvh - 200px) * 1.40), 410px) !important;
+  }
+  body.theme-cassette .skin-host[data-device="cassette"] {
+    left: 2% !important;
+    top: 2% !important;
+    width: 96% !important;
+  }
+  body.theme-cassette .deck-ctrls {
+    bottom: 3% !important;
+  }
+
+  body.theme-mp3 .plinth {
+    aspect-ratio: 1 / 1 !important;
+    width: min(100%, calc(100dvh - 165px), 380px) !important;
+  }
+  body.theme-mp3:has(.trial-banner) .plinth {
+    width: min(100%, calc(100dvh - 200px), 360px) !important;
+  }
+  body.theme-mp3 .skin-host[data-device="mp3"] {
+    left: 26% !important;
+    top: 1% !important;
+    width: 48% !important;
+    height: 98% !important;
+  }
+
+  body.theme-discman .plinth {
+    aspect-ratio: 1 / 1 !important;
+    width: min(100%, calc(100dvh - 165px), 400px) !important;
+  }
+  body.theme-discman:has(.trial-banner) .plinth {
+    width: min(100%, calc(100dvh - 200px), 380px) !important;
+  }
+  body.theme-discman .skin-host[data-device="discman"] {
+    inset: 2% !important;
+  }
+
+  /* Fondo R Accesorios centrado en horizontal */
+  body.theme-r-accesorios,
+  body.theme-r-accesorios.mode-classic,
+  body.theme-r-accesorios.mode-dark,
+  body.theme-r-accesorios:not(.mode-dark) {
+    background-position: center center !important;
+    background-size: cover !important;
+  }
+
+  /* Mesa Momentos dentro de la columna izquierda */
+  .memory-desk,
+  body.theme-r-accesorios .memory-desk,
+  body.theme-gcr-corredores .memory-desk {
+    width: 100% !important;
+    flex: none !important;
+    margin: 4px 0 0 !important;
+  }
+
+  /* Columna derecha: controles + cola SIEMPRE visibles arriba; monitor YouTube compacto abajo */
+  .side,
+  body.mode-classic .side,
+  body.mode-dark .side,
+  body.theme-r-accesorios .side,
+  body.theme-gcr-corredores .side {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 14px !important;
+    gap: 8px !important;
+  }
+
+  .side > .now {
+    order: 1 !important;
+    flex: none !important;
+    margin: 0 !important;
+  }
+
+  .side > .queue {
+    order: 2 !important;
+    flex: 0 0 auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: visible !important;
+  }
+
+  .side > .monitor {
+    order: 3 !important;
+    flex: none !important;
+    margin: 6px 0 0 !important;
+  }
+
+  .side > .monitor .screen {
+    min-height: 120px !important;
+    max-height: 155px !important;
+    aspect-ratio: 16 / 9 !important;
+  }
+
+  .side > .eq {
+    order: 0 !important;
+    flex: none !important;
+  }
+
+  .side > .dedi {
+    order: 4 !important;
+    flex: none !important;
+  }
+
+  .side .q-head {
+    position: relative !important;
+    z-index: 2 !important;
+  }
+
+  .side .q-head .deck-ctrls {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+
+  body:is(.theme-mp3, .theme-discman) .side .q-head .deck-ctrls .btn {
+    background: linear-gradient(180deg, #fbf1dc, #dcc9a4) !important;
+    border: 1px solid #7a5a34 !important;
+    color: #2a1a10 !important;
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 6px !important;
+  }
+
+  body:is(.theme-mp3, .theme-discman) .side .q-head .deck-ctrls .btn.play {
+    background: linear-gradient(180deg, #f2825a, #cf4a1e) !important;
+    border-color: #7a2a0e !important;
+    color: #fff !important;
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  .side .q-list {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  body:has(#adBanner.show) .stage {
+    padding-bottom: 70px !important;
+  }
+}
+
+/* Teléfonos en horizontal (altura reducida <= 560px) */
+@media (orientation: landscape) and (max-height: 560px) {
+  .trial-banner {
+    padding: 4px 10px !important;
+    font-size: 11.5px !important;
+    line-height: 1.3 !important;
+  }
+
+  .bar,
+  body.theme-r-accesorios .bar,
+  body.theme-gcr-corredores .bar {
+    min-height: 44px !important;
+    height: 46px !important;
+    padding: 3px 12px !important;
+    gap: 8px !important;
+  }
+
+  body.theme-r-accesorios .brand-photo,
+  body.theme-gcr-corredores .brand-photo,
+  .brand-photo {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  body.theme-r-accesorios .brand .mark,
+  .brand .mark {
+    font-size: 15px !important;
+  }
+
+  body.theme-r-accesorios .brand::after {
+    width: 78px !important;
+    height: 14px !important;
+  }
+
+  body.theme-gcr-corredores .brand::after {
+    width: 116px !important;
+    height: 32px !important;
+  }
+
+  body.theme-r-accesorios #chatOpen {
+    width: 36px !important;
+    height: 30px !important;
+  }
+  body.theme-r-accesorios #giftQuick,
+  body.theme-r-accesorios #gearBtn {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  .bar > .status,
+  body.theme-r-accesorios .bar > .status,
+  body.theme-gcr-corredores .bar > .status {
+    font-size: 11px !important;
+  }
+
+  .stage,
+  body.theme-r-accesorios .stage,
+  body.theme-gcr-corredores .stage {
+    grid-template-columns: minmax(220px, 43%) minmax(0, 1fr) !important;
+    gap: 10px !important;
+    padding: 6px 12px 6px !important;
+  }
+
+  .quick-row,
+  body.theme-r-accesorios .quick-row,
+  body.theme-gcr-corredores .quick-row {
+    gap: 5px !important;
+  }
+
+  #dedicateSong,
+  .quick-row .dedication-entry,
+  body.theme-r-accesorios #dedicateSong,
+  body.theme-r-accesorios .quick-row .dedication-entry,
+  body.theme-gcr-corredores #dedicateSong,
+  body.theme-gcr-corredores .quick-row .dedication-entry {
+    min-height: 44px !important;
+    padding: 4px 8px !important;
+    font-size: 10.5px !important;
+    line-height: 1.08 !important;
+  }
+
+  .quick-row .eq-stack,
+  body.theme-r-accesorios .quick-row .eq-stack {
+    gap: 4px !important;
+  }
+
+  #eqOpenBtn,
+  #suggestOpenBtn,
+  body.theme-r-accesorios #eqOpenBtn,
+  body.theme-r-accesorios #suggestOpenBtn,
+  body.theme-gcr-corredores #eqOpenBtn,
+  body.theme-gcr-corredores #suggestOpenBtn {
+    min-height: 20px !important;
+    padding: 2px 7px !important;
+    font-size: 9.5px !important;
+    line-height: 1.06 !important;
+  }
+
+  body.theme-r-accesorios #eqOpenBtn svg,
+  body.theme-r-accesorios #suggestOpenBtn svg {
+    width: 12px !important;
+    height: 12px !important;
+  }
+
+  .plinth,
+  body.mode-classic .plinth,
+  body.mode-dark .plinth,
+  body.theme-r-accesorios .plinth,
+  body.theme-gcr-corredores .plinth {
+    width: min(100%, calc(100dvh - 120px)) !important;
+  }
+  body:has(.trial-banner) .plinth,
+  body.theme-r-accesorios:has(.trial-banner) .plinth,
+  body.theme-gcr-corredores:has(.trial-banner) .plinth {
+    width: min(100%, calc(100dvh - 154px)) !important;
+  }
+
+  body.theme-radio .plinth {
+    width: min(100%, calc((100dvh - 118px) * 1.62)) !important;
+  }
+  body.theme-radio:has(.trial-banner) .plinth {
+    width: min(100%, calc((100dvh - 152px) * 1.62)) !important;
+  }
+  body.theme-cassette .plinth {
+    width: min(100%, calc((100dvh - 118px) * 1.40)) !important;
+  }
+  body.theme-cassette:has(.trial-banner) .plinth {
+    width: min(100%, calc((100dvh - 152px) * 1.40)) !important;
+  }
+  body.theme-mp3 .plinth {
+    width: min(100%, calc(100dvh - 118px)) !important;
+  }
+  body.theme-mp3:has(.trial-banner) .plinth {
+    width: min(100%, calc(100dvh - 152px)) !important;
+  }
+  body.theme-discman .plinth {
+    width: min(100%, calc(100dvh - 118px)) !important;
+  }
+  body.theme-discman:has(.trial-banner) .plinth {
+    width: min(100%, calc(100dvh - 152px)) !important;
+  }
+
+  body.theme-r-accesorios .deck-ctrls .btn.play,
+  body.theme-gcr-corredores .deck-ctrls .btn.play {
+    width: 42px !important;
+    height: 42px !important;
+  }
+  body.theme-r-accesorios .deck-ctrls .btn.sm,
+  body.theme-gcr-corredores .deck-ctrls .btn.sm {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .side h1,
+  body.theme-r-accesorios .side h1,
+  body.theme-gcr-corredores .side h1 {
+    font-size: 19px !important;
+    line-height: 1.15 !important;
+  }
+
+  .side .q-name {
+    font-size: 13.5px !important;
+  }
+}

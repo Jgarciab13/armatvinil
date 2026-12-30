@@ -52,3 +52,21 @@
 .sp-row{font-size:9px;padding:4px 7px;border-radius:6px;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.15)}
 .sp-row.on{border-color:var(--sp-accent,#e6b635);background:rgba(0,0,0,.62);font-weight:700}
 
+/* Barra de acciones rápidas, alerta SQL y envío por usuario */
+.quick-admin-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sql-alert-panel{margin:0 0 20px;border:2px solid #d99b26!important;background:rgba(217,155,38,.12)!important}
+.sql-link-btn{display:inline-flex;align-items:center;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 14px system-ui;text-decoration:none}
+.inline-mini-btn{display:inline-flex;align-items:center;padding:5px 10px;border-radius:8px;font-size:12.5px;margin:0 4px}
+.skin-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px}
+.skin-mode-tabs button{padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 13px system-ui;cursor:pointer}
+.skin-mode-tabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.user-delivery-pill{display:inline-block;margin:4px 4px 0 0;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--green-soft);color:var(--green);border:1px solid var(--line)}
+.user-push-btn{background:var(--green-soft)!important;color:var(--green)!important;border-color:var(--green)!important;font-weight:700!important}
+.manual-upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+@media(max-width:600px){.manual-upload-grid{grid-template-columns:1fr}}
+.manual-upload-box{padding:10px;border:1px dashed var(--line);border-radius:10px;background:var(--bg)}
+.manual-upload-box label{margin-top:0!important;font-size:12.5px;display:block;margin-bottom:5px}
+.manual-upload-box input[type="file"]{width:100%;font-size:12px}
+.user-skin-upload-wrap{margin:10px 0;padding:12px;border:1.5px dashed var(--line);border-radius:12px;background:var(--bg)}
+
+

@@ -1,1 +1,147 @@
-*{box-sizing:border-box}body{margin:0;padding:32px 16px;background:#4a2e1e url('mesa-calida.jpg') center/cover fixed;color:#30241b;font:17px/1.7 system-ui,sans-serif}main{position:relative;isolation:isolate;max-width:650px;margin:auto;padding:26px 20px;overflow:hidden;border:1px solid #a1804d;border-radius:24px;background:linear-gradient(#e9d5aa66,#321a0a55),url('madera-clasica.jpg') center/cover;box-shadow:0 15px 40px #0007}#invitationCard{position:relative;z-index:1;padding:24px;background:#fff4dceF;border:1px solid #c5ab7b;border-radius:8px;box-shadow:0 5px 12px #28170577}h1{font:32px/1.3 Georgia,serif}h2{font:23px Georgia,serif}#letter{font:20px/1.7 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}#sender{font:italic 21px Georgia,serif}.eyebrow{font-size:13px;letter-spacing:.15em}button,.invite-actions a{display:block;width:100%;padding:12px 15px;margin:12px 0;border:1px solid #806235;border-radius:10px;background:#37291c;color:#ffe9be;font:16px/1.5 system-ui;text-align:center;text-decoration:none;cursor:pointer}a{color:#65401d;text-underline-offset:4px}.hint,footer{font-size:14px}footer{border-top:1px solid #c4ae85;padding-top:20px;margin-top:28px}#video:not(:empty){width:100%;aspect-ratio:16/9;min-height:200px;margin:16px 0}#video iframe{width:100%;height:100%;min-height:200px;border:0}#photos{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}#photos button{width:calc(50% - 5px);padding:7px 7px 20px;background:#fff8e8;transform:rotate(-3deg);box-shadow:2px 4px 9px #24140755;border:0}#photos button:nth-child(even){transform:rotate(4deg)}#photos img{width:100%;aspect-ratio:1;object-fit:cover}#invPhoto{position:fixed;inset:0;z-index:100;background:#080b10f5;display:grid;place-items:center;padding:64px 16px 20px}#invPhoto img{max-width:100%;max-height:calc(100dvh - 90px);object-fit:contain}#invPhoto button{position:absolute;right:15px;top:8px;width:44px;height:44px;padding:0;border-radius:50%;font-size:26px}[hidden]{display:none!important}body.christmas main{border-color:#ecd093}body.christmas .eyebrow{color:#2f5e3a}
+*{box-sizing:border-box}
+body{margin:0;padding:max(24px,env(safe-area-inset-top,0px)) 16px max(32px,env(safe-area-inset-bottom,0px));background:#4a2e1e url('mesa-calida.jpg') center/cover fixed;color:#30241b;font:17px/1.7 system-ui,-apple-system,sans-serif}
+main{position:relative;isolation:isolate;max-width:650px;margin:auto;padding:24px 18px;overflow:hidden;border:1px solid #a1804d;border-radius:24px;background:linear-gradient(#e9d5aa66,#321a0a55),url('madera-clasica.jpg') center/cover;box-shadow:0 15px 40px #0007}
+#invitationCard{position:relative;z-index:1;padding:24px;background:#fff4dcef;border:1px solid #c5ab7b;border-radius:12px;box-shadow:0 5px 12px #28170577}
+h1{font:32px/1.25 Georgia,serif;margin:8px 0 10px}
+h2{font:22px/1.3 Georgia,serif;margin:0 0 10px}
+#letter{font:20px/1.7 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}
+#sender{font:italic 21px Georgia,serif}
+.eyebrow{font-size:13px;letter-spacing:.15em;text-transform:uppercase;margin:10px 0 4px;color:#6c4b25;font-weight:700}
+button,.invite-actions a{display:block;width:100%;padding:13px 16px;margin:10px 0;border:1px solid #806235;border-radius:12px;background:#37291c;color:#ffe9be;font:600 16px/1.4 system-ui,-apple-system,sans-serif;text-align:center;text-decoration:none;cursor:pointer;transition:transform .12s,box-shadow .18s,background .18s}
+button:active,.invite-actions a:active{transform:scale(.99)}
+a{color:#65401d;text-underline-offset:4px}
+.hint,footer{font-size:14px}
+footer{border-top:1px solid #c4ae85;padding-top:18px;margin-top:26px}
+#video:not(:empty){width:100%;aspect-ratio:16/9;min-height:200px;margin:16px 0}
+#video iframe{width:100%;height:100%;min-height:200px;border:0}
+#photos{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+#photos button{width:calc(50% - 5px);padding:7px 7px 20px;background:#fff8e8;transform:rotate(-3deg);box-shadow:2px 4px 9px #24140755;border:0}
+#photos button:nth-child(even){transform:rotate(4deg)}
+#photos img{width:100%;aspect-ratio:1;object-fit:cover}
+#invPhoto{position:fixed;inset:0;z-index:100;background:#080b10f5;display:grid;place-items:center;padding:64px 16px 20px}
+#invPhoto img{max-width:100%;max-height:calc(100dvh - 90px);object-fit:contain}
+#invPhoto button{position:absolute;right:15px;top:8px;width:44px;height:44px;padding:0;border-radius:50%;font-size:26px}
+[hidden]{display:none!important}
+body.christmas main{border-color:#ecd093}
+body.christmas .eyebrow{color:#2f5e3a}
+
+/* ── Selector de plataforma Android / iPhone ── */
+.brand-hero{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.brand-hero img{width:76px;height:76px;border-radius:18px;object-fit:cover;box-shadow:0 6px 18px rgba(32,18,6,.35);flex:none}
+.brand-hero h1{margin:0;font-size:29px}
+.brand-hero .eyebrow{margin:0 0 2px}
+
+.platform-heading{margin:18px 0 10px;font-size:15px;font-weight:700;letter-spacing:.02em;color:#4a3118}
+.platform-picker{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+.platform-card{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  padding:14px 10px;margin:0;border-radius:14px;
+  border:2px solid #bfa474;background:#fffaf0;color:#2e2013;
+  text-align:center;cursor:pointer;position:relative;
+  box-shadow:0 2px 8px rgba(48,30,10,.1);
+}
+.platform-card svg{width:30px;height:30px;fill:currentColor;flex:none}
+.platform-card strong{font-size:16px;line-height:1.2}
+.platform-card small{font-size:12px;line-height:1.3;color:#6c5338;font-weight:500}
+.platform-card .detected-pill{
+  position:absolute;top:-9px;right:8px;padding:2px 8px;border-radius:999px;
+  background:#1f7a4c;color:#fff;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+}
+.platform-card.active[data-platform="android"]{
+  background:linear-gradient(160deg,#163826,#0e2418);
+  border-color:#34d399;color:#f4fff9;
+  box-shadow:0 8px 20px rgba(16,56,36,.35);
+}
+.platform-card.active[data-platform="android"] small{color:#b7f0d4}
+.platform-card.active[data-platform="iphone"]{
+  background:linear-gradient(160deg,#11243b,#0a1626);
+  border-color:#60a5fa;color:#f4f9ff;
+  box-shadow:0 8px 20px rgba(14,38,68,.38);
+}
+.platform-card.active[data-platform="iphone"] small{color:#c4defc}
+
+.platform-panel{
+  border-radius:16px;padding:18px 16px;margin:0 0 18px;
+  border:1.5px solid #bfa474;background:#fffbf2;
+}
+.platform-panel.panel-android{border-color:#2b7a53;background:linear-gradient(180deg,#f2fbf6,#fffaf0)}
+.platform-panel.panel-iphone{border-color:#2d6cb5;background:linear-gradient(180deg,#f0f7ff,#fffaf0)}
+.platform-panel h2{font-size:20px;margin:0 0 6px;color:#1e160e}
+.platform-panel .panel-sub{margin:0 0 14px;font-size:14.5px;line-height:1.55;color:#4c3b2a}
+
+.btn-primary-android{
+  background:linear-gradient(180deg,#1e6b45,#13472d)!important;
+  border-color:#2fa36b!important;color:#ffffff!important;font-weight:700!important;
+  box-shadow:0 6px 16px rgba(19,71,45,.32);
+}
+.btn-primary-iphone{
+  background:linear-gradient(180deg,#1d5ea8,#123d73)!important;
+  border-color:#4b93e6!important;color:#ffffff!important;font-weight:700!important;
+  box-shadow:0 6px 16px rgba(18,61,115,.34);
+}
+.btn-secondary-outline{
+  background:#fff!important;border:1.5px solid #8c6d42!important;color:#342312!important;
+}
+.btn-buy-pro{
+  background:linear-gradient(180deg,#e5be72,#c69745)!important;
+  border-color:#8c6323!important;color:#221506!important;font-weight:800!important;
+}
+
+.ios-safari-warn{
+  margin:10px 0 14px;padding:12px 14px;border-radius:12px;
+  background:#fff3cd;border:1.5px solid #d99b26;color:#4a3204;font-size:14px;line-height:1.5;
+}
+.ios-safari-warn strong{display:block;margin-bottom:3px}
+
+.ios-guide-steps{list-style:none;margin:14px 0 6px;padding:0;display:flex;flex-direction:column;gap:9px}
+.ios-guide-steps li{
+  display:flex;align-items:flex-start;gap:10px;padding:10px 12px;
+  border-radius:12px;background:#ffffff;border:1px solid #cdddf0;
+  font-size:14.5px;line-height:1.45;color:#1b2a3d;
+}
+.ios-guide-steps .step-n{
+  width:25px;height:25px;border-radius:50%;background:#185296;color:#fff;
+  display:grid;place-items:center;font-size:13px;font-weight:800;flex:none;margin-top:1px;
+}
+.ios-inline-ico{display:inline-flex;vertical-align:-3px;margin:0 3px;color:#1d63b8}
+
+.feature-pills{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.feature-pills span{
+  padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;
+  background:#e7f0fb;color:#173e6b;border:1px solid #bfd6f2;
+}
+.panel-android .feature-pills span{background:#e4f6ec;color:#14492e;border-color:#b2dfc7}
+
+.buy-card{margin:20px 0 8px;padding:18px;border-radius:14px;background:#f7ecd2;border:1px solid #c5ab7b}
+.buy-card h2{font-size:19px;margin:0 0 8px;color:#2e2013}
+.buy-card p{font-size:14.5px;line-height:1.6;margin:8px 0}
+
+/* Mini selector en invitacion.html */
+.mini-platform-wrap{margin:12px 0 14px}
+.mini-platform-label{display:block;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#f3d497;text-align:center;margin-bottom:8px}
+.mini-platform-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini-platform-toggle button{
+  margin:0;padding:10px 8px;border-radius:11px;font-size:14px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  background:#2d241b;color:#f2e2c4;border:1.5px solid #7f653e;
+}
+.mini-platform-toggle button svg{width:18px;height:18px;fill:currentColor;flex:none}
+.mini-platform-toggle button.active[data-platform="android"]{background:#174c31;border-color:#3ee09c;color:#fff}
+.mini-platform-toggle button.active[data-platform="iphone"]{background:#16457d;border-color:#6cb3ff;color:#fff}
+
+.top-switch-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.top-switch-bar a{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:10px 12px;border-radius:12px;text-decoration:none;
+  font-size:14px;font-weight:700;border:1.5px solid #bfa474;background:#fffaf0;color:#2e2013;
+}
+.top-switch-bar a svg{width:18px;height:18px;fill:currentColor;flex:none}
+.top-switch-bar a.active-ios{background:#123d73;border-color:#4b93e6;color:#fff}
+
+@media (max-width:420px){
+  body{padding:14px 10px 26px}
+  main{padding:16px 12px}
+  #invitationCard{padding:16px 14px}
+  .platform-card{padding:12px 8px}
+  .platform-card strong{font-size:15px}
+}

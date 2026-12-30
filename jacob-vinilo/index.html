@@ -11,9 +11,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Jacob_Vinilo" />
+<meta name="format-detection" content="telephone=no" />
 <link rel="manifest" href="manifest.json" />
-<link rel="icon" type="image/jpeg" sizes="1024x1024" href="icon-maskable.svg" />
-<link rel="apple-touch-icon" href="marca.jpg" />
+<link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png" />
 <title>Jacob_Vinilo</title>
 <style>
   :root{
@@ -835,10 +836,11 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
 <link rel="stylesheet" href="festive.css" />
 <link rel="stylesheet" href="skin-r-accesorios.css" />
 <link rel="stylesheet" href="skin-gcr-corredores.css" />
+<link rel="stylesheet" href="ios.css" />
 </head>
 <body>
 
-<audio id="audio" preload="metadata" playsinline></audio>
+<audio id="audio" preload="metadata" playsinline webkit-playsinline="true"></audio>
 <div class="grain"></div>
 
 <header class="bar">
@@ -2381,14 +2383,13 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
   confirmGiftWarning.last=0;
   window.onNativeInvitationStatus=text=>{$("#shareStatus").textContent=text;};
   let invitationBusy=false;
-  window.onNativeInvitation=async encoded=>{
-    if(invitationBusy)return;invitationBusy=true;
+  async function receiveInvitationPayload(encoded, opts={}){
+    if(invitationBusy)return false;invitationBusy=true;
     try{
       let payload;
       const slugMatch=/^slug:([A-Za-z0-9_-]{22})(?::([A-Za-z0-9_-]{43}))?$/.exec(encoded);
       if(slugMatch){
-        // Traspaso diferido: el regalo llegó por el portapapeles (instalación recién hecha desde invitacion.html),
-        // así que aquí no tenemos el JSON, solo la referencia corta guardada en el servidor.
+        // Traspaso diferido o recepción directa en iPhone/Web desde invitacion.html
         const data=await(await import('./share-links.js')).readDedication(slugMatch[1],slugMatch[2]||'');
         payload={...data,d:data.d,g:data.g||{},t:data.t,w:''};
       }else{
@@ -2396,7 +2397,7 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
         payload=JSON.parse(decodeURIComponent(escape(atob(normalized))));
       }
       if(!Array.isArray(payload.d)||payload.d.length<3||payload.d.some(value=>typeof value!=="string"))throw new Error("Formato incorrecto");
-      if(!confirm("¿Abrir la dedicatoria"+(payload.d[0]?" para "+payload.d[0].slice(0,200):"")+"? Tus listas se conservarán.")){ArmatNative.invitationHandled?.(encoded);return;}
+      if(!opts.silentConfirm&&!confirm("¿Abrir la dedicatoria"+(payload.d[0]?" para "+payload.d[0].slice(0,200):"")+"? Tus listas se conservarán.")){if(NATIVE)ArmatNative.invitationHandled?.(encoded);return false;}
       state.dedication={name:payload.d[0].slice(0,200),message:payload.d[1].slice(0,5000),trackId:payload.d[2]};
       window.JacobAccess?.receive(state.dedication.trackId,payload.w||'');
       if(payload.chat){if(window.JacobChat)window.JacobChat.receive(payload.chat);else window.__giftChat=payload.chat;}
@@ -2411,9 +2412,21 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
       applyTheme();applyLayout();fillDedicationForm();renderAlbumSelect();renderQueue();syncGiftQuick();saveState();
       filterAlbum='todos';renderAlbumSelect();select(state.tracks.findIndex(t=>t.id===id),true);
       if(payload.photos?.length)await window.JacobGift.receivePhotos(payload.photos,payload.photoCaptions||[],slugMatch?.[1]||encoded.slice(0,300));
-      ArmatNative.invitationHandled?.(encoded);
+      if(NATIVE)ArmatNative.invitationHandled?.(encoded);
       sessionStorage.removeItem("gift-done");
-    }catch(error){$("#shareStatus").textContent="No se pudo leer esta invitación. Revisa internet y vuelve a abrir su enlace, o usa Abrir una dedicatoria en Ajustes.";}finally{invitationBusy=false;}
+      return true;
+    }catch(error){$("#shareStatus").textContent="No se pudo leer esta invitación. Revisa internet y vuelve a abrir su enlace, o usa Abrir una dedicatoria en Ajustes.";return false;}finally{invitationBusy=false;}
+  }
+  window.onNativeInvitation=encoded=>receiveInvitationPayload(encoded,{});
+  window.JacobOpenWebInvitation=(input,opts={})=>{
+    const raw=String(input||'').trim();
+    if(!raw)return Promise.resolve(false);
+    const sMatch=/[#?&]?s=([A-Za-z0-9_-]{22})(?:&k=([A-Za-z0-9_-]{43}))?/.exec(raw);
+    if(sMatch)return receiveInvitationPayload('slug:'+sMatch[1]+(sMatch[2]?':'+sMatch[2]:''),opts);
+    const cMatch=/[#?&]?c=([A-Za-z0-9_-]+)/.exec(raw);
+    if(cMatch)return receiveInvitationPayload(cMatch[1],opts);
+    if(/^slug:/.test(raw))return receiveInvitationPayload(raw,opts);
+    return receiveInvitationPayload(raw,opts);
   };
 
   $("#shareLink").addEventListener("click", async () => {
@@ -3780,7 +3793,7 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
 <script src="festive.js"></script>
 <script src="desk.js"></script>
 <script src="gift.js"></script><script type="module" src="chat.js"></script>
-<script src="distribution.js"></script><script src="remote-skins.js"></script><script src="updates-ui.js"></script>
+<script src="distribution.js"></script><script src="remote-skins.js"></script><script src="updates-ui.js"></script><script src="ios-app.js"></script>
 <script src="assistant.js"></script>
 <script type="module" src="trial.js"></script>
 <script type="module" src="usage.js"></script>

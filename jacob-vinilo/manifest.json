@@ -1,19 +1,31 @@
 {
   "name": "Jacob_Vinilo",
   "short_name": "Jacob_Vinilo",
-  "description": "Tu música con ecualizador, diseños retro y reproducción en segundo plano.",
+  "description": "Tu música con alma de vinilo, ecualizador, skins interactivos, mesa Momentos y dedicatorias para Android y iPhone.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#000000",
+  "background_color": "#091829",
   "theme_color": "#101114",
   "lang": "es",
   "icons": [
     {
-      "src": "marca.jpg",
-      "sizes": "1024x1024",
-      "type": "image/jpeg",
+      "src": "apple-touch-icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

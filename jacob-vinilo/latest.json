@@ -1,9 +1,9 @@
 {
-  "versionCode": 38,
-  "versionName": "2.36",
-  "apk": "Jacob_Vinilo-2.36.apk",
-  "sha256": "6c1a617c422080824cf2efff7147bf638eb770421ef9a304570d01f2db34161b",
-  "bytes": 19979174,
+  "versionCode": 43,
+  "versionName": "2.41",
+  "apk": "Jacob_Vinilo-2.41.apk",
+  "sha256": "cd1cbf46ec4f7a7f6fd04a82556b5f468235afd2d58409c9769e98cb307c56c3",
+  "bytes": 18129904,
   "signerSha256": "30477642029ceaee7b9184d6818b6f503b83c43c87b0b40a9fc38fbd9c9f8b31",
-  "notes": "Interfaz R Accesorios completa disponible en la web; el APK 2.37 actualizado queda listo para publicar."
+  "notes": "Skin R Accesorios fiel al diseño de referencia con alto contraste en todos los textos, publicidad visible en edición de dueño y actualizaciones automáticas activas."
 }

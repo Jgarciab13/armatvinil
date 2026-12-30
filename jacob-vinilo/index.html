@@ -296,36 +296,6 @@
   body.pal-img .plinth{background:linear-gradient(160deg,var(--panel,#3a2a1c),var(--bg,#1a1210))}
   body.pal-img .plinth::before{opacity:.12}
   body.pal-img .transport{background:linear-gradient(0deg,var(--panel,#221712),transparent)}
-
-  /* Skin opcional R Accesorios: acero cepillado, fibra de carbono y brillo azul. */
-  body.theme-r-accesorios{
-    --ink:#07101a; --brass:#dce7f0; --cream:#eef5fb; --muted:#b7c6d3;
-    background:#08131e url("skin-r-accesorios-bg.png") center/cover fixed no-repeat;
-    color:var(--cream);
-  }
-  body.theme-r-accesorios::after{background:radial-gradient(125% 95% at 50% 40%,rgba(0,13,26,0) 25%,rgba(0,5,12,.62) 100%)}
-  body.theme-r-accesorios .bar{background:linear-gradient(180deg,rgba(5,13,22,.96),rgba(8,22,34,.82));border-bottom-color:#56718a;box-shadow:0 1px 0 #83d8ff55}
-  body.theme-r-accesorios .brand::after{content:"";display:block;width:90px;height:25px;background:url("skin-r-accesorios-badge.png") center/contain no-repeat;filter:drop-shadow(0 2px 3px #000)}
-  body.theme-r-accesorios .mark{color:#f5f8fb;text-shadow:0 1px 2px #000}
-  body.theme-r-accesorios .mark em{color:#d8e5ef}
-  body.theme-r-accesorios .tag{color:#b9cde0}
-  body.theme-r-accesorios .plinth{
-    background:linear-gradient(135deg,#1b2b38aa,#07131eee),url("skin-r-accesorios-carbon.png") center/cover;
-    border:2px solid #aebdca;box-shadow:inset 0 0 0 2px #314a5c,inset 0 0 26px #000b,0 0 0 1px #e5f5ff66,0 20px 50px #000c,0 0 28px #43c7ff33;
-  }
-  body.theme-r-accesorios .plinth::before{background:url("skin-r-accesorios-carbon.png") center/cover;opacity:.28;mix-blend-mode:screen}
-  body.theme-r-accesorios .plinth::after{border-color:#c4d0d955;box-shadow:inset 0 0 0 1px #f5fbff55,inset 0 0 24px #0008}
-  body.theme-r-accesorios .vinyl{box-shadow:0 18px 40px #000c,inset 0 0 0 1px #eef8ff66,inset 0 0 60px #000f,0 0 0 5px #aebbc5,0 0 0 8px #23394a}
-  body.theme-r-accesorios .gloss{background:radial-gradient(circle at 28% 20%,#fff5 0,#fff0 28%),conic-gradient(from 205deg,#fff0 0deg,#7ddcff45 18deg,#fff0 44deg,#fff0 168deg,#d9f3ff35 193deg,#fff0 220deg)}
-  body.theme-r-accesorios .plate{color:#e8f2fa;text-shadow:0 1px 2px #000}
-  body.theme-r-accesorios .side{background:linear-gradient(180deg,#172735e8,#07111ceF);box-shadow:inset 0 0 0 1px #91b1c633,0 26px 54px -26px #000f}
-  body.theme-r-accesorios .btn-line.solid,.theme-r-accesorios .q-row{border-color:#aab9c5;background:linear-gradient(180deg,#e4e8eb,#8f9aa2);color:#101923;text-shadow:0 1px #fff8;box-shadow:inset 0 0 0 2px #3a4d5b,0 0 12px #55cfff30}
-  body.theme-r-accesorios .btn-line.solid:hover{background:linear-gradient(180deg,#f4f7f8,#aebbc4);box-shadow:0 0 18px #55cfff88}
-  body.theme-r-accesorios .memory-desk{background:linear-gradient(135deg,#152632e8,#07121de8),url("skin-r-accesorios-carbon.png") center/cover;border-color:#aabac5;box-shadow:inset 0 0 0 2px #354b5b,0 15px 34px #000b,0 0 18px #55cfff22}
-  body.theme-r-accesorios .desk-tools button{background:linear-gradient(#f0f3f5,#919ca4);color:#17222c;border-color:#2c3f4d;text-shadow:0 1px #fff8}
-  body.theme-r-accesorios .desk-tools span{color:#eaf3fa}
-  body.theme-r-accesorios .install-btn,.theme-r-accesorios .gear{border-color:#a9bfd1;color:#eef7ff;background:#6c9bb622}
-  body.theme-r-accesorios .install-btn:hover,.theme-r-accesorios .gear:hover{background:#7edcff44;border-color:#d8f4ff}
   /* ───── panel derecho ───── */
   .side{
     display:flex; flex-direction:column; min-height:0; gap:12px;
@@ -849,6 +819,7 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
 <link rel="stylesheet" href="desk.css" /><link rel="stylesheet" href="chat.css" /><link rel="stylesheet" href="assistant.css" />
 <script src="access.js"></script>
 <link rel="stylesheet" href="festive.css" />
+<link rel="stylesheet" href="skin-r-accesorios.css" />
 </head>
 <body>
 
@@ -952,6 +923,20 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
 <div class="skin-host" data-device="discman"><img src="skin-discman.svg" alt="" /><div class="skin-display"><span class="skin-song">—</span><span class="skin-clock">0:00</span><span class="skin-state">EN PAUSA</span></div></div>
 <div class="skin-host" data-device="cassette"><img src="skin-walkman.svg" alt="" /><div class="skin-display"><span class="skin-song">—</span><span class="skin-clock">0:00</span><span class="skin-state">EN PAUSA</span></div></div>
       <svg class="arm" id="arm" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="rAccChrome" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#606d77"/>
+            <stop offset="28%" stop-color="#eef4f8"/>
+            <stop offset="52%" stop-color="#ffffff"/>
+            <stop offset="76%" stop-color="#9aa8b3"/>
+            <stop offset="100%" stop-color="#48545e"/>
+          </linearGradient>
+          <linearGradient id="rAccHead" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#3c434a"/>
+            <stop offset="50%" stop-color="#1e2328"/>
+            <stop offset="100%" stop-color="#0d1013"/>
+          </linearGradient>
+        </defs>
         <g fill="none" stroke-linecap="round">
           <rect x="84.6" y="-4.4" width="2.10" height="4.2" rx="0.7" fill="#161616" stroke="none"/>
           <rect x="84.6" y="-4.4" width="2.10" height="4.2" rx="0.7" stroke="#3d3d3d" stroke-width="0.18"/>
@@ -966,6 +951,16 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
             <circle cx="4.2" cy="-0.6" r="0.32" fill="#c0392b" stroke="none"/>
             <circle cx="4.2" cy="0.7" r="0.32" fill="#2e6fb5" stroke="none"/>
             <path d="M4.8 1.1 L5.8 2.4" stroke="#d4ccb9" stroke-width="0.3"/>
+          </g>
+        </g>
+        <g class="r-acc-arm-g" fill="none" stroke-linecap="round">
+          <path d="M82 11 L57.5 55.2 C54.2 60.8 50.8 63.6 45.2 65.1" stroke="#2b353e" stroke-width="1.95"/>
+          <path d="M82 11 L57.5 55.2 C54.2 60.8 50.8 63.6 45.2 65.1" stroke="url(#rAccChrome)" stroke-width="1.42"/>
+          <path d="M81.5 11.4 L57.0 54.9 C53.8 60.4 50.5 63.1 45.3 64.6" stroke="#ffffff" stroke-width="0.38" opacity=".9"/>
+          <g transform="translate(45.2 65.1) rotate(-14)">
+            <rect x="-6.4" y="-2.25" width="6.9" height="4.5" rx="0.65" fill="url(#rAccHead)" stroke="#5f6b75" stroke-width="0.24"/>
+            <rect x="-5.4" y="-1.5" width="2.2" height="3.0" rx="0.25" fill="#161a1e" stroke="none"/>
+            <path d="M-2.2 2.25 L-0.4 4.1" stroke="#c8d3dc" stroke-width="0.45"/>
           </g>
         </g>
       </svg>
@@ -1304,14 +1299,14 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
 (function () {
   (async function initAdBanner(){
     const banner=document.getElementById("adBanner");let busy=false;
-    const pro=()=>Boolean(window.JacobAccess&&JacobAccess.get().pro);
+    const hideForPro=()=>{const a=window.JacobAccess&&JacobAccess.get();return Boolean(a&&a.pro&&!a.owner);};
     const resize=()=>document.body.style.paddingBottom=banner.classList.contains("show")?(banner.offsetHeight+12)+"px":"";
     const hide=()=>{banner.classList.remove("show");resize();};
     async function sync(){
-      if(pro()){hide();return;}if(busy||document.hidden)return;busy=true;
+      if(hideForPro()){hide();return;}if(busy||document.hidden)return;busy=true;
       try{
         const {purchaseRpc}=await import("./commerce-api.js");const ad=await purchaseRpc("jv_ad_current",{});
-        if(!ad?.active||!/^https:\/\//.test(ad.imageUrl||"")||pro()){hide();return;}
+        if(!ad?.active||!/^https:\/\//.test(ad.imageUrl||"")||hideForPro()){hide();return;}
         const img=document.getElementById("adBannerImg");img.hidden=false;img.src=ad.imageUrl;
         img.onerror=()=>{img.hidden=true;banner.classList.remove("wide-ad");resize();};img.onload=()=>{const wide=img.naturalWidth>=2*img.naturalHeight;img.classList.toggle("wide",wide);banner.classList.toggle("wide-ad",wide);resize();};
         document.getElementById("adBannerCaption").textContent=ad.caption||"Publicidad";
@@ -2128,8 +2123,9 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
       button.classList.toggle("on",button.dataset.display===mode);
       button.setAttribute("aria-pressed",String(button.dataset.display===mode));
     });
-    document.querySelector('meta[name="theme-color"]').content=mode==="classic"?"#40291b":dark?"#0d1015":"#eeeff2";
-    if(NATIVE && ArmatNative.appearance)ArmatNative.appearance(dark||mode==="classic");
+    const isRAcc = state.theme === "r-accesorios";
+    document.querySelector('meta[name="theme-color"]').content=isRAcc?"#0c1722":mode==="classic"?"#40291b":dark?"#0d1015":"#eeeff2";
+    if(NATIVE && ArmatNative.appearance)ArmatNative.appearance(isRAcc||dark||mode==="classic");
   }
   displayPreference.addEventListener("change",()=>{if(state.uiMode==="system")applyDisplayMode();});
 
@@ -3628,7 +3624,6 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
 <script type="module" src="usage.js"></script>
 </body>
 </html>
-
 
 
 

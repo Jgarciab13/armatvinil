@@ -1,0 +1,1013 @@
+/* Skin R Accesorios — Acero inoxidable cepillado, fibra de carbono y acentos LED azul.
+   Aislada estrictamente a body.theme-r-accesorios para no alterar ningún otro tema ni función. */
+
+body.theme-r-accesorios,
+body.theme-r-accesorios.mode-classic,
+body.theme-r-accesorios.mode-dark,
+body.theme-r-accesorios:not(.mode-dark) {
+  --r-ink: #09121b;
+  --r-steel-hi: #eef3f6;
+  --r-steel-mid: #b9c5cd;
+  --r-steel-lo: #7b8994;
+  --r-blue: #38b6ff;
+  --r-blue-glow: rgba(56, 182, 255, 0.55);
+  --r-text: #eef4f9;
+  --r-muted: #9eb0bf;
+  --cream: #eef4f9;
+  --muted: #9eb0bf;
+  --brass: #c5d3de;
+  --line: rgba(164, 187, 204, 0.28);
+  background: #0b1620 url('skin-r-accesorios-bg.png') center top / cover fixed no-repeat !important;
+  color: var(--r-text) !important;
+  color-scheme: dark !important;
+}
+
+body.theme-r-accesorios::before {
+  opacity: 0 !important;
+}
+
+body.theme-r-accesorios::after {
+  background: radial-gradient(120% 90% at 50% 35%, rgba(0, 0, 0, 0) 35%, rgba(2, 7, 13, 0.58) 100%) !important;
+  opacity: 1 !important;
+}
+
+/* ───── Barra superior (Header) ───── */
+body.theme-r-accesorios .bar,
+body.theme-r-accesorios.mode-classic .bar,
+body.theme-r-accesorios:not(.mode-dark) .bar {
+  background:
+    linear-gradient(180deg, rgba(16, 28, 38, 0.88) 0%, rgba(12, 22, 31, 0.94) 100%),
+    url('skin-r-accesorios-header.jpg') center top / cover no-repeat !important;
+  border-bottom: 1.5px solid rgba(175, 194, 208, 0.42) !important;
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.2),
+    0 2px 12px rgba(0, 0, 0, 0.65) !important;
+  padding: 10px 14px 9px !important;
+  gap: 6px 10px !important;
+  min-height: 82px !important;
+}
+
+body.theme-r-accesorios .brand {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 10px !important;
+  row-gap: 2px !important;
+  align-items: center;
+}
+
+body.theme-r-accesorios .brand-photo {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50%;
+  border: 3px solid #cfd9e0 !important;
+  box-shadow:
+    inset 0 0 0 1px #1c2d3b,
+    0 0 0 1px #556a79,
+    0 3px 10px rgba(0, 0, 0, 0.78) !important;
+}
+
+body.theme-r-accesorios .brand .mark {
+  grid-column: 2;
+  grid-row: 1;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  font-size: clamp(18px, 5vw, 24px) !important;
+  line-height: 1.08;
+  letter-spacing: 0.015em !important;
+  color: #eef4f9 !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85) !important;
+}
+
+body.theme-r-accesorios .brand .mark em {
+  color: #eef4f9 !important;
+  font-style: normal;
+}
+
+body.theme-r-accesorios .brand .mark::after {
+  display: none !important;
+}
+
+body.theme-r-accesorios .brand::after {
+  content: "" !important;
+  grid-column: 2;
+  grid-row: 2;
+  display: block !important;
+  width: 112px;
+  height: 21px;
+  background: url('skin-r-accesorios-badge.png') left center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.8));
+}
+
+body.theme-r-accesorios .bar > .status {
+  color: #e4eff8 !important;
+  font-size: 13px !important;
+  font-weight: 500;
+  letter-spacing: 0.01em !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9) !important;
+  gap: 8px !important;
+  margin-top: 1px;
+}
+
+body.theme-r-accesorios .led {
+  width: 9px !important;
+  height: 9px !important;
+  background: #36b5ff !important;
+  box-shadow: 0 0 0 2px rgba(54, 181, 255, 0.25), 0 0 10px 2px rgba(54, 181, 255, 0.85) !important;
+}
+
+body.theme-r-accesorios.playing .led {
+  background: #67d4ff !important;
+  box-shadow: 0 0 0 3px rgba(103, 212, 255, 0.35), 0 0 14px 3px rgba(56, 182, 255, 0.95) !important;
+}
+
+/* Botones metálicos de la barra superior (Chat, Corazón, Ajustes) */
+body.theme-r-accesorios .bar-right {
+  gap: 7px !important;
+  align-items: center;
+}
+
+body.theme-r-accesorios .bar-right .gear,
+body.theme-r-accesorios .bar-right .install-btn {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  background-color: transparent !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.72));
+  transition: transform 0.14s ease, filter 0.16s ease;
+}
+
+body.theme-r-accesorios .bar-right .gear:active,
+body.theme-r-accesorios .bar-right .install-btn:active {
+  transform: scale(0.95);
+}
+
+body.theme-r-accesorios .bar-right .gear:hover,
+body.theme-r-accesorios .bar-right .install-btn:hover {
+  filter: brightness(1.1) drop-shadow(0 0 8px rgba(56, 182, 255, 0.5));
+}
+
+body.theme-r-accesorios #chatOpen {
+  width: 50px !important;
+  height: 41px !important;
+  background-image: url('skin-r-accesorios-btn-chat.png') !important;
+  color: transparent !important;
+  font-size: 0 !important;
+  text-shadow: none !important;
+}
+
+body.theme-r-accesorios #chatOpen .chat-badge {
+  color: #fff !important;
+  font-size: 11px !important;
+}
+
+body.theme-r-accesorios #giftQuick {
+  width: 40px !important;
+  height: 40px !important;
+  background-image: url('skin-r-accesorios-btn-heart.png') !important;
+  color: transparent !important;
+}
+
+body.theme-r-accesorios #gearBtn {
+  width: 40px !important;
+  height: 40px !important;
+  background-image: url('skin-r-accesorios-btn-gear.png') !important;
+  color: transparent !important;
+}
+
+body.theme-r-accesorios #giftQuick svg,
+body.theme-r-accesorios #giftQuick span,
+body.theme-r-accesorios #gearBtn svg,
+body.theme-r-accesorios #gearBtn span {
+  display: none !important;
+}
+
+body.theme-r-accesorios #installBtn {
+  padding: 7px 11px !important;
+  background: linear-gradient(180deg, #e7edf1 0%, #b5c1c9 52%, #8b98a2 100%) !important;
+  color: #101922 !important;
+  border: 1.5px solid #e9f2f7 !important;
+  box-shadow: inset 0 1px 0 #fff, 0 3px 8px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* ───── Escenario principal ───── */
+body.theme-r-accesorios .stage {
+  background: transparent !important;
+  padding: 10px 12px 14px !important;
+  gap: 12px !important;
+}
+
+body.theme-r-accesorios .plinth-wrap {
+  filter: none !important;
+}
+
+/* ───── Fila rápida superior: Dedicar una canción + Ecualizador / Álbumes sugeridos ───── */
+body.theme-r-accesorios .quick-row {
+  display: flex !important;
+  gap: 10px !important;
+  align-items: stretch !important;
+  margin: 0 0 12px !important;
+}
+
+body.theme-r-accesorios #dedicateSong,
+body.theme-r-accesorios .quick-row .dedication-entry {
+  position: relative !important;
+  isolation: isolate;
+  flex: 0 0 39% !important;
+  min-height: 92px !important;
+  padding: 20px 24px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: url('skin-r-accesorios-dedicar.png') center / 100% 100% no-repeat !important;
+  color: #141d25 !important;
+  font: 700 13.5px/1.18 system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  letter-spacing: -0.01em !important;
+  white-space: normal !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  text-wrap: balance;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  cursor: pointer;
+}
+
+body.theme-r-accesorios #dedicateSong::before,
+body.theme-r-accesorios .quick-row .dedication-entry::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 20% 11% !important;
+  z-index: -1 !important;
+  border-radius: 7px !important;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 2px),
+    linear-gradient(180deg, #e9eef1 0%, #c8d1d7 52%, #aab4bc 100%) !important;
+  border: 1.5px solid #f4f8fa !important;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 2px rgba(0, 0, 0, 0.3),
+    0 3px 8px rgba(0, 0, 0, 0.75) !important;
+  pointer-events: none;
+}
+
+body.theme-r-accesorios #dedicateSong:active {
+  transform: scale(0.98);
+}
+
+body.theme-r-accesorios .quick-row .eq-stack {
+  flex: 1 1 58% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  min-width: 0;
+}
+
+body.theme-r-accesorios #eqOpenBtn,
+body.theme-r-accesorios #suggestOpenBtn {
+  position: relative !important;
+  width: 100% !important;
+  margin: 0 !important;
+  border-radius: 9px !important;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 2px),
+    linear-gradient(90deg, #a8b4bc 0%, #e4eaee 24%, #d3dce2 52%, #e6ecef 78%, #9aa6af 100%) !important;
+  color: #131c24 !important;
+  border: 2px solid #d7e1e7 !important;
+  box-shadow:
+    inset 0 0 0 1.5px #2f3e4a,
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.35),
+    0 0 10px rgba(56, 182, 255, 0.28),
+    0 4px 10px rgba(0, 0, 0, 0.65) !important;
+  text-transform: uppercase !important;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+  letter-spacing: 0.04em !important;
+  transition: filter 0.16s ease, transform 0.12s ease;
+}
+
+body.theme-r-accesorios #eqOpenBtn {
+  min-height: 36px !important;
+  padding: 6px 12px !important;
+  font-size: 13px !important;
+  gap: 8px !important;
+  justify-content: center !important;
+}
+
+body.theme-r-accesorios #suggestOpenBtn {
+  flex: 1 1 auto !important;
+  min-height: 48px !important;
+  padding: 6px 14px 6px 15px !important;
+  font-size: 13px !important;
+  line-height: 1.15 !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+}
+
+body.theme-r-accesorios #suggestOpenBtn span {
+  flex: 1;
+  max-width: 145px;
+  margin: 0 auto;
+  text-align: center;
+  line-height: 1.14;
+  padding-right: 10px;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  text-wrap: balance;
+}
+
+body.theme-r-accesorios #eqOpenBtn svg,
+body.theme-r-accesorios #suggestOpenBtn svg {
+  width: 17px !important;
+  height: 17px !important;
+  color: #18232d !important;
+  fill: currentColor;
+  flex: none;
+}
+
+body.theme-r-accesorios #eqOpenBtn:active,
+body.theme-r-accesorios #suggestOpenBtn:active {
+  transform: scale(0.98);
+  filter: brightness(1.06);
+}
+
+/* ───── Tornamesa principal (Plinth + Aro Acero + Vinilo + Brazo Cromado + Pestaña R Accesorios) ───── */
+body.theme-r-accesorios .plinth,
+body.theme-r-accesorios.mode-classic .plinth,
+body.theme-r-accesorios.mode-dark .plinth {
+  position: relative !important;
+  width: 100% !important;
+  aspect-ratio: 1 / 0.94 !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: url('skin-r-accesorios-plinth.jpg') center / 100% 100% no-repeat !important;
+  box-shadow:
+    0 0 22px rgba(56, 182, 255, 0.2),
+    0 18px 36px rgba(0, 0, 0, 0.82) !important;
+  overflow: hidden !important;
+}
+
+body.theme-r-accesorios .plinth::before {
+  display: none !important;
+}
+
+/* Pestaña metálica superior derecha "R ACCESORIOS / PORTABLACAS DE LUJO" integrada al marco */
+body.theme-r-accesorios .plinth::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 1.6% !important;
+  right: 1.4% !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: 34.5% !important;
+  aspect-ratio: 381 / 192 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: url('skin-r-accesorios-tab.png') top right / 100% 100% no-repeat !important;
+  filter: drop-shadow(0 4px 7px rgba(0, 0, 0, 0.72));
+  z-index: 4 !important;
+  pointer-events: none !important;
+}
+
+/* Título discreto en la franja oscura superior izquierda sin tapar la pestaña R Accesorios */
+body.theme-r-accesorios .plate {
+  left: 10.5% !important;
+  top: 5.4% !important;
+  max-width: 52% !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #f4f9fd !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.1em !important;
+  text-shadow: 0 1px 3px #000 !important;
+  z-index: 4 !important;
+}
+
+body.theme-r-accesorios .plate::after {
+  display: none !important;
+}
+
+/* Disco de vinilo giratorio centrado dentro del aro de acero cepillado */
+body.theme-r-accesorios .deck {
+  left: 50% !important;
+  top: 55.5% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 63.5% !important;
+  aspect-ratio: 1 !important;
+  z-index: 2 !important;
+}
+
+body.theme-r-accesorios .deck::before {
+  inset: -6.5% !important;
+  border-radius: 50%;
+  box-shadow:
+    0 14px 28px rgba(0, 0, 0, 0.85),
+    0 0 22px rgba(56, 182, 255, 0.14) !important;
+}
+
+/* Aro circular de acero cepillado con 6 tornillos + "R INNOVACIÓN EN ACERO" (estacionario sobre el borde del vinilo) */
+body.theme-r-accesorios .deck::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: -8.6% !important;
+  background: url('skin-r-accesorios-ring.png') center / 100% 100% no-repeat !important;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.78));
+  pointer-events: none !important;
+  z-index: 4 !important;
+}
+
+body.theme-r-accesorios .vinyl {
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.045) 0 0.8px, rgba(0, 0, 0, 0) 0.8px 2.8px),
+    radial-gradient(circle at 50% 50%, #1a1a1c 0%, #070809 52%, #131517 85%, #060708 100%) !important;
+  box-shadow:
+    inset 0 0 0 2px #050607,
+    inset 0 0 42px rgba(0, 0, 0, 0.92) !important;
+}
+
+body.theme-r-accesorios .vinyl::after {
+  background: repeating-radial-gradient(circle, rgba(255, 255, 255, 0.06) 0 0.5px, transparent 0.8px 2.3px) !important;
+}
+
+body.theme-r-accesorios .gloss {
+  background:
+    radial-gradient(ellipse at 28% 20%, rgba(255, 255, 255, 0.22) 0%, transparent 38%),
+    conic-gradient(from 200deg, transparent 0deg, rgba(220, 240, 255, 0.2) 20deg, transparent 50deg, transparent 175deg, rgba(210, 236, 255, 0.16) 198deg, transparent 225deg) !important;
+  mix-blend-mode: screen;
+}
+
+body.theme-r-accesorios .label {
+  width: 44.5% !important;
+  box-shadow:
+    0 0 0 2px #0b1015,
+    0 0 0 3.5px #c5d1d9,
+    0 4px 16px rgba(0, 0, 0, 0.82),
+    inset 0 0 14px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Brazo cromado estilo acero inoxidable emergiendo desde debajo de la pestaña R Accesorios */
+body.theme-r-accesorios .arm {
+  transform-origin: 82% 11% !important;
+  z-index: 3 !important;
+  filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.78)) !important;
+}
+
+.arm .r-acc-arm-g {
+  display: none;
+}
+
+body.theme-r-accesorios .arm > g:first-of-type {
+  display: none !important;
+}
+
+body.theme-r-accesorios .arm .r-acc-arm-g {
+  display: inline !important;
+}
+
+/* ───── Mesa de recuerdos (Tus recuerdos + Ordenar fotos) ───── */
+body.theme-r-accesorios .memory-desk {
+  position: relative !important;
+  background: url('skin-r-accesorios-desk.jpg') center / 100% 100% no-repeat !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  padding: 16px 16px 34px !important;
+  margin: 12px 0 6px !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.78) !important;
+}
+
+body.theme-r-accesorios .memory-desk::after {
+  display: none !important;
+}
+
+body.theme-r-accesorios .desk-tools {
+  color: #f0f5fa !important;
+  font-size: 16px !important;
+  font-weight: 500;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
+  padding: 0 4px 4px;
+}
+
+body.theme-r-accesorios .desk-tools button {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 2px),
+    linear-gradient(180deg, #e7edf1 0%, #c1ccd3 52%, #9ca8b1 100%) !important;
+  color: #131c24 !important;
+  font: 600 14px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  border: 1.5px solid #f0f6fa !important;
+  border-radius: 8px !important;
+  padding: 8px 16px !important;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px rgba(0, 0, 0, 0.7) !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+}
+
+body.theme-r-accesorios .desk-tools button:active {
+  transform: scale(0.97);
+}
+
+body.theme-r-accesorios .memory-photo {
+  background: #e3e9ed !important;
+  border: 2px solid #798d9b !important;
+  box-shadow: 3px 8px 14px rgba(0, 0, 0, 0.75) !important;
+}
+
+body.theme-r-accesorios .memory-caption {
+  color: #15212b !important;
+}
+
+body.theme-r-accesorios .desk-letter {
+  background: linear-gradient(180deg, #eef3f6, #c6d0d6) !important;
+  color: #141e27 !important;
+  border: 2px solid #6b7f8c !important;
+  box-shadow: 4px 8px 16px rgba(0, 0, 0, 0.72) !important;
+}
+
+/* ───── Panel inferior: Cola de canciones y controles metálicos de reproducción ───── */
+body.theme-r-accesorios .side,
+body.theme-r-accesorios.mode-classic .side,
+body.theme-r-accesorios.mode-dark .side,
+body.theme-r-accesorios:not(.mode-dark) .side {
+  background:
+    linear-gradient(180deg, rgba(16, 28, 39, 0.88), rgba(9, 17, 25, 0.94)),
+    url('skin-r-accesorios-carbon.png') center / 220px repeat !important;
+  border: 2.5px solid #aebbc4 !important;
+  border-radius: 16px !important;
+  box-shadow:
+    inset 0 0 0 2px #263b4b,
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 0 16px rgba(56, 182, 255, 0.14),
+    0 16px 34px rgba(0, 0, 0, 0.8) !important;
+}
+
+body.theme-r-accesorios .eyebrow {
+  color: #8ad8ff !important;
+  font-weight: 700;
+  text-shadow: 0 1px 2px #000;
+}
+
+body.theme-r-accesorios h1 {
+  color: #ffffff !important;
+  text-shadow: 0 2px 4px #000;
+}
+
+body.theme-r-accesorios .artist {
+  color: #e4f0fa !important;
+  text-shadow: 0 1px 2px #000;
+}
+
+body.theme-r-accesorios .q-head {
+  border-color: rgba(140, 168, 188, 0.35) !important;
+  flex-wrap: wrap;
+}
+
+body.theme-r-accesorios .q-title {
+  color: #f2f8fd !important;
+  font-weight: 700 !important;
+  text-shadow: 0 1px 2px #000;
+}
+
+body.theme-r-accesorios select.q-album,
+body.theme-r-accesorios #albumSel,
+body.theme-r-accesorios .q-add {
+  background: linear-gradient(180deg, #1b3040, #0f1e2a) !important;
+  color: #eef5fa !important;
+  border: 1.5px solid #8ea5b5 !important;
+  border-radius: 7px !important;
+}
+
+/* Sprites metálicos transparentes para Anterior / Play-Pausa / Siguiente */
+body.theme-r-accesorios .deck-ctrls {
+  gap: 8px !important;
+  align-items: center !important;
+}
+
+body.theme-r-accesorios .deck-ctrls .btn,
+body.theme-r-accesorios .deck-ctrls .btn.sm,
+body.theme-r-accesorios .deck-ctrls .btn.play {
+  border: 0 !important;
+  border-radius: 10px !important;
+  background-color: transparent !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-size: contain !important;
+  box-shadow: none !important;
+  color: transparent !important;
+  padding: 0 !important;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.75));
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+body.theme-r-accesorios .deck-ctrls .btn.sm {
+  width: 40px !important;
+  height: 40px !important;
+}
+
+body.theme-r-accesorios .deck-ctrls .btn.play {
+  width: 52px !important;
+  height: 52px !important;
+}
+
+body.theme-r-accesorios .deck-ctrls .btn:active {
+  transform: scale(0.94);
+}
+
+body.theme-r-accesorios .deck-ctrls .btn:hover {
+  filter: brightness(1.12) drop-shadow(0 0 8px rgba(56, 182, 255, 0.55));
+}
+
+body.theme-r-accesorios .deck-ctrls .btn svg {
+  opacity: 0 !important;
+}
+
+body.theme-r-accesorios #prevBtn {
+  background-image: url('skin-r-accesorios-btn-prev.png') !important;
+}
+
+body.theme-r-accesorios #playBtn {
+  background-image: url('skin-r-accesorios-btn-play.png') !important;
+}
+
+body.theme-r-accesorios.playing #playBtn {
+  background-image: url('skin-r-accesorios-btn-pause.png') !important;
+}
+
+body.theme-r-accesorios #nextBtn {
+  background-image: url('skin-r-accesorios-btn-next.png') !important;
+}
+
+/* Lista de pistas */
+body.theme-r-accesorios .q-list {
+  background: rgba(7, 15, 22, 0.65);
+  border: 1px solid rgba(125, 154, 174, 0.35);
+  border-radius: 12px;
+  padding: 6px;
+}
+
+body.theme-r-accesorios .q-item,
+body.theme-r-accesorios.mode-classic .q-item,
+body.theme-r-accesorios.mode-dark .q-item,
+body.theme-r-accesorios:not(.mode-dark) .q-item {
+  background: linear-gradient(180deg, #1b2d3c, #111f2b) !important;
+  border: 1px solid rgba(154, 178, 194, 0.42) !important;
+  border-radius: 10px !important;
+  margin: 6px 0 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 7px rgba(0, 0, 0, 0.5) !important;
+}
+
+body.theme-r-accesorios .q-item.active,
+body.theme-r-accesorios .q-item[aria-current="true"] {
+  background: linear-gradient(180deg, #1e425f, #132c42) !important;
+  border-color: #5bc9ff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 12px rgba(56, 182, 255, 0.32) !important;
+}
+
+body.theme-r-accesorios .q-item.active::before,
+body.theme-r-accesorios .q-item[aria-current="true"]::before {
+  background: #38b6ff !important;
+  box-shadow: 0 0 8px rgba(56, 182, 255, 0.85) !important;
+}
+
+body.theme-r-accesorios .q-item .q-name {
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px #000 !important;
+  font-weight: 700 !important;
+}
+
+body.theme-r-accesorios .q-item .q-art {
+  color: #dceaf6 !important;
+  text-shadow: 0 1px 2px #000 !important;
+}
+
+body.theme-r-accesorios .q-num,
+body.theme-r-accesorios .q-del {
+  color: #eef6fc !important;
+}
+
+/* Botón dedicatoria secundario y avisos */
+body.theme-r-accesorios .dedi {
+  background: linear-gradient(180deg, #e9eff3, #aebbc4) !important;
+  color: #0b1219 !important;
+  border: 2px solid #e3edf3 !important;
+  border-radius: 9px !important;
+  box-shadow: inset 0 1px 0 #fff, 0 4px 10px rgba(0, 0, 0, 0.65) !important;
+}
+
+body.theme-r-accesorios #adBanner {
+  background: rgba(8, 17, 26, 0.97) !important;
+  border-top: 1.5px solid rgba(110, 198, 255, 0.65) !important;
+}
+
+body.theme-r-accesorios #adBanner .ad-text,
+body.theme-r-accesorios #adBannerCaption {
+  color: #f4f9fd !important;
+  font-weight: 600 !important;
+}
+
+body.theme-r-accesorios #adBanner .ad-tag {
+  color: #7fd4ff !important;
+  font-weight: 700 !important;
+}
+
+body.theme-r-accesorios #upd {
+  background: linear-gradient(180deg, #16293a, #0c1824) !important;
+  color: #f5f9fd !important;
+  border-bottom: 1.5px solid #5bc9ff !important;
+}
+
+body.theme-r-accesorios #upd button {
+  background: linear-gradient(180deg, #eef4f7, #a8b7c2) !important;
+  color: #0b1219 !important;
+  border: 1px solid #ffffff !important;
+  font-weight: 700 !important;
+}
+
+/* Diálogos modales (Ecualizador, Álbumes sugeridos, Importar playlist, Activar) — alto contraste */
+body.theme-r-accesorios .app-dialog {
+  --settings-bg: #0c1722;
+  --settings-card: #132332;
+  --settings-input: #0a1520;
+  --settings-text: #f5f9fd;
+  --settings-muted: #d5e6f4;
+  --settings-border: #7696ad;
+  --settings-accent: #38b6ff;
+  --settings-selected: #1c3d59;
+  color-scheme: dark !important;
+  background: linear-gradient(180deg, #152636, #0b1620) !important;
+  color: #f5f9fd !important;
+  border: 2px solid #8ea8ba !important;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.9), 0 0 24px rgba(56, 182, 255, 0.2) !important;
+}
+
+body.theme-r-accesorios .app-dialog h2 {
+  color: #ffffff !important;
+}
+
+body.theme-r-accesorios .app-dialog p,
+body.theme-r-accesorios .app-dialog label,
+body.theme-r-accesorios .app-dialog summary,
+body.theme-r-accesorios .app-dialog .eq-help,
+body.theme-r-accesorios .app-dialog .eq-tag,
+body.theme-r-accesorios .app-dialog .eq-band-row label,
+body.theme-r-accesorios .app-dialog .note {
+  color: #e6f1fa !important;
+}
+
+body.theme-r-accesorios .app-dialog .eq-band-row span,
+body.theme-r-accesorios .app-dialog .suggest-h3,
+body.theme-r-accesorios .app-dialog .suggest-song-add,
+body.theme-r-accesorios .app-dialog a {
+  color: #7fd4ff !important;
+  font-weight: 700 !important;
+}
+
+body.theme-r-accesorios .app-dialog input,
+body.theme-r-accesorios .app-dialog textarea,
+body.theme-r-accesorios .app-dialog select {
+  background: #09131c !important;
+  color: #ffffff !important;
+  border: 1.5px solid #7c9cb3 !important;
+  caret-color: #7fd4ff !important;
+}
+
+body.theme-r-accesorios .app-dialog input::placeholder,
+body.theme-r-accesorios .app-dialog textarea::placeholder {
+  color: #b4cbe0 !important;
+  opacity: 1 !important;
+}
+
+body.theme-r-accesorios .app-dialog .suggest-genres button,
+body.theme-r-accesorios .app-dialog .suggest-song-row {
+  background: #172b3c !important;
+  color: #ffffff !important;
+  border: 1.5px solid #7b9bb2 !important;
+  font-weight: 600 !important;
+}
+
+body.theme-r-accesorios .app-dialog .suggest-song-title {
+  color: #ffffff !important;
+}
+
+body.theme-r-accesorios .app-dialog .btn-line {
+  background: linear-gradient(180deg, #eef4f7, #aebbc4) !important;
+  color: #0b1219 !important;
+  border: 1.5px solid #ffffff !important;
+  font-weight: 700 !important;
+}
+
+/* Panel lateral de Ajustes (Drawer) — alto contraste sobre acero oscuro */
+body.theme-r-accesorios .drawer {
+  --settings-bg: #0c1722;
+  --settings-card: #132332;
+  --settings-input: #0a1520;
+  --settings-text: #f5f9fd;
+  --settings-muted: #d5e6f4;
+  --settings-border: #6f8da3;
+  --settings-accent: #38b6ff;
+  --settings-selected: #1c3d59;
+  color-scheme: dark !important;
+  background: linear-gradient(180deg, #11202e, #09131c) !important;
+  color: #f5f9fd !important;
+  border-left: 2px solid #86a1b5 !important;
+}
+
+body.theme-r-accesorios .drawer-head {
+  background: linear-gradient(180deg, #1a2f42, #112130) !important;
+  border-bottom: 1.5px solid #6f8da3 !important;
+}
+
+body.theme-r-accesorios .drawer-head h2 {
+  color: #ffffff !important;
+}
+
+body.theme-r-accesorios .settings-tabs {
+  background: #0a1520 !important;
+  border-color: #6b889e !important;
+}
+
+body.theme-r-accesorios .settings-tabs button {
+  color: #dbeaf6 !important;
+  background: transparent !important;
+}
+
+body.theme-r-accesorios .settings-tabs button[aria-selected="true"] {
+  background: linear-gradient(180deg, #eaf1f5, #a9b8c2) !important;
+  color: #0b1219 !important;
+  font-weight: 700 !important;
+}
+
+body.theme-r-accesorios .drawer .fld {
+  background: #132433 !important;
+  border-color: #6e8ca1 !important;
+}
+
+body.theme-r-accesorios .drawer .fld > label,
+body.theme-r-accesorios .drawer .row > label,
+body.theme-r-accesorios .drawer .chk,
+body.theme-r-accesorios .drawer .cpick span,
+body.theme-r-accesorios .drawer .note,
+body.theme-r-accesorios .drawer .native-root,
+body.theme-r-accesorios .drawer .app-credits,
+body.theme-r-accesorios .drawer output {
+  color: #e4f0fa !important;
+}
+
+body.theme-r-accesorios .drawer .fld > label:not(.chk),
+body.theme-r-accesorios .drawer .note b,
+body.theme-r-accesorios .drawer .note strong,
+body.theme-r-accesorios .drawer .native-root summary {
+  color: #84d6ff !important;
+}
+
+body.theme-r-accesorios .drawer .btn-line,
+body.theme-r-accesorios .drawer .local-shortcut,
+body.theme-r-accesorios #ytPlaylist,
+body.theme-r-accesorios #ytPlaylistRefresh,
+body.theme-r-accesorios #ytAdd,
+body.theme-r-accesorios #addAlbum,
+body.theme-r-accesorios #addBtn,
+body.theme-r-accesorios #shareWa {
+  background: linear-gradient(180deg, #edf3f7, #aebbc4) !important;
+  color: #0b1219 !important;
+  border: 1.5px solid #e2ecf2 !important;
+  font-weight: 700 !important;
+}
+
+body.theme-r-accesorios .settings-tabs button[data-settings="music"] {
+  background: transparent !important;
+  color: #dbeaf6 !important;
+  border-color: transparent !important;
+}
+
+body.theme-r-accesorios .settings-tabs button[data-settings="music"][aria-selected="true"] {
+  background: linear-gradient(180deg, #eaf1f5, #a9b8c2) !important;
+  color: #0b1219 !important;
+  font-weight: 700 !important;
+}
+
+body.theme-r-accesorios .drawer .seg {
+  background: #0a1520 !important;
+  border-color: #6b889e !important;
+}
+
+body.theme-r-accesorios .drawer .seg button,
+body.theme-r-accesorios #themeSeg.skin-gallery button {
+  background: #162939 !important;
+  color: #f2f8fd !important;
+  border-color: #6d8ca1 !important;
+  font-weight: 600 !important;
+}
+
+body.theme-r-accesorios .drawer .seg button.on,
+body.theme-r-accesorios #themeSeg.skin-gallery button.on {
+  background: #1d496e !important;
+  color: #ffffff !important;
+  border-color: #5bc9ff !important;
+  box-shadow: 0 0 0 2px rgba(91, 201, 255, 0.35) !important;
+}
+
+body.theme-r-accesorios .drawer input[type="text"],
+body.theme-r-accesorios .drawer input[type="url"],
+body.theme-r-accesorios .drawer textarea,
+body.theme-r-accesorios .drawer select {
+  background: #09131c !important;
+  color: #ffffff !important;
+  border-color: #799ab2 !important;
+}
+
+body.theme-r-accesorios .drawer input::placeholder,
+body.theme-r-accesorios .drawer textarea::placeholder {
+  color: #b4cbe0 !important;
+}
+
+/* Modal de dedicatoria y chat — alto contraste */
+body.theme-r-accesorios .gift-card,
+body.theme-r-accesorios .chat-dialog {
+  background: linear-gradient(180deg, #142535, #0a1520) !important;
+  color: #f5f9fd !important;
+  border: 2px solid #86a2b5 !important;
+}
+
+body.theme-r-accesorios .gift-card h2,
+body.theme-r-accesorios .gift-card .gift-text,
+body.theme-r-accesorios .chat-dialog h2,
+body.theme-r-accesorios .chat-status,
+body.theme-r-accesorios .chat-help {
+  color: #f4f9fd !important;
+}
+
+body.theme-r-accesorios .gift-card .gift-eyebrow,
+body.theme-r-accesorios .gift-card .gift-foot {
+  color: #cfe3f4 !important;
+}
+
+/* Ecualizador interno y diálogo */
+body.theme-r-accesorios .eq {
+  background: linear-gradient(180deg, #0b1824, #142838) !important;
+  border: 1.5px solid #829eb0 !important;
+  box-shadow: inset 0 0 0 1.5px #1f394b, inset 0 0 18px rgba(0, 0, 0, 0.7) !important;
+}
+
+body.theme-r-accesorios .eq-tag,
+body.theme-r-accesorios .eq-help {
+  color: #eaf4fc !important;
+}
+
+body.theme-r-accesorios .eq-bar {
+  background: linear-gradient(180deg, #f4fbff, #5bc9ff 45%, #195f8a) !important;
+  box-shadow: 0 0 10px rgba(56, 182, 255, 0.45) !important;
+}
+
+body.theme-r-accesorios .eq-presets button {
+  color: #ffffff !important;
+  background: #1b3448 !important;
+  border: 1.5px solid #86a6bc !important;
+  font-weight: 700 !important;
+}
+
+body.theme-r-accesorios .eq-presets button.on {
+  color: #0b1219 !important;
+  background: linear-gradient(180deg, #f2f7fa, #a9b8c3) !important;
+  border-color: #82d9ff !important;
+}
+
+/* Monitor YouTube (en modo web) */
+body.theme-r-accesorios .monitor {
+  border: 1.5px solid #7c97a8;
+  border-radius: 10px;
+  padding: 5px;
+  background: #0a1622;
+}
+
+body.theme-r-accesorios .transport {
+  background: linear-gradient(0deg, rgba(8, 17, 26, 0.92), transparent);
+  border-color: rgba(125, 154, 174, 0.35);
+}
+
+/* Ajustes móviles estrechos */
+@media (max-width: 370px) {
+  body.theme-r-accesorios .brand-photo { width: 38px !important; height: 38px !important; }
+  body.theme-r-accesorios .brand .mark { font-size: 17px !important; }
+  body.theme-r-accesorios .brand::after { width: 96px; height: 18px; }
+  body.theme-r-accesorios #chatOpen { width: 44px !important; height: 36px !important; }
+  body.theme-r-accesorios #giftQuick,
+  body.theme-r-accesorios #gearBtn { width: 36px !important; height: 36px !important; }
+  body.theme-r-accesorios #dedicateSong { font-size: 11.5px !important; min-height: 84px !important; padding: 14px 10px !important; }
+  body.theme-r-accesorios #eqOpenBtn,
+  body.theme-r-accesorios #suggestOpenBtn { font-size: 11.5px !important; }
+}

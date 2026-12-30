@@ -35,3 +35,110 @@ body .vinyl:after{content:'';position:absolute;inset:1%;border-radius:50%;pointe
 body .eq-presets button.on{background:#f3d8a4!important;color:#241a0d!important;box-shadow:inset 0 0 0 1px #c5a66e}
 
 body .deck:before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:9px 17px 13px -7px #000c,19px 29px 28px -9px #0009;pointer-events:none}
+
+/* R Accesorios: la skin cubre toda la interfaz, no solamente el vinilo. */
+body.theme-r-accesorios{
+  --r-ink:#07111b;--r-panel:#142231;--r-panel-deep:#091520;--r-steel:#dce5eb;
+  --r-blue:#55cfff;--r-blue-deep:#1e587d;--r-text:#f2f7fb;--r-muted:#b9c8d3;
+  background:#07111b url('skin-r-accesorios-bg.png') center/cover fixed no-repeat!important;
+  color:var(--r-text);color-scheme:dark;
+}
+body.theme-r-accesorios::after{background:radial-gradient(120% 90% at 50% 28%,#07111b00 20%,#02070dcc 100%)}
+body.theme-r-accesorios .bar{
+  background:linear-gradient(180deg,#081522f5,#0b1b2af2)!important;
+  border-bottom:1px solid #7894a955;box-shadow:0 2px 0 #5fd8ff22,0 12px 28px #0008;
+}
+body.theme-r-accesorios .brand{gap:10px}
+body.theme-r-accesorios .brand-photo{border:2px solid #aebdc7;box-shadow:0 0 0 2px #203949,0 3px 8px #000b}
+body.theme-r-accesorios .mark{color:#f7fbff!important;text-shadow:0 2px 2px #000;letter-spacing:.07em}
+body.theme-r-accesorios .mark em{color:#cfe2ef!important}
+body.theme-r-accesorios .brand::after{width:92px;height:23px;filter:drop-shadow(0 2px 2px #000)}
+body.theme-r-accesorios .status{color:#d2e4f0!important}
+body.theme-r-accesorios .led{background:#3abfff;box-shadow:0 0 0 3px #3abfff33,0 0 13px #3abfff99}
+body.theme-r-accesorios .install-btn,body.theme-r-accesorios .gear,body.theme-r-accesorios .gift-quick{
+  background:linear-gradient(180deg,#dfe7ec,#87959f)!important;color:#111b25!important;
+  border:2px solid #344957!important;border-radius:8px!important;
+  box-shadow:inset 0 1px 0 #fff, inset 0 0 0 2px #f5fbff77,0 3px 7px #0009!important;
+  text-shadow:0 1px #fff8!important;
+}
+body.theme-r-accesorios .install-btn:hover,body.theme-r-accesorios .gear:hover,body.theme-r-accesorios .gift-quick:hover{
+  background:linear-gradient(180deg,#f7fbfd,#a6b4bd)!important;border-color:#86dfff!important;
+}
+body.theme-r-accesorios .stage{background:transparent;box-shadow:none}
+body.theme-r-accesorios .plinth-wrap{filter:drop-shadow(0 18px 22px #0009)}
+body.theme-r-accesorios .plinth{
+  background:
+    linear-gradient(150deg,#19314355,#06121de8),
+    url('skin-r-accesorios-carbon.png') center/cover!important;
+  border:3px solid #aebbc4!important;border-radius:20px!important;
+  box-shadow:inset 0 0 0 2px #354b5b,inset 0 0 28px #000c,0 0 0 1px #e7f8ff66,0 24px 48px #000c!important;
+}
+body.theme-r-accesorios .plinth::before{display:block!important;background:url('skin-r-accesorios-carbon.png') center/cover;opacity:.2;mix-blend-mode:screen}
+body.theme-r-accesorios .plinth::after{border:9px solid #c3d0d733;box-shadow:inset 0 0 0 1px #f4fbff55,inset 0 0 24px #000b}
+body.theme-r-accesorios .deckTrackTitle{color:#edf6fb!important;text-shadow:0 2px 3px #000;z-index:8}
+body.theme-r-accesorios .plate{color:#edf6fb!important;text-shadow:0 2px 3px #000}
+body.theme-r-accesorios .plate::after{content:"";position:absolute;right:0;top:-2px;width:23%;height:34px;background:url('skin-r-accesorios-logo.png') center/contain no-repeat;filter:drop-shadow(0 2px 3px #000)}
+body.theme-r-accesorios .vinyl{
+  box-shadow:0 18px 40px #000e,inset 0 0 0 1px #f5fbff88,inset 0 0 60px #000f,
+  0 0 0 5px #d2d9dd,0 0 0 8px #294356!important;
+}
+body.theme-r-accesorios .vinyl::after{background:repeating-radial-gradient(circle,#ffffff0d 0 .45px,#0000 .7px 2.1px);box-shadow:inset 0 1px 3px #fff3}
+body.theme-r-accesorios .gloss{background:radial-gradient(circle at 28% 20%,#fff7 0,#fff0 28%),conic-gradient(from 205deg,#fff0 0deg,#7ddcff55 18deg,#fff0 44deg,#fff0 168deg,#d9f3ff45 193deg,#fff0 220deg)}
+body.theme-r-accesorios .label{box-shadow:0 0 0 2px #101820,0 0 0 4px #aebdc6,0 0 20px #000d,inset 0 0 22px #0008}
+body.theme-r-accesorios .arm{filter:drop-shadow(0 7px 7px #000d)}
+body.theme-r-accesorios .side{
+  background:linear-gradient(160deg,#1a2b39ed,#081420f5)!important;
+  border:2px solid #718c9e!important;border-radius:18px!important;
+  box-shadow:inset 0 0 0 2px #223d50,inset 0 0 28px #0009,0 20px 38px #000b!important;
+}
+body.theme-r-accesorios .now{color:var(--r-text)}
+body.theme-r-accesorios .eyebrow{color:#9bdcff!important;text-shadow:0 1px 2px #000}
+body.theme-r-accesorios h1{color:#fff!important;text-shadow:0 2px 3px #000}
+body.theme-r-accesorios .artist{color:#c9dce8!important}
+body.theme-r-accesorios .dedi,
+body.theme-r-accesorios .eq-open,
+body.theme-r-accesorios .btn-line.solid,
+body.theme-r-accesorios #eqOpenBtn,
+body.theme-r-accesorios #suggestOpenBtn{
+  background:linear-gradient(180deg,#f1f4f5,#9ba8b0)!important;color:#101922!important;
+  border:2px solid #354957!important;border-radius:9px!important;
+  box-shadow:inset 0 1px 0 #fff,inset 0 0 0 2px #fff5,0 4px 10px #0008!important;
+  text-shadow:0 1px #fff9!important;letter-spacing:.04em!important;
+}
+body.theme-r-accesorios .dedi:hover,body.theme-r-accesorios .eq-open:hover,body.theme-r-accesorios .btn-line.solid:hover{filter:brightness(1.08);border-color:#73d8ff!important}
+body.theme-r-accesorios .eq{background:linear-gradient(180deg,#091620dd,#152b3be8);border:1px solid #7893a5;box-shadow:inset 0 0 0 2px #233e51,inset 0 0 18px #000a}
+body.theme-r-accesorios .eq-tag,body.theme-r-accesorios .eq-help{color:#d7e8f2!important}
+body.theme-r-accesorios .eq-presets button{color:#e8f5fb!important;background:#203848!important;border:1px solid #8faaba!important}
+body.theme-r-accesorios .eq-presets button.on{color:#101923!important;background:linear-gradient(#f3f6f7,#a5b2ba)!important;border-color:#d9f5ff!important}
+body.theme-r-accesorios .eq-bar{background:linear-gradient(180deg,#f6fbff,#70d8ff 45%,#1b668e)!important;box-shadow:0 0 10px #55cfff66}
+body.theme-r-accesorios .q-head{border-color:#7893a566}
+body.theme-r-accesorios .q-title{color:#d6e7f1!important}
+body.theme-r-accesorios select.q-album,body.theme-r-accesorios .q-add{background:#1c3444!important;color:#f1f7fb!important;border:1px solid #9aafbd!important}
+body.theme-r-accesorios .q-item,body.theme-r-accesorios .q-item:hover,body.theme-r-accesorios .q-item[aria-current=true]{background:linear-gradient(180deg,#49665a,#304d42)!important;border:1px solid #a7bbc2!important;box-shadow:inset 0 1px 0 #ffffff55,0 3px 7px #0006}
+body.theme-r-accesorios .q-item[aria-current=true]{background:linear-gradient(180deg,#6a8a73,#45634f)!important;border-color:#d5eef5!important}
+body.theme-r-accesorios .q-name{color:#fff!important;text-shadow:0 1px 2px #000;font-weight:700}
+body.theme-r-accesorios .q-art{color:#e2f0f4!important;text-shadow:0 1px 2px #000}
+body.theme-r-accesorios .q-num,body.theme-r-accesorios .q-del{color:#e0edf2!important}
+body.theme-r-accesorios .btn.play{background:linear-gradient(#dce7ec,#82919a)!important;color:#111d26!important;border-color:#eaf6fb!important;box-shadow:0 4px 0 #344b5a,0 8px 14px #0008,inset 0 1px 0 #fff!important}
+body.theme-r-accesorios .btn.sm{background:linear-gradient(#f0f3f5,#909da5)!important;color:#101923!important;border-color:#d9e8ef!important;box-shadow:0 3px 0 #344b5a,0 5px 10px #0008,inset 0 1px 0 #fff!important}
+body.theme-r-accesorios .monitor{border:1px solid #7b97a7;border-radius:10px;padding:5px;background:#091521;box-shadow:inset 0 0 0 2px #203b4d,0 10px 24px #000a}
+body.theme-r-accesorios .screen{box-shadow:0 0 0 1px #c2d0d866,0 0 0 4px #1a3040,0 14px 28px #000c}
+body.theme-r-accesorios .memory-desk{
+  background:linear-gradient(135deg,#162a38ee,#07131fe8),url('skin-r-accesorios-carbon.png') center/cover!important;
+  border:3px solid #aebdc5!important;border-radius:18px!important;
+  box-shadow:inset 0 0 0 2px #344c5b,inset 0 0 24px #000b,0 18px 34px #000c,0 0 20px #55cfff22!important;
+}
+body.theme-r-accesorios .desk-tools{color:#f3f8fb!important;text-shadow:0 2px 3px #000}
+body.theme-r-accesorios .desk-tools button{background:linear-gradient(#f0f3f5,#919ca4)!important;color:#17222c!important;border:2px solid #344955!important;box-shadow:inset 0 1px 0 #fff,0 3px 8px #0008!important}
+body.theme-r-accesorios .memory-photo{background:#dfe5e8;border:2px solid #6b7f8b;box-shadow:3px 8px 12px #000b}
+body.theme-r-accesorios .memory-caption{color:#16212a;text-shadow:none}
+body.theme-r-accesorios .desk-letter{background:linear-gradient(#edf2f3,#b7c3c8)!important;color:#15202a!important;border:2px solid #526875;box-shadow:4px 8px 14px #000b}
+body.theme-r-accesorios .adBanner,body.theme-r-accesorios #adBanner{background:#081622f5;border-top-color:#82dfff99}
+body.theme-r-accesorios .transport{background:linear-gradient(0deg,#06111be8,#0000);border-color:#7894a955}
+body.theme-r-accesorios .drawer{background:linear-gradient(180deg,#172b3a,#081521)!important;color:#f2f7fb!important;border-left:2px solid #7895a6}
+body.theme-r-accesorios .drawer-head{background:linear-gradient(#e9eff2,#9aa7ae)!important;color:#10202b;border-color:#456171}
+body.theme-r-accesorios .drawer-head h2,body.theme-r-accesorios .drawer label{color:#12202a!important}
+body.theme-r-accesorios .drawer .fld{background:#102130!important;border-color:#688696!important}
+body.theme-r-accesorios .drawer .btn-line,body.theme-r-accesorios .drawer .local-shortcut{background:linear-gradient(#edf2f4,#9aa7ae)!important;color:#15212b!important;border-color:#304854!important}
+body.theme-r-accesorios .drawer .note,body.theme-r-accesorios .drawer .native-root{color:#d1e2eb!important}
+

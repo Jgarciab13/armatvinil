@@ -1,9 +1,9 @@
 {
-  "versionCode": 43,
-  "versionName": "2.41",
-  "apk": "Jacob_Vinilo-2.41.apk",
-  "sha256": "cd1cbf46ec4f7a7f6fd04a82556b5f468235afd2d58409c9769e98cb307c56c3",
-  "bytes": 18129904,
+  "versionCode": 44,
+  "versionName": "2.42",
+  "apk": "Jacob_Vinilo-2.42.apk",
+  "sha256": "c1d563167ff7a0d605f9041b34d94c390a217ae46e0d049f474c895fa86ac8c3",
+  "bytes": 20690278,
   "signerSha256": "30477642029ceaee7b9184d6818b6f503b83c43c87b0b40a9fc38fbd9c9f8b31",
-  "notes": "Skin R Accesorios fiel al diseño de referencia con alto contraste en todos los textos, publicidad visible en edición de dueño y actualizaciones automáticas activas."
+  "notes": "Nueva skin GCR Corredores de Seguros (Vertical, Horizontal y Web), botón Agrega tu música con selector y creador de álbumes, sincronización de skins dinámicas y precio configurable desde administración; motor de búsqueda y reproducción intactos."
 }

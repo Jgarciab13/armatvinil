@@ -1,8 +1,9 @@
 import {adDestination} from './ad-destination.js?v=publicidad-235';
 import {prepareBanner,uploadBanner} from './banner-upload.js?v=20261228-2';
+import {generateAiSkinFromPhoto,uploadSkinAsset,buildSkinPreviewWidget} from './skin-studio.js?v=skins-242';
 import {renderInsights,clearInsights} from './analytics.js';import {countryName} from './countries.js';
 import {createClient} from './vendor/supabase.js';import {CONFIG} from './config.js';
-const $=id=>document.getElementById(id),client=createClient(CONFIG.supabaseUrl,CONFIG.publishableKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});let rows=[],signedIn=false,busy=false,loading=false,saveAction=null,lastActivity=Date.now(),generation=0;
+const $=id=>document.getElementById(id),client=createClient(CONFIG.supabaseUrl,CONFIG.publishableKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});let rows=[],signedIn=false,busy=false,loading=false,saveAction=null,lastActivity=Date.now(),generation=0,appPrice={priceCents:3000,currencySymbol:'S/'},remoteSkins=[];
 const text=(tag,value,className)=>{const e=document.createElement(tag);e.textContent=String(value??'');if(className)e.className=className;return e;},money=value=>new Intl.NumberFormat('es-PE',{style:'currency',currency:'PEN'}).format(Number(value||0)/100),when=value=>value?new Date(value).toLocaleString('es-PE'):'—';
 function notice(message){$('salesNotice').textContent=message;}
 async function rpc(name,args={}){
@@ -12,7 +13,7 @@ async function rpc(name,args={}){
   if(error){if(error.code==='PGRST202')throw new Error('Falta instalar una migración de supabase/ en tu proyecto (función "'+name+'" no encontrada). Revisa cuál te falta en orden: 01, 02, 03, 04, 05, 06, 07, 08.');if(error.code==='23505')throw new Error('Esa referencia de Yape ya fue usada en otra compra aprobada.');throw new Error(error.message||'No se pudo conectar.');}
   return data;
 }
-async function refresh(){if(!signedIn||loading)return;loading=true;const request=generation;try{const data=await rpc('jv_purchases_admin');if(!signedIn||request!==generation)return;rows=data;if(!Array.isArray(rows))throw new Error('Respuesta no compatible');render();try{const stats=await rpc('jv_business_stats');if(!signedIn||request!==generation)return;renderInsights(stats);}catch{$('businessStatus').textContent='Para activar las estadísticas, instala supabase/05-mejoras.sql.';}try{const a=await rpc('jv_ad_admin');if(!signedIn||request!==generation)return;renderAd(a);}catch{$('adStatus').textContent='Instala supabase/09-publicidad.sql para activar la publicidad.';}notice('Actualizado · '+new Date().toLocaleTimeString('es-PE'));}catch(error){if(signedIn&&request===generation)notice(error.message);}finally{loading=false;}}
+async function refresh(){if(!signedIn||loading)return;loading=true;const request=generation;try{const data=await rpc('jv_purchases_admin');if(!signedIn||request!==generation)return;rows=data;if(!Array.isArray(rows))throw new Error('Respuesta no compatible');render();try{const stats=await rpc('jv_business_stats');if(!signedIn||request!==generation)return;renderInsights(stats);}catch{$('businessStatus').textContent='Para activar las estadísticas, instala supabase/05-mejoras.sql.';}try{const a=await rpc('jv_ad_admin');if(!signedIn||request!==generation)return;renderAd(a);}catch{$('adStatus').textContent='Instala supabase/09-publicidad.sql para activar la publicidad.';}try{const c=await rpc('jv_config_public');if(!signedIn||request!==generation)return;renderPrice(c);}catch{renderPrice(appPrice);$('priceStatus').textContent='Instala supabase/12-skins-y-precio.sql en Supabase para guardar cambios de precio en la nube.';}try{const sk=await rpc('jv_skins_admin');if(!signedIn||request!==generation)return;remoteSkins=Array.isArray(sk)?sk:[];renderSkins();}catch{remoteSkins=[];renderSkins('Instala supabase/12-skins-y-precio.sql en Supabase para publicar nuevas skins desde aquí.');}notice('Actualizado · '+new Date().toLocaleTimeString('es-PE'));}catch(error){if(signedIn&&request===generation)notice(error.message);}finally{loading=false;}}
 function renderAd(a){if(a&&a.active&&a.imageUrl){$('adStatus').textContent='Activo · '+(a.caption||'sin texto')+(a.linkUrl?' · '+a.linkUrl:' · sin enlace');$('adPreviewImg').src=a.imageUrl;$('adPreviewImg').hidden=false;}else{$('adStatus').textContent=a&&a.imageUrl?'Guardado pero desactivado: no se muestra en la app.':'Todavía no hay un anuncio configurado.';$('adPreviewImg').hidden=true;}}
 $('adOpen').onclick=async()=>{
  let current={active:false,imageUrl:'',linkUrl:'',caption:''};try{current=await rpc('jv_ad_admin');}catch(error){notice(error.message);}
@@ -62,4 +63,153 @@ $('salesLogout').onclick=logout;$('salesRefresh').onclick=refresh;for(const id o
 function theme(){const dark=document.body.classList.contains('dark');$('salesTheme').textContent=dark?'Tema claro':'Tema oscuro';}if(localStorage.getItem('jacob-admin-theme')==='dark')document.body.classList.add('dark');theme();$('salesTheme').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('jacob-admin-theme',document.body.classList.contains('dark')?'dark':'light');theme();};$('salesEmail').value=localStorage.getItem('jacob-admin-email')||'';
 
 $('financeOpen').onclick=()=>{const select=document.createElement('select');select.name='kind';select.setAttribute('aria-label','Tipo de movimiento');select.append(new Option('Gasto','expense'),new Option('Devolución','refund'));editor('Registrar movimiento real',[text('p','Registra un movimiento ya realizado. Esta acción no mueve dinero.'),select,field('Importe en soles','amount',''),field('Fecha','day',new Date().toISOString().slice(0,10),{type:'date'}),field('Descripción','note','',{multiline:true,max:300})],async input=>{const amount=input.amount.replace(',','.');if(!/^\d+(\.\d{1,2})?$/.test(amount)||Number(amount)<=0)throw new Error('Escribe un importe positivo.');await rpc('jv_finance_add',{p_id:crypto.randomUUID(),p_kind:input.kind,p_cents:Math.round(Number(amount)*100),p_day:input.day,p_note:input.note.trim()});await refresh();},'Guardar movimiento');};
+
+function formatConfiguredPrice(c=appPrice){const amt=Number(c.priceCents||3000)/100;return `${c.currencySymbol||'S/'} ${Number.isInteger(amt)?amt:amt.toFixed(2)}`;}
+function renderPrice(c){
+  if(c&&Number.isFinite(Number(c.priceCents))&&Number(c.priceCents)>=100){
+    appPrice={priceCents:Math.round(Number(c.priceCents)),currencySymbol:String(c.currencySymbol||'S/').slice(0,8)};
+  }
+  const label=formatConfiguredPrice(appPrice);
+  if($('priceCurrentValue'))$('priceCurrentValue').textContent=label;
+  if($('priceStatus'))$('priceStatus').textContent='Costo activo en todos los dispositivos: '+label;
+  document.querySelectorAll('.sales-price').forEach(el=>{const sp=el.querySelector('span');el.firstChild.textContent=label+' ';if(sp)el.append(sp);});
+}
+$('priceOpen').onclick=()=>{
+  const curAmount=(Number(appPrice.priceCents||3000)/100).toFixed(2);
+  editor('Actualizar costo de Jacob_Vinilo Pro',[
+    text('p','El nuevo precio se actualiza automáticamente en la app instalada, la web y la página de descarga.'),
+    field('Símbolo de moneda','currency',appPrice.currencySymbol||'S/',{max:8}),
+    field('Costo (ejemplo: 30 o 35.00)','amount',curAmount,{max:12})
+  ],async input=>{
+    const raw=String(input.amount||'').replace(',','.').trim();
+    if(!/^\d+(\.\d{1,2})?$/.test(raw)||Number(raw)<1)throw new Error('Escribe un costo válido mayor o igual a 1.00.');
+    const cents=Math.round(Number(raw)*100);
+    const sym=(input.currency||'S/').trim()||'S/';
+    const saved=await rpc('jv_config_set',{p_price_cents:cents,p_currency_symbol:sym});
+    renderPrice(saved);
+    notice('Costo actualizado a '+formatConfiguredPrice(saved)+' en todos los dispositivos.');
+  },'Guardar costo');
+};
+
+const BUILTIN_SKINS=[
+  {slug:'r-accesorios',name:'R Accesorios',badgeText:'Acero inoxidable · LED azul',bgVertical:'../skin-r-accesorios-plinth.jpg',bgHorizontal:'../skin-r-accesorios-plinth.jpg',bgWeb:'../skin-r-accesorios-bg.png',previewUrl:'../skin-r-accesorios-preview.png',palette:{bg:'#09121b',panel:'#142535',accent:'#38b6ff',accent2:'#cbd8e2',text:'#ffffff',buttonText:'#071421'},builtin:true},
+  {slug:'gcr-corredores',name:'GCR Corredores de Seguros',badgeText:'Vertical · Horizontal · Web',bgVertical:'../skin-gcr-vertical.jpg',bgHorizontal:'../skin-gcr-horizontal.jpg',bgWeb:'../skin-gcr-web.jpg',previewUrl:'../skin-gcr-preview.png',palette:{bg:'#052447',panel:'#0c3563',accent:'#e6b635',accent2:'#57c7ff',text:'#ffffff',buttonText:'#051b36'},builtin:true}
+];
+
+function openSkinPreview(skin){
+  const widget=buildSkinPreviewWidget(skin);
+  editor('Vista previa · '+(skin.name||skin.slug),[
+    text('p','Cambia entre Vertical, Horizontal y Web para ver exactamente cómo se verá en cada dispositivo.'),
+    widget.element
+  ],async()=>{},'Cerrar vista previa');
+}
+
+function renderSkins(statusMsg=''){
+  const grid=$('skinsGrid');if(!grid)return;
+  grid.replaceChildren();
+  const all=[...BUILTIN_SKINS,...remoteSkins];
+  $('skinsStatus').textContent=statusMsg||(`${all.length} skins disponibles (${remoteSkins.length} publicadas desde el administrador).`);
+  for(const skin of all){
+    const card=document.createElement('article');card.className='skin-card';
+    const img=document.createElement('img');img.src=skin.previewUrl||skin.bgVertical||'../marca.jpg';img.alt=skin.name||skin.slug;
+    const title=text('strong',skin.name||skin.slug);
+    const meta=text('small',skin.builtin?'Incluida en la app · Vertical/Horizontal/Web':(skin.active?'Publicada en todos los dispositivos':'Guardada (oculta)'));
+    const actions=document.createElement('div');actions.className='skin-card-actions';
+    actions.append(action('Ver vista previa',()=>openSkinPreview(skin)));
+    if(!skin.builtin){
+      actions.append(action('Eliminar',()=>{
+        editor('Eliminar skin',[text('p','Se quitará «'+(skin.name||skin.slug)+'» de todos los dispositivos.')],async()=>{
+          await rpc('jv_skin_delete',{p_slug:skin.slug});
+          await refresh();
+          notice('Skin eliminada.');
+        },'Eliminar skin');
+      },'danger'));
+    }
+    card.append(img,title,meta,actions);
+    grid.append(card);
+  }
+}
+
+$('skinCreateOpen').onclick=()=>{
+  const uploadWrap=document.createElement('div');
+  const upLabel=text('label','1. Sube una foto de referencia (la IA generará Vertical, Horizontal y Web)');
+  const picker=document.createElement('input');picker.type='file';picker.accept='image/*';picker.id='skinRefFile';upLabel.htmlFor=picker.id;
+  const upHint=text('p','Sube el logo o diseño de referencia. Al instante la IA extrae colores, genera las 3 versiones (Vertical, Horizontal y Web) y te muestra cómo queda.','hint');
+  uploadWrap.append(upLabel,picker,upHint);
+
+  const nameField=field('2. Nombre de la skin','name','',{max:80});
+  const badgeField=field('Subtítulo o lema (opcional)','badge','',{max:80,optional:true});
+  const nameInput=nameField.querySelector('input'),badgeInput=badgeField.querySelector('input');
+
+  const colorsRow=document.createElement('div');colorsRow.className='skin-colors-row';
+  const makeColor=(lbl,val)=>{const w=document.createElement('label');w.className='skin-color-item';const inp=document.createElement('input');inp.type='color';inp.value=val;w.append(document.createTextNode(lbl),inp);return {w,inp};};
+  const cBg=makeColor('Fondo', '#071d36'), cPanel=makeColor('Panel', '#0f3056'), cAcc=makeColor('Acento', '#e6b635');
+  colorsRow.append(cBg.w,cPanel.w,cAcc.w);
+
+  let generated=null,srcFile=null;
+  const previewWidget=buildSkinPreviewWidget({name:'Nueva Skin IA',badgeText:'Vista previa en vivo',palette:{bg:cBg.inp.value,panel:cPanel.inp.value,accent:cAcc.inp.value,accent2:'#57c7ff',text:'#ffffff',buttonText:'#071421'}});
+
+  function syncPreview(){
+    const pal={...(generated?.palette||{}),bg:cBg.inp.value,panel:cPanel.inp.value,accent:cAcc.inp.value,buttonBg:cAcc.inp.value,text:'#ffffff'};
+    previewWidget.update({
+      name:nameInput.value.trim()||'Nueva Skin IA',
+      badgeText:badgeInput.value.trim(),
+      bgVertical:generated?.urls.vertical||'',
+      bgHorizontal:generated?.urls.horizontal||'',
+      bgWeb:generated?.urls.web||'',
+      palette:pal,
+    });
+  }
+
+  async function runAi(overridePal=null){
+    if(!srcFile)return;
+    $('salesEditorError').textContent='';
+    $('salesEditorSave').disabled=true;$('salesEditorSave').textContent='IA generando Vertical, Horizontal y Web…';
+    try{
+      if(generated)Object.values(generated.urls).forEach(u=>URL.revokeObjectURL(u));
+      generated=await generateAiSkinFromPhoto(srcFile,overridePal);
+      cBg.inp.value=generated.palette.bg;cPanel.inp.value=generated.palette.panel;cAcc.inp.value=generated.palette.accent;
+      if(!nameInput.value.trim())nameInput.value=srcFile.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').slice(0,60);
+      syncPreview();
+    }catch(err){$('salesEditorError').textContent=err.message;}
+    finally{$('salesEditorSave').disabled=false;$('salesEditorSave').textContent='Publicar en todos los dispositivos';}
+  }
+
+  picker.onchange=()=>{const f=picker.files?.[0];if(!f)return;srcFile=f;runAi(null);};
+  [nameInput,badgeInput].forEach(el=>el.addEventListener('input',syncPreview));
+  [cBg.inp,cPanel.inp,cAcc.inp].forEach(el=>el.addEventListener('change',()=>{
+    if(srcFile)runAi({...(generated?.palette||{}),bg:cBg.inp.value,panel:cPanel.inp.value,accent:cAcc.inp.value,accent2:generated?.palette?.accent2||'#57c7ff',text:'#ffffff',muted:'#dceaf7',buttonBg:cAcc.inp.value,buttonText:'#071421'});
+    else syncPreview();
+  }));
+
+  const activeLabel=text('label',''),activeCheck=document.createElement('input');activeCheck.type='checkbox';activeCheck.name='active';activeCheck.checked=true;activeLabel.className='check-label';activeLabel.append(activeCheck,text('span','Activar y sincronizar inmediatamente en todos los teléfonos y web'));
+
+  editor('Crear skin con IA (Vertical · Horizontal · Web)',[
+    uploadWrap,nameField,badgeField,colorsRow,previewWidget.element,activeLabel
+  ],async input=>{
+    if(!generated)throw new Error('Primero sube una foto de referencia para que la IA genere la skin.');
+    const name=input.name.trim();if(!name)throw new Error('Escribe un nombre para la skin.');
+    const slug=name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,44)||('skin-'+Date.now().toString(36));
+    $('salesEditorSave').textContent='Subiendo versión Vertical…';
+    const bgV=await uploadSkinAsset(client,generated.blobs.vertical,'vertical');
+    $('salesEditorSave').textContent='Subiendo versión Horizontal…';
+    const bgH=await uploadSkinAsset(client,generated.blobs.horizontal,'horizontal');
+    $('salesEditorSave').textContent='Subiendo versión Web…';
+    const bgW=await uploadSkinAsset(client,generated.blobs.web,'web');
+    $('salesEditorSave').textContent='Subiendo miniatura…';
+    const prev=await uploadSkinAsset(client,generated.blobs.preview,'preview');
+    $('salesEditorSave').textContent='Publicando en todos los dispositivos…';
+    const pal={...generated.palette,bg:cBg.inp.value,panel:cPanel.inp.value,accent:cAcc.inp.value,buttonBg:cAcc.inp.value};
+    await rpc('jv_skin_save',{
+      p_slug:slug,p_name:name,p_badge_text:(input.badge||'').trim(),
+      p_bg_vertical:bgV,p_bg_horizontal:bgH,p_bg_web:bgW,p_logo_url:'',p_preview_url:prev,
+      p_palette:pal,p_active:Boolean(input.active)
+    });
+    await refresh();
+    notice('Skin «'+name+'» publicada. Todos los dispositivos la recibirán automáticamente.');
+  },'Publicar en todos los dispositivos');
+
+  $('salesEditor').addEventListener('close',()=>{if(generated)Object.values(generated.urls).forEach(u=>URL.revokeObjectURL(u));},{once:true});
+};
+
 

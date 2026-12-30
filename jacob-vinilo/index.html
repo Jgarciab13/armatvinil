@@ -820,6 +820,7 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
 <script src="access.js"></script>
 <link rel="stylesheet" href="festive.css" />
 <link rel="stylesheet" href="skin-r-accesorios.css" />
+<link rel="stylesheet" href="skin-gcr-corredores.css" />
 </head>
 <body>
 
@@ -982,7 +983,7 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
     </button>
 
     <button class="btn-line solid eq-open" id="eqOpenBtn" type="button"><svg viewBox="0 0 24 24"><path d="M5 4v6M5 14v6M12 4v2M12 10v10M19 4v13M19 21v-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="8" r="2"/><circle cx="19" cy="19" r="2"/></svg><span>Ecualizador</span></button>
-    <button class="btn-line solid eq-open" id="suggestOpenBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3"/></svg><span>Álbumes sugeridos</span></button>
+    <button class="btn-line solid eq-open" id="suggestOpenBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3"/></svg><span>Agrega tu música</span></button>
 
     <div class="queue">
       <div class="q-head">
@@ -1139,6 +1140,7 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
         <button type="button" data-theme="discman"><img src="skin-discman.svg" alt="" />Discman</button>
         <button type="button" data-theme="cassette"><img src="skin-walkman.svg" alt="" />Walkman</button>
         <button type="button" data-theme="r-accesorios"><img src="skin-r-accesorios-preview.png" alt="" />R Accesorios</button>
+        <button type="button" data-theme="gcr-corredores"><img src="skin-gcr-preview.png" alt="" />GCR Corredores</button>
       </div>
     </div>
 
@@ -1268,11 +1270,11 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
 </dialog>
 
 <dialog class="app-dialog suggest-dialog" id="suggestDialog">
-  <h2>💽 Álbumes sugeridos</h2>
-  <p class="eq-help">Toca un género para armar un álbum al instante, o busca por artista.</p>
+  <h2>🎵 Agrega tu música</h2>
+  <p class="eq-help">Busca por canción o artista, o toca un género y elige en qué álbum guardarla.</p>
 
   <div class="suggest-search">
-    <input type="text" id="suggestArtist" placeholder="Buscar por artista…" autocomplete="off">
+    <input type="text" id="suggestArtist" placeholder="Buscar canción o artista…" autocomplete="off">
     <button class="btn-line" id="suggestArtistGo" type="button">Buscar</button>
   </div>
 
@@ -1287,6 +1289,14 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
   <p id="suggestStatus" role="status" class="eq-help"></p>
 
   <div id="suggestResultsWrap" hidden>
+    <div class="suggest-album-picker" style="display:grid;gap:6px;margin:8px 0 10px;padding:10px;border:1px solid rgba(195,161,99,.38);border-radius:8px;background:rgba(0,0,0,.22)">
+      <label for="suggestAlbumTarget" style="font-size:12px;font-weight:700">Guardar en el álbum:</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select id="suggestAlbumTarget" aria-label="Elegir álbum donde guardar" style="flex:1;min-width:0;padding:8px 10px;border-radius:6px;font-size:13px"></select>
+        <button type="button" class="btn-line" id="suggestNewAlbumToggle">+ Crear álbum</button>
+      </div>
+      <input type="text" id="suggestNewAlbumName" placeholder="Escribe el nombre del nuevo álbum…" maxlength="80" autocomplete="off" hidden style="padding:8px 10px;border-radius:6px;font-size:13px" />
+    </div>
     <h3 class="suggest-h3" id="suggestResultsTitle">Canciones</h3>
     <div class="suggest-songs" id="suggestResults"></div>
   </div>
@@ -1846,10 +1856,15 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
   /* ══════════════ YouTube ══════════════ */
   function videoSlot() { return $("#player"); }
 
-  const SKIN_THEMES = ["cassette","radio","mp3","discman","r-accesorios"];
+  const SKIN_THEMES = ["cassette","radio","mp3","discman","r-accesorios","gcr-corredores"];
+  function allSkinThemes() {
+    const dyn = Array.isArray(window.__dynamicSkinSlugs) ? window.__dynamicSkinSlugs : [];
+    return Array.from(new Set([...SKIN_THEMES, ...dyn]));
+  }
   function applySkinClasses() {
-    const selected = SKIN_THEMES.includes(state.theme) ? state.theme : "vinyl";
-    document.body.classList.remove(...SKIN_THEMES.map(name=>"theme-"+name));
+    const all = allSkinThemes();
+    const selected = all.includes(state.theme) ? state.theme : "vinyl";
+    Array.from(document.body.classList).forEach(cls => { if (cls.startsWith("theme-")) document.body.classList.remove(cls); });
     document.body.classList.add("theme-"+selected);
     document.body.dataset.theme = selected;
     return selected;
@@ -2123,9 +2138,9 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
       button.classList.toggle("on",button.dataset.display===mode);
       button.setAttribute("aria-pressed",String(button.dataset.display===mode));
     });
-    const isRAcc = state.theme === "r-accesorios";
-    document.querySelector('meta[name="theme-color"]').content=isRAcc?"#0c1722":mode==="classic"?"#40291b":dark?"#0d1015":"#eeeff2";
-    if(NATIVE && ArmatNative.appearance)ArmatNative.appearance(isRAcc||dark||mode==="classic");
+    const isCustomDark = state.theme === "r-accesorios" || state.theme === "gcr-corredores" || (Array.isArray(window.__dynamicSkinSlugs) && window.__dynamicSkinSlugs.includes(state.theme));
+    document.querySelector('meta[name="theme-color"]').content=state.theme==="gcr-corredores"?"#052447":isCustomDark?"#0c1722":mode==="classic"?"#40291b":dark?"#0d1015":"#eeeff2";
+    if(NATIVE && ArmatNative.appearance)ArmatNative.appearance(isCustomDark||dark||mode==="classic");
   }
   displayPreference.addEventListener("change",()=>{if(state.uiMode==="system")applyDisplayMode();});
 
@@ -2185,16 +2200,19 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
     mountPlayer(t, wasPlaying);
   }
 
+  function selectSkinTheme(next) {
+    if (!next || (next !== "vinyl" && !allSkinThemes().includes(next))) return;
+    if (state.theme === next) { applyTheme(); return; }
+    state.theme = next;
+    saveState();
+    applyTheme();
+    remountPlayer();
+  }
+  window.__selectSkinTheme = selectSkinTheme;
+  window.__refreshSkinState = () => { applyTheme(); };
+
   document.querySelectorAll("#themeSeg button").forEach((b) => {
-    b.addEventListener("click", () => {
-      const next = b.dataset.theme;
-      if (!next || (next !== "vinyl" && !SKIN_THEMES.includes(next))) return;
-      if (state.theme === next) { applyTheme(); return; }
-      state.theme = next;
-      saveState();
-      applyTheme();
-      remountPlayer();
-    });
+    b.addEventListener("click", () => selectSkinTheme(b.dataset.theme));
   });
 
   /* foto */
@@ -2337,7 +2355,7 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
         state.tracks.push({id,title:String(payload.s?.title||"Canción de tu invitación").slice(0,300),artist:String(payload.s?.artist||"").slice(0,200),album:"Invitaciones"});
         if(!state.albums.includes("Invitaciones"))state.albums.push("Invitaciones");
       }
-      if(["vinyl","radio","mp3","discman","cassette","r-accesorios"].includes(payload.t))state.theme=payload.t;
+      if(["vinyl",...allSkinThemes()].includes(payload.t))state.theme=payload.t;
       if(["dark","light","system","classic"].includes(payload.m))state.uiMode=payload.m;
       applyTheme();applyLayout();fillDedicationForm();renderAlbumSelect();renderQueue();syncGiftQuick();saveState();
       filterAlbum='todos';renderAlbumSelect();select(state.tracks.findIndex(t=>t.id===id),true);
@@ -2594,23 +2612,78 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
       list.appendChild(b);
     });
   }
+  function populateSuggestAlbums(suggestedName) {
+    const sel = $("#suggestAlbumTarget"), newInput = $("#suggestNewAlbumName");
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = "";
+    const list = Array.from(new Set([...(state.albums || []), ...(suggestedName ? [suggestedName] : [])].filter(Boolean)));
+    list.forEach(a => {
+      const opt = document.createElement("option");
+      opt.value = a;
+      opt.textContent = state.albums.includes(a) ? a : ("Crear álbum: " + a);
+      sel.appendChild(opt);
+    });
+    const newOpt = document.createElement("option");
+    newOpt.value = "__NEW__";
+    newOpt.textContent = "+ Crear nuevo álbum…";
+    sel.appendChild(newOpt);
+    if (suggestedName && list.includes(suggestedName)) sel.value = suggestedName;
+    else if (prev && prev !== "__NEW__" && list.includes(prev)) sel.value = prev;
+    if (newInput) { newInput.hidden = sel.value !== "__NEW__"; if (sel.value !== "__NEW__") newInput.value = ""; }
+  }
+  $("#suggestAlbumTarget")?.addEventListener("change", () => {
+    const sel = $("#suggestAlbumTarget"), newInput = $("#suggestNewAlbumName");
+    if (!sel || !newInput) return;
+    const isNew = sel.value === "__NEW__";
+    newInput.hidden = !isNew;
+    if (isNew) newInput.focus();
+  });
+  $("#suggestNewAlbumToggle")?.addEventListener("click", () => {
+    const sel = $("#suggestAlbumTarget"), newInput = $("#suggestNewAlbumName");
+    if (!sel || !newInput) return;
+    sel.value = "__NEW__";
+    newInput.hidden = false;
+    newInput.focus();
+  });
+  $("#suggestArtist")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); $("#suggestArtistGo")?.click(); }
+  });
+  function resolveSuggestAlbum(fallbackName) {
+    const sel = $("#suggestAlbumTarget"), newInput = $("#suggestNewAlbumName");
+    if (sel && sel.value === "__NEW__") {
+      const custom = (newInput?.value || "").trim().slice(0, 80);
+      if (!custom) {
+        $("#suggestStatus").textContent = "Escribe el nombre del nuevo álbum antes de guardar la canción.";
+        newInput?.focus();
+        return null;
+      }
+      return custom;
+    }
+    return (sel?.value || fallbackName || "Mixtape").trim();
+  }
   function renderSuggestResults(items, albumName, orderNote) {
     const wrap = $("#suggestResultsWrap"), list = $("#suggestResults"), title = $("#suggestResultsTitle");
     if (!items.length) { wrap.hidden = true; return; }
-    title.textContent = orderNote || ("Toca una canción para agregarla a “" + albumName + "”");
+    populateSuggestAlbums(albumName);
+    title.textContent = orderNote || "Toca una canción para guardarla en el álbum elegido";
     list.innerHTML = "";
     items.forEach(item => {
       const row = document.createElement("button");
       row.type = "button"; row.className = "suggest-song-row";
       const tEl = document.createElement("span"); tEl.className = "suggest-song-title"; tEl.textContent = item.title;
-      const aEl = document.createElement("span"); aEl.className = "suggest-song-add"; aEl.textContent = "+ Agregar";
+      const aEl = document.createElement("span"); aEl.className = "suggest-song-add"; aEl.textContent = "+ Guardar";
       row.appendChild(tEl); row.appendChild(aEl);
       row.addEventListener("click", () => {
         if (row.disabled) return;
-        if (!state.albums.includes(albumName)) state.albums.push(albumName);
-        state.tracks.push({ id: item.id, title: item.title, artist: "YouTube", album: albumName });
+        const targetAlbum = resolveSuggestAlbum(albumName);
+        if (!targetAlbum) return;
+        if (!state.albums.includes(targetAlbum)) state.albums.push(targetAlbum);
+        state.tracks.push({ id: item.id, title: item.title, artist: "YouTube", album: targetAlbum });
         saveState(); renderAlbumSelect(); renderQueue();
-        row.disabled = true; aEl.textContent = "✓ Agregada"; row.classList.add("added");
+        populateSuggestAlbums(targetAlbum);
+        $("#suggestStatus").textContent = "Guardada en «" + targetAlbum + "».";
+        row.disabled = true; aEl.textContent = "✓ En «" + targetAlbum + "»"; row.classList.add("added");
       });
       list.appendChild(row);
     });
@@ -3618,7 +3691,7 @@ body.mode-light #shareStatus,body.mode-light .share-result,body.mode-light #play
 <script src="festive.js"></script>
 <script src="desk.js"></script>
 <script src="gift.js"></script><script type="module" src="chat.js"></script>
-<script src="distribution.js"></script><script src="updates-ui.js"></script>
+<script src="distribution.js"></script><script src="remote-skins.js"></script><script src="updates-ui.js"></script>
 <script src="assistant.js"></script>
 <script type="module" src="trial.js"></script>
 <script type="module" src="usage.js"></script>

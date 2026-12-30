@@ -1,0 +1,587 @@
+/* Skin GCR - Corredores de Seguros (Vertical, Horizontal y Web).
+   Aislada estrictamente a body.theme-gcr-corredores con alto contraste corporativo. */
+
+body.theme-gcr-corredores,
+body.theme-gcr-corredores.mode-classic,
+body.theme-gcr-corredores.mode-dark,
+body.theme-gcr-corredores:not(.mode-dark) {
+  --gcr-navy: #052447;
+  --gcr-navy-deep: #041933;
+  --gcr-blue: #195d8f;
+  --gcr-cyan: #57c7ff;
+  --gcr-gold: #e6b635;
+  --gcr-gold-hi: #f7d674;
+  --cream: #f4f8fc;
+  --muted: #cfe2f4;
+  --brass: #f0c857;
+  --line: rgba(230, 182, 53, 0.34);
+  background: #052447 url('skin-gcr-vertical.jpg') center top / cover fixed no-repeat !important;
+  color: #f4f8fc !important;
+  color-scheme: dark !important;
+}
+
+/* Versión Horizontal (teléfonos/tablets en paisaje) */
+@media (orientation: landscape) and (max-width: 1024px) {
+  body.theme-gcr-corredores,
+  body.theme-gcr-corredores.mode-classic,
+  body.theme-gcr-corredores.mode-dark,
+  body.theme-gcr-corredores:not(.mode-dark) {
+    background-image: url('skin-gcr-horizontal.jpg') !important;
+    background-position: center center !important;
+  }
+}
+
+/* Versión Web Escritorio (pantallas anchas) */
+@media (min-width: 1025px) {
+  body.theme-gcr-corredores,
+  body.theme-gcr-corredores.mode-classic,
+  body.theme-gcr-corredores.mode-dark,
+  body.theme-gcr-corredores:not(.mode-dark) {
+    background-image: url('skin-gcr-web.jpg') !important;
+    background-position: center center !important;
+  }
+}
+
+body.theme-gcr-corredores::before {
+  opacity: 0 !important;
+}
+
+body.theme-gcr-corredores::after {
+  background: radial-gradient(125% 95% at 50% 35%, rgba(4, 25, 51, 0) 25%, rgba(2, 14, 30, 0.52) 100%) !important;
+  opacity: 1 !important;
+}
+
+/* ───── Barra superior corporativa GCR ───── */
+body.theme-gcr-corredores .bar,
+body.theme-gcr-corredores.mode-classic .bar,
+body.theme-gcr-corredores:not(.mode-dark) .bar {
+  background: linear-gradient(180deg, rgba(4, 26, 54, 0.92), rgba(6, 36, 74, 0.78)) !important;
+  border-bottom: 1.5px solid rgba(230, 182, 53, 0.45) !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45) !important;
+  padding: 10px 14px 8px !important;
+  gap: 5px 10px !important;
+  min-height: 82px !important;
+  backdrop-filter: blur(8px);
+}
+
+body.theme-gcr-corredores .brand {
+  display: flex !important;
+  align-items: center;
+  gap: 10px !important;
+}
+
+body.theme-gcr-corredores .brand-photo {
+  width: 40px !important;
+  height: 40px !important;
+  border: 2px solid #e6b635 !important;
+  box-shadow: 0 0 12px rgba(230, 182, 53, 0.4), 0 3px 8px rgba(0, 0, 0, 0.55) !important;
+}
+
+body.theme-gcr-corredores .brand .mark {
+  display: none !important;
+}
+
+body.theme-gcr-corredores .brand::after {
+  content: "" !important;
+  display: block !important;
+  width: clamp(138px, 40vw, 184px);
+  height: 50px;
+  background: url('skin-gcr-logo.png') left center / contain no-repeat;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
+}
+
+body.theme-gcr-corredores .bar > .status {
+  color: #e6f1fb !important;
+  font-size: 13px !important;
+  font-weight: 500;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
+}
+
+body.theme-gcr-corredores .led {
+  width: 9px !important;
+  height: 9px !important;
+  background: #f2c546 !important;
+  box-shadow: 0 0 0 2px rgba(242, 197, 70, 0.25), 0 0 10px rgba(242, 197, 70, 0.85) !important;
+}
+
+body.theme-gcr-corredores.playing .led {
+  background: #57c7ff !important;
+  box-shadow: 0 0 0 3px rgba(87, 199, 255, 0.3), 0 0 12px rgba(87, 199, 255, 0.95) !important;
+}
+
+body.theme-gcr-corredores .bar-right {
+  gap: 7px !important;
+}
+
+body.theme-gcr-corredores .bar-right .gear,
+body.theme-gcr-corredores .bar-right .install-btn {
+  background: linear-gradient(180deg, rgba(16, 62, 112, 0.9), rgba(7, 36, 72, 0.95)) !important;
+  color: #f7d674 !important;
+  border: 1.5px solid rgba(230, 182, 53, 0.72) !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(0, 0, 0, 0.48) !important;
+}
+
+body.theme-gcr-corredores .bar-right .gear:hover,
+body.theme-gcr-corredores .bar-right .install-btn:hover {
+  border-color: #ffe285 !important;
+  box-shadow: 0 0 12px rgba(230, 182, 53, 0.55) !important;
+}
+
+/* ───── Escenario y accesos rápidos ───── */
+body.theme-gcr-corredores .stage {
+  background: transparent !important;
+  padding: 10px 14px 14px !important;
+  gap: 12px !important;
+}
+
+body.theme-gcr-corredores .quick-row {
+  gap: 10px !important;
+  margin: 0 0 10px !important;
+}
+
+body.theme-gcr-corredores #dedicateSong,
+body.theme-gcr-corredores .quick-row .dedication-entry {
+  background: linear-gradient(145deg, rgba(12, 56, 106, 0.92), rgba(5, 29, 59, 0.96)) !important;
+  color: #ffffff !important;
+  border: 2px solid #e6b635 !important;
+  border-radius: 14px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 16px rgba(230, 182, 53, 0.28),
+    0 6px 16px rgba(0, 0, 0, 0.55) !important;
+  font-weight: 700 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75) !important;
+}
+
+body.theme-gcr-corredores #eqOpenBtn,
+body.theme-gcr-corredores #suggestOpenBtn {
+  background: linear-gradient(90deg, rgba(10, 51, 96, 0.94), rgba(19, 77, 134, 0.92), rgba(8, 42, 82, 0.95)) !important;
+  color: #ffffff !important;
+  border: 1.5px solid #e6b635 !important;
+  border-radius: 11px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 12px rgba(87, 199, 255, 0.22),
+    0 4px 12px rgba(0, 0, 0, 0.5) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75) !important;
+}
+
+body.theme-gcr-corredores #eqOpenBtn svg,
+body.theme-gcr-corredores #suggestOpenBtn svg {
+  color: #f4cb58 !important;
+}
+
+/* ───── Tornamesa GCR (Vinilo brillante sobre hexágono azul-dorado) ───── */
+body.theme-gcr-corredores .plinth,
+body.theme-gcr-corredores.mode-classic .plinth,
+body.theme-gcr-corredores.mode-dark .plinth {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(36, 118, 178, 0.26) 0%, rgba(7, 36, 72, 0.52) 64%, rgba(4, 21, 44, 0.76) 100%) !important;
+  border: 2px solid rgba(230, 182, 53, 0.65) !important;
+  border-radius: 22px !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(87, 199, 255, 0.28),
+    inset 0 0 32px rgba(2, 16, 36, 0.7),
+    0 0 24px rgba(87, 199, 255, 0.18),
+    0 16px 34px rgba(0, 0, 0, 0.65) !important;
+  backdrop-filter: blur(2px);
+}
+
+body.theme-gcr-corredores .plinth::before {
+  display: none !important;
+}
+
+body.theme-gcr-corredores .plinth::after {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+body.theme-gcr-corredores .plate {
+  left: 16px !important;
+  top: 12px !important;
+  color: #f7d674 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9) !important;
+}
+
+body.theme-gcr-corredores .deck {
+  width: 70% !important;
+}
+
+body.theme-gcr-corredores .deck::before {
+  inset: -7% !important;
+  box-shadow:
+    0 0 28px rgba(79, 179, 255, 0.32),
+    0 18px 34px rgba(0, 0, 0, 0.85) !important;
+}
+
+body.theme-gcr-corredores .deck::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: -7.5% !important;
+  background: url('skin-gcr-ring.png') center / 100% 100% no-repeat !important;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.78));
+  pointer-events: none !important;
+  z-index: 4 !important;
+}
+
+body.theme-gcr-corredores .vinyl {
+  background:
+    url('skin-gcr-disc.png') center / 100% 100% no-repeat,
+    radial-gradient(circle at 50% 50%, #1a1e24 0%, #07090c 54%, #14181e 86%, #050709 100%) !important;
+  box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.85) !important;
+}
+
+/* Cuando el disco GCR gira sin portada personalizada, muestra el emblema GCR del disco */
+body.theme-gcr-corredores:not(.has-cover):not(.has-labelphoto) .label {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.theme-gcr-corredores:not(.has-cover):not(.has-labelphoto) .label-idle {
+  opacity: 0 !important;
+}
+
+body.theme-gcr-corredores .label {
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 0 0 4px #e6b635,
+    0 4px 16px rgba(0, 0, 0, 0.8) !important;
+}
+
+body.theme-gcr-corredores .arm {
+  filter: brightness(1.38) sepia(0.42) saturate(2.1) hue-rotate(8deg) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.82)) !important;
+}
+
+/* ───── Mesa de recuerdos y Panel de Cola GCR ───── */
+body.theme-gcr-corredores .memory-desk {
+  background: linear-gradient(155deg, rgba(8, 43, 84, 0.88), rgba(4, 24, 50, 0.94)) !important;
+  border: 2px solid rgba(230, 182, 53, 0.65) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.58) !important;
+}
+
+body.theme-gcr-corredores .desk-tools {
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+body.theme-gcr-corredores .desk-tools button {
+  background: linear-gradient(180deg, #f3cd63, #cfa025) !important;
+  color: #041933 !important;
+  border: 1.5px solid #ffe8a3 !important;
+  font-weight: 700 !important;
+}
+
+body.theme-gcr-corredores .side,
+body.theme-gcr-corredores.mode-classic .side,
+body.theme-gcr-corredores.mode-dark .side,
+body.theme-gcr-corredores:not(.mode-dark) .side {
+  background: linear-gradient(180deg, rgba(8, 40, 79, 0.88), rgba(4, 22, 46, 0.94)) !important;
+  border: 2px solid rgba(230, 182, 53, 0.55) !important;
+  border-radius: 18px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 14px 32px rgba(0, 0, 0, 0.62) !important;
+  backdrop-filter: blur(8px);
+}
+
+body.theme-gcr-corredores .eyebrow {
+  color: #f5cb52 !important;
+  font-weight: 700;
+}
+
+body.theme-gcr-corredores h1 {
+  color: #f7d674 !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85) !important;
+}
+
+body.theme-gcr-corredores .artist {
+  color: #eef6fc !important;
+}
+
+body.theme-gcr-corredores .q-head {
+  border-color: rgba(230, 182, 53, 0.35) !important;
+}
+
+body.theme-gcr-corredores .q-title {
+  color: #f7d674 !important;
+  font-weight: 700 !important;
+}
+
+body.theme-gcr-corredores select.q-album,
+body.theme-gcr-corredores #albumSel,
+body.theme-gcr-corredores .q-add {
+  background: #06284f !important;
+  color: #ffffff !important;
+  border: 1.5px solid #e6b635 !important;
+  border-radius: 8px !important;
+}
+
+/* Botones metálicos plata-oro oficiales de reproducción GCR */
+body.theme-gcr-corredores .deck-ctrls {
+  gap: 8px !important;
+  align-items: center !important;
+}
+
+body.theme-gcr-corredores .deck-ctrls .btn,
+body.theme-gcr-corredores .deck-ctrls .btn.sm,
+body.theme-gcr-corredores .deck-ctrls .btn.play {
+  border: 0 !important;
+  border-radius: 10px !important;
+  background-color: transparent !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-size: contain !important;
+  box-shadow: none !important;
+  color: transparent !important;
+  padding: 0 !important;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.72));
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+body.theme-gcr-corredores .deck-ctrls .btn.play {
+  width: 54px !important;
+  height: 54px !important;
+}
+
+body.theme-gcr-corredores .deck-ctrls .btn.sm {
+  width: 42px !important;
+  height: 42px !important;
+}
+
+body.theme-gcr-corredores .deck-ctrls .btn svg {
+  opacity: 0 !important;
+}
+
+body.theme-gcr-corredores #prevBtn {
+  background-image: url('skin-gcr-btn-prev.png') !important;
+}
+
+body.theme-gcr-corredores #playBtn {
+  background-image: url('skin-gcr-btn-play.png') !important;
+}
+
+body.theme-gcr-corredores.playing #playBtn {
+  background-image: url('skin-gcr-btn-pause.png') !important;
+}
+
+body.theme-gcr-corredores #nextBtn {
+  background-image: url('skin-gcr-btn-next.png') !important;
+}
+
+body.theme-gcr-corredores .q-list {
+  background: rgba(4, 21, 44, 0.55);
+  border: 1px solid rgba(87, 199, 255, 0.25);
+  border-radius: 12px;
+  padding: 6px;
+}
+
+body.theme-gcr-corredores .q-item,
+body.theme-gcr-corredores.mode-classic .q-item,
+body.theme-gcr-corredores.mode-dark .q-item,
+body.theme-gcr-corredores:not(.mode-dark) .q-item {
+  background: rgba(10, 46, 89, 0.76) !important;
+  border: 1px solid rgba(114, 178, 224, 0.32) !important;
+  border-radius: 10px !important;
+  margin: 5px 0 !important;
+}
+
+body.theme-gcr-corredores .q-item.active,
+body.theme-gcr-corredores .q-item[aria-current="true"] {
+  background: url('skin-gcr-row-active.png') center / 100% 100% no-repeat, linear-gradient(90deg, rgba(21, 79, 138, 0.92), rgba(14, 56, 102, 0.92)) !important;
+  border-color: #f0c446 !important;
+  box-shadow: 0 0 12px rgba(240, 196, 70, 0.35) !important;
+}
+
+body.theme-gcr-corredores .q-item.active::before,
+body.theme-gcr-corredores .q-item[aria-current="true"]::before {
+  background: #f0c446 !important;
+}
+
+body.theme-gcr-corredores .q-item.active .q-name,
+body.theme-gcr-corredores .q-item[aria-current="true"] .q-name {
+  color: #ffe07d !important;
+}
+
+body.theme-gcr-corredores .q-item .q-name {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+body.theme-gcr-corredores .q-item .q-art {
+  color: #d6e9fa !important;
+}
+
+body.theme-gcr-corredores .q-num,
+body.theme-gcr-corredores .q-del {
+  color: #eef6fc !important;
+}
+
+/* ───── Diálogos, Ajustes, Ecualizador, Agrega tu música y Publicidad — alto contraste ───── */
+body.theme-gcr-corredores .app-dialog,
+body.theme-gcr-corredores .drawer,
+body.theme-gcr-corredores .gift-card,
+body.theme-gcr-corredores .chat-dialog {
+  --settings-bg: #052142;
+  --settings-card: #0a305c;
+  --settings-input: #041933;
+  --settings-text: #ffffff;
+  --settings-muted: #d7e9fa;
+  --settings-border: #d9ae38;
+  --settings-accent: #f0c446;
+  --settings-selected: #134a85;
+  color-scheme: dark !important;
+  background: linear-gradient(180deg, #092c54, #041933) !important;
+  color: #ffffff !important;
+  border: 2px solid #e6b635 !important;
+}
+
+body.theme-gcr-corredores .drawer-head {
+  background: #062549 !important;
+  border-bottom: 1.5px solid rgba(230, 182, 53, 0.5) !important;
+}
+
+body.theme-gcr-corredores .drawer-head h2,
+body.theme-gcr-corredores .app-dialog h2,
+body.theme-gcr-corredores .gift-card h2,
+body.theme-gcr-corredores .chat-dialog h2 {
+  color: #ffe07d !important;
+}
+
+body.theme-gcr-corredores .app-dialog p,
+body.theme-gcr-corredores .app-dialog label,
+body.theme-gcr-corredores .app-dialog .eq-help,
+body.theme-gcr-corredores .app-dialog .eq-tag,
+body.theme-gcr-corredores .drawer .fld > label,
+body.theme-gcr-corredores .drawer .row > label,
+body.theme-gcr-corredores .drawer .chk,
+body.theme-gcr-corredores .drawer .note,
+body.theme-gcr-corredores .drawer .native-root,
+body.theme-gcr-corredores .drawer .app-credits,
+body.theme-gcr-corredores .drawer output {
+  color: #eaf4fc !important;
+}
+
+body.theme-gcr-corredores .app-dialog .eq-band-row span,
+body.theme-gcr-corredores .app-dialog .suggest-h3,
+body.theme-gcr-corredores .app-dialog .suggest-song-add,
+body.theme-gcr-corredores .drawer .fld > label:not(.chk),
+body.theme-gcr-corredores .drawer .native-root summary {
+  color: #f7d674 !important;
+  font-weight: 700 !important;
+}
+
+body.theme-gcr-corredores .app-dialog input,
+body.theme-gcr-corredores .app-dialog textarea,
+body.theme-gcr-corredores .app-dialog select,
+body.theme-gcr-corredores .drawer input[type="text"],
+body.theme-gcr-corredores .drawer input[type="url"],
+body.theme-gcr-corredores .drawer textarea,
+body.theme-gcr-corredores .drawer select {
+  background: #041830 !important;
+  color: #ffffff !important;
+  border: 1.5px solid #e6b635 !important;
+}
+
+body.theme-gcr-corredores .app-dialog input::placeholder,
+body.theme-gcr-corredores .drawer input::placeholder {
+  color: #b4d0ea !important;
+}
+
+body.theme-gcr-corredores .app-dialog .suggest-genres button,
+body.theme-gcr-corredores .app-dialog .suggest-song-row,
+body.theme-gcr-corredores .drawer .seg button,
+body.theme-gcr-corredores #themeSeg.skin-gallery button {
+  background: #0c396b !important;
+  color: #ffffff !important;
+  border: 1.5px solid rgba(230, 182, 53, 0.55) !important;
+  font-weight: 600 !important;
+}
+
+body.theme-gcr-corredores .drawer .seg button.on,
+body.theme-gcr-corredores #themeSeg.skin-gallery button.on,
+body.theme-gcr-corredores .settings-tabs button[aria-selected="true"],
+body.theme-gcr-corredores .app-dialog .btn-line,
+body.theme-gcr-corredores .drawer .btn-line,
+body.theme-gcr-corredores .drawer .local-shortcut,
+body.theme-gcr-corredores #ytPlaylist,
+body.theme-gcr-corredores #ytPlaylistRefresh,
+body.theme-gcr-corredores #ytAdd,
+body.theme-gcr-corredores #addAlbum,
+body.theme-gcr-corredores #addBtn,
+body.theme-gcr-corredores #shareWa {
+  background: linear-gradient(180deg, #f3cd63, #d1a226) !important;
+  color: #041933 !important;
+  border: 1.5px solid #ffe8a3 !important;
+  font-weight: 700 !important;
+}
+
+body.theme-gcr-corredores .drawer .fld {
+  background: #0a305c !important;
+  border-color: rgba(230, 182, 53, 0.48) !important;
+}
+
+body.theme-gcr-corredores .settings-tabs {
+  background: #041830 !important;
+  border-color: rgba(230, 182, 53, 0.48) !important;
+}
+
+body.theme-gcr-corredores .settings-tabs button,
+body.theme-gcr-corredores .settings-tabs button[data-settings="music"] {
+  background: transparent !important;
+  color: #e6f2fc !important;
+}
+
+body.theme-gcr-corredores .eq-bar {
+  background: linear-gradient(180deg, #ffe388, #e6b635 48%, #288ad6) !important;
+  box-shadow: 0 0 10px rgba(230, 182, 53, 0.45) !important;
+}
+
+body.theme-gcr-corredores .eq-presets button {
+  background: #0c396b !important;
+  color: #ffffff !important;
+  border: 1.5px solid rgba(230, 182, 53, 0.6) !important;
+}
+
+body.theme-gcr-corredores .eq-presets button.on {
+  background: linear-gradient(180deg, #f3cd63, #d1a226) !important;
+  color: #041933 !important;
+}
+
+body.theme-gcr-corredores #adBanner {
+  background: rgba(4, 24, 50, 0.97) !important;
+  border-top: 1.5px solid #e6b635 !important;
+}
+
+body.theme-gcr-corredores #adBanner .ad-text,
+body.theme-gcr-corredores #adBannerCaption {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+body.theme-gcr-corredores #adBanner .ad-tag {
+  color: #f7d674 !important;
+  font-weight: 700 !important;
+}
+
+/* Pie corporativo discreto y ajuste ancho en horizontal y web */
+@media (orientation: landscape), (min-width: 1025px) {
+  body.theme-gcr-corredores .stage {
+    max-width: 1020px !important;
+  }
+  body.theme-gcr-corredores .side {
+    max-width: none !important;
+    min-width: 0 !important;
+    overflow-x: hidden !important;
+  }
+  body.theme-gcr-corredores .bar {
+    max-width: 1020px !important;
+  }
+}
